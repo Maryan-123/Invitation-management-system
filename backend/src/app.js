@@ -8,10 +8,18 @@ const { sanitizeRequest, securityHeaders } = require('./middleware/securityMiddl
 
 const app = express();
 
-const allowedOrigins = String(process.env.CORS_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const requiredCorsOrigins = [
+  'https://digitalinvitationmanagementsystem.it.com',
+  'http://kk0g84k04ow0cgs8owsckgwg.38.242.148.212.sslip.io'
+];
+
+const allowedOrigins = [
+  ...String(process.env.CORS_ORIGIN || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+  ...requiredCorsOrigins
+];
 
 app.disable('x-powered-by');
 app.use(securityHeaders);

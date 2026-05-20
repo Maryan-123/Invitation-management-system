@@ -1,11 +1,70 @@
 const db = require('../config/database');
 
+let usersColumnCache = null;
+
+async function getUsersColumns() {
+  if (usersColumnCache) return usersColumnCache;
+
+  const result = await db.query(`
+    SELECT column_name
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'users'
+  `);
+
+  usersColumnCache = new Set(result.rows.map((row) => row.column_name));
+  return usersColumnCache;
+}
+
 const UserModel = {
   async findByUsername(username) {
+    const columns = await getUsersColumns();
+    const hasPasswordHash = columns.has('password_hash');
+    const hasPassword = columns.has('password');
+    const hasRoleText = columns.has('role');
+    const hasRoleId = columns.has('role_id');
+    const hasFullname = columns.has('fullname');
+    const hasFullName = columns.has('full_name');
+    const hasPhone = columns.has('phone');
+    const hasEmail = columns.has('email');
+    const hasUpdatedAt = columns.has('updated_at');
+
+    const nameSelect = hasFullname
+      ? 'u.fullname'
+      : hasFullName
+        ? 'u.full_name AS fullname'
+        : 'u.username AS fullname';
+    const phoneSelect = hasPhone ? 'u.phone' : 'NULL AS phone';
+    const emailSelect = hasEmail ? 'u.email' : 'NULL AS email';
+    const passwordSelect = hasPasswordHash
+      ? 'u.password_hash'
+      : hasPassword
+        ? 'u.password AS password_hash'
+        : 'NULL AS password_hash';
+    const roleSelect = hasRoleText
+      ? 'u.role'
+      : hasRoleId
+        ? 'r.name AS role'
+        : 'NULL AS role';
+    const roleIdSelect = hasRoleId ? 'u.role_id' : 'NULL AS role_id';
+    const updatedAtSelect = hasUpdatedAt ? 'u.updated_at' : 'NULL AS updated_at';
+    const roleJoin = hasRoleId ? 'LEFT JOIN roles r ON u.role_id = r.id' : '';
+
     const query = `
-      SELECT u.id, u.fullname, u.phone, u.email, u.username, u.password as password_hash, u.role_id, r.name as role, u.is_active, u.created_at, u.updated_at 
+      SELECT
+        u.id,
+        ${nameSelect},
+        ${phoneSelect},
+        ${emailSelect},
+        u.username,
+        ${passwordSelect},
+        ${roleIdSelect},
+        ${roleSelect},
+        u.is_active,
+        u.created_at,
+        ${updatedAtSelect}
       FROM users u
-      LEFT JOIN roles r ON u.role_id = r.id
+      ${roleJoin}
       WHERE u.username = $1
     `;
     const result = await db.query(query, [username]);

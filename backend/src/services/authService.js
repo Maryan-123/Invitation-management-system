@@ -29,6 +29,10 @@ const AuthService = {
       throw new Error('Account inactive');
     }
 
+    if (!user.password_hash) {
+      throw new Error('Invalid username or password');
+    }
+
     // 3. Verify password using hash comparison
     const isPasswordValid = await bcrypt.compare(password, user.password_hash);
     if (!isPasswordValid) {
@@ -60,13 +64,17 @@ const AuthService = {
       created_at: user.created_at,
     };
 
-    await ActivityLogService.log({
-      actorUserId: user.id,
-      actionType: 'USER_LOGIN',
-      entityType: 'users',
-      entityId: user.id,
-      description: `User login: ${user.username}`
-    });
+    try {
+      await ActivityLogService.log({
+        actorUserId: user.id,
+        actionType: 'USER_LOGIN',
+        entityType: 'users',
+        entityId: user.id,
+        description: `User login: ${user.username}`
+      });
+    } catch (error) {
+      console.error('Login activity log failed:', error);
+    }
 
     return { user: safeUser, token, redirect_path: getRedirectPath(user.role) };
   }

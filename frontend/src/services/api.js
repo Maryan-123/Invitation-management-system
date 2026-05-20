@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { getApiBaseUrl } from './apiConfig';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.digitalinvitationmanagementsystem.it.com/api/v1';
+const BASE_URL = getApiBaseUrl();
 
 const api = axios.create({
   baseURL: BASE_URL,

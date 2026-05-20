@@ -14,6 +14,22 @@ const loginUsernameSql = `
   END
 `;
 
+let usersColumnCache = null;
+
+async function getUsersColumns(client = db) {
+  if (usersColumnCache) return usersColumnCache;
+
+  const result = await client.query(`
+    SELECT column_name
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'users'
+  `);
+
+  usersColumnCache = new Set(result.rows.map((row) => row.column_name));
+  return usersColumnCache;
+}
+
 const buildSearchFilter = (search, params) => {
   const cleanSearch = String(search || '').trim();
   if (!cleanSearch) return '';
@@ -96,6 +112,7 @@ const ParticipantDirectoryModel = {
   async ensureCredentialDisplayColumn() {
     await db.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS generated_password VARCHAR(150)');
     await db.query('ALTER TABLE users ALTER COLUMN generated_password TYPE VARCHAR(150)');
+    usersColumnCache = null;
   },
 
   async getTypeBySlug(typeSlug) {
@@ -510,27 +527,137 @@ const ParticipantDirectoryModel = {
 
   async upsertCredentialWithPassword({ username, passwordHash, generatedPassword, role }) {
     await this.ensureCredentialDisplayColumn();
-    const query = `
-      INSERT INTO users (id, username, password_hash, generated_password, role, is_active)
-      VALUES (gen_random_uuid(), $1, $2, $3, $4, TRUE)
-      ON CONFLICT (username)
-      DO UPDATE SET
-        password_hash = EXCLUDED.password_hash,
-        generated_password = EXCLUDED.generated_password,
-        role = EXCLUDED.role,
-        is_active = TRUE
-      RETURNING id, username, generated_password, role, is_active, created_at
-    `;
-    const result = await db.query(query, [username, passwordHash, generatedPassword, role]);
-    return result.rows[0];
+    const client = await db.pool.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      const columns = await getUsersColumns(client);
+      const passwordColumn = columns.has('password_hash') ? 'password_hash' : 'password';
+      const hasRoleText = columns.has('role');
+      const hasRoleId = columns.has('role_id');
+      const hasFullname = columns.has('fullname');
+      const hasFullName = columns.has('full_name');
+      const hasEmail = columns.has('email');
+      const hasPhone = columns.has('phone');
+      const hasUpdatedAt = columns.has('updated_at');
+
+      let roleId = null;
+      if (!hasRoleText && hasRoleId) {
+        const roleResult = await client.query('SELECT id FROM roles WHERE name = $1 LIMIT 1', [role]);
+        roleId = roleResult.rows[0]?.id || null;
+      }
+
+      const existing = await client.query(
+        'SELECT id FROM users WHERE username = $1 ORDER BY created_at DESC NULLS LAST LIMIT 1',
+        [username]
+      );
+
+      if (existing.rows[0]) {
+        const setClauses = [
+          `${passwordColumn} = $1`,
+          'generated_password = $2',
+          'is_active = TRUE'
+        ];
+        const values = [passwordHash, generatedPassword];
+
+        if (hasRoleText) {
+          values.push(role);
+          setClauses.push(`role = $${values.length}`);
+        } else if (hasRoleId && roleId) {
+          values.push(roleId);
+          setClauses.push(`role_id = $${values.length}`);
+        }
+
+        if (hasUpdatedAt) {
+          setClauses.push('updated_at = CURRENT_TIMESTAMP');
+        }
+
+        values.push(existing.rows[0].id);
+        const result = await client.query(
+          `
+            UPDATE users
+            SET ${setClauses.join(', ')}
+            WHERE id = $${values.length}
+            RETURNING id, username, generated_password, ${hasRoleText ? 'role' : '$$' + role + '$$ AS role'}, is_active, created_at
+          `,
+          values
+        );
+
+        await client.query('COMMIT');
+        return result.rows[0];
+      }
+
+      const insertColumns = ['id', 'username', passwordColumn, 'generated_password', 'is_active'];
+      const values = [username, passwordHash, generatedPassword];
+      const placeholders = ['gen_random_uuid()', '$1', '$2', '$3', 'TRUE'];
+
+      if (hasRoleText) {
+        values.push(role);
+        insertColumns.push('role');
+        placeholders.push(`$${values.length}`);
+      } else if (hasRoleId && roleId) {
+        values.push(roleId);
+        insertColumns.push('role_id');
+        placeholders.push(`$${values.length}`);
+      }
+
+      if (hasFullname) {
+        values.push(username);
+        insertColumns.push('fullname');
+        placeholders.push(`$${values.length}`);
+      } else if (hasFullName) {
+        values.push(username);
+        insertColumns.push('full_name');
+        placeholders.push(`$${values.length}`);
+      }
+
+      if (hasEmail) {
+        insertColumns.push('email');
+        placeholders.push('NULL');
+      }
+
+      if (hasPhone) {
+        insertColumns.push('phone');
+        placeholders.push('NULL');
+      }
+
+      const result = await client.query(
+        `
+          INSERT INTO users (${insertColumns.join(', ')})
+          VALUES (${placeholders.join(', ')})
+          RETURNING id, username, generated_password, ${hasRoleText ? 'role' : '$$' + role + '$$ AS role'}, is_active, created_at
+        `,
+        values
+      );
+
+      await client.query('COMMIT');
+      return result.rows[0];
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 
   async getCredential(username) {
     await this.ensureCredentialDisplayColumn();
+    const columns = await getUsersColumns();
+    const hasRoleText = columns.has('role');
+    const hasRoleId = columns.has('role_id');
+    const roleSelect = hasRoleText
+      ? 'u.role'
+      : hasRoleId
+        ? 'r.name AS role'
+        : 'NULL AS role';
+    const roleJoin = hasRoleId ? 'LEFT JOIN roles r ON u.role_id = r.id' : '';
+
     const query = `
-      SELECT username, generated_password, role, is_active
-      FROM users
-      WHERE username = $1
+      SELECT u.username, u.generated_password, ${roleSelect}, u.is_active
+      FROM users u
+      ${roleJoin}
+      WHERE u.username = $1
       LIMIT 1
     `;
     const result = await db.query(query, [username]);

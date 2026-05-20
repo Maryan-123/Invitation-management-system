@@ -5,10 +5,14 @@ const roleMiddleware = require('../../middleware/roleMiddleware');
 
 const router = express.Router();
 
-router.get('/roles', authMiddleware, roleMiddleware(['Admin']), UserManagementController.listRoles);
-router.get('/', authMiddleware, roleMiddleware(['Admin']), UserManagementController.listUsers);
+// Get all roles for the form dropdown
+router.get('/roles', authMiddleware, roleMiddleware(['Admin']), UserManagementController.getRoles);
+
+// User CRUD operations
+router.get('/', authMiddleware, roleMiddleware(['Admin']), UserManagementController.getAllUsers);
 router.post('/', authMiddleware, roleMiddleware(['Admin']), UserManagementController.createUser);
-router.patch('/:userId', authMiddleware, roleMiddleware(['Admin']), UserManagementController.updateUser);
-router.post('/:userId/reset-password', authMiddleware, roleMiddleware(['Admin']), UserManagementController.resetPassword);
+router.patch('/:id', authMiddleware, roleMiddleware(['Admin']), UserManagementController.updateUser);
+router.delete('/:id', authMiddleware, roleMiddleware(['Admin']), UserManagementController.deleteUser);
+router.post('/:id/change-password', authMiddleware, roleMiddleware(['Admin']), UserManagementController.changePassword);
 
 module.exports = router;

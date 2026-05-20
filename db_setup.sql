@@ -1,14 +1,36 @@
 -- 1. Create the database (Run this first, then switch to it)
 -- CREATE DATABASE digital_invitation_db;
 
--- 2. Create the Users table
+-- 2. Create the roles table
+CREATE TABLE IF NOT EXISTS roles (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) UNIQUE NOT NULL,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Insert default roles
+INSERT INTO roles (name, description) VALUES
+('Admin', 'Administrator with full access'),
+('Staff/User', 'Standard staff or user'),
+('Attendance Staff', 'Staff for attendance'),
+('Graduate', 'Graduate user'),
+('Guest', 'Guest user'),
+('Special Guest', 'Special VIP Guest')
+ON CONFLICT (name) DO NOTHING;
+
+-- 2.5 Create the Users table
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    fullname VARCHAR(255) NOT NULL,
+    phone VARCHAR(50),
+    email VARCHAR(255),
     username VARCHAR(50) UNIQUE NOT NULL CHECK (char_length(username) >= 3),
-    password_hash TEXT NOT NULL,
-    role VARCHAR(20) NOT NULL CHECK (role IN ('Admin', 'Graduate', 'Guest', 'Special Guest')),
+    password TEXT NOT NULL,
+    role_id INT REFERENCES roles(id),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 3. Create helper tables

@@ -71,7 +71,7 @@ const LoginPage = () => {
 
             <div className="space-y-3">
               <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] ml-2 italic">
-                Subject Username
+                Username
               </label>
               <div className="relative group/input">
                 <input
@@ -79,7 +79,7 @@ const LoginPage = () => {
                   className="w-full px-6 py-5 bg-slate-50/50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800 rounded-[1.3rem] outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500/50 transition-all dark:text-white font-black text-[13px] placeholder:text-slate-300 dark:placeholder:text-slate-700 tracking-tight"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="IDENTIFIER"
+                  placeholder="Enter your username"
                   required
                 />
                 <div className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-200 dark:text-slate-800 group-focus-within/input:text-primary-500/30 transition-colors">
@@ -92,7 +92,7 @@ const LoginPage = () => {
 
             <div className="space-y-3">
               <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] ml-2 italic">
-                Secure Protocol Key
+                Password
               </label>
               <div className="relative group/input">
                 <input
@@ -100,7 +100,7 @@ const LoginPage = () => {
                   className="w-full px-6 py-5 bg-slate-50/50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800 rounded-[1.3rem] outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500/50 transition-all dark:text-white font-black text-[13px] placeholder:text-slate-300 dark:placeholder:text-slate-700 tracking-[0.4em]"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="Enter your password"
                   required
                 />
                 <div className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-200 dark:text-slate-800 group-focus-within/input:text-primary-500/30 transition-colors">

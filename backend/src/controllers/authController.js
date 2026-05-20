@@ -12,6 +12,10 @@ const AuthController = {
         return res.status(400).json({ error: 'Username and password are required' });
       }
 
+      if (cleanPassword.length < 4) {
+        return res.status(400).json({ error: 'Password must be at least 4 characters long' });
+      }
+
       const { user, token, redirect_path } = await AuthService.login(cleanUsername, cleanPassword);
 
       // Return role to the frontend for navigation handling

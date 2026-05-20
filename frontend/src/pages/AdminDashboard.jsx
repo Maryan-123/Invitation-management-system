@@ -90,6 +90,7 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
   const metrics = data?.metrics || {};
   const analytics = data?.analytics || {};
   const summary = data?.summary || {};
+  const recentActivities = data?.recent_activity || [];
 
   const typeDistributionData = useMemo(() => 
     (analytics.participant_type_distribution || []).map(item => ({
@@ -305,6 +306,30 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
               <ArrowRight size={16} />
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Recent Activities Section */}
+      <div className="mt-8 p-8 rounded-[3rem] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium">
+        <h2 className="text-xl font-black tracking-tight mb-8">Recent Activities</h2>
+        <div className="space-y-4">
+          {recentActivities.length > 0 ? (
+            recentActivities.map((activity) => (
+              <div key={activity.id} className="flex items-start space-x-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
+                <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400">
+                  <Activity size={18} />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">{activity.description}</p>
+                  <p className="text-xs font-bold text-slate-500 mt-1">
+                    By {activity.performed_by} • {new Date(activity.created_at).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p className="text-sm font-bold text-slate-500 text-center py-6">No recent activities found.</p>
+          )}
         </div>
       </div>
     </div>

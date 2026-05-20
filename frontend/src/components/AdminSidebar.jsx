@@ -178,7 +178,11 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-1.5 custom-scrollbar">
-          {MENU_SECTIONS.map((menu) => {
+          {MENU_SECTIONS.filter(menu => {
+            if (user?.role === 'Admin') return true;
+            if (menu.title === 'Administration' || menu.title === 'Intelligence') return false;
+            return true;
+          }).map((menu) => {
             const isExpanded = expandedMenus.includes(menu.title);
             const parentActive = isParentActive(menu);
 

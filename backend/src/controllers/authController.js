@@ -35,6 +35,10 @@ const AuthController = {
       ) {
         return res.status(401).json({ error: 'Invalid username or password' });
       }
+
+      if (error.message === 'Authentication is not configured securely') {
+        return res.status(503).json({ error: 'Authentication service is not configured' });
+      }
       
       console.error('Login error:', error);
       return res.status(500).json({ error: 'Internal server error' });

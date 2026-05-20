@@ -17,12 +17,6 @@ const getRedirectPath = (role) => {
 
 const AuthService = {
   async login(username, password) {
-    const jwtSecret = getJwtSecret();
-    if (!jwtSecret) {
-      console.error('Authentication secret is missing or too short:', getJwtSecretStatus());
-      throw new Error('Authentication is not configured securely');
-    }
-
     // 1. Find user by username
     const cleanUsername = String(username || '').trim();
     const user = await UserModel.findByUsername(cleanUsername);
@@ -39,6 +33,12 @@ const AuthService = {
     const isPasswordValid = await bcrypt.compare(password, user.password_hash);
     if (!isPasswordValid) {
       throw new Error('Invalid username or password');
+    }
+
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+      console.error('Authentication secret is missing or too short:', getJwtSecretStatus());
+      throw new Error('Authentication is not configured securely');
     }
 
     // 4. Generate JWT token

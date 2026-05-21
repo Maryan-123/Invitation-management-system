@@ -397,16 +397,27 @@ const InvitationManagementService = {
       const passwordHash = await bcrypt.hash(password, 10);
       await client.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS generated_password VARCHAR(150)');
       await client.query('ALTER TABLE users ALTER COLUMN generated_password TYPE VARCHAR(150)');
-      await client.query(`
-        INSERT INTO users (id, username, password_hash, generated_password, role, is_active)
-        VALUES (gen_random_uuid(), $1, $2, $3, 'Guest', TRUE)
-        ON CONFLICT (username)
-        DO UPDATE SET
-          password_hash = EXCLUDED.password_hash,
-          generated_password = EXCLUDED.generated_password,
-          role = EXCLUDED.role,
-          is_active = TRUE
-      `, [username, passwordHash, password]);
+      const existingUser = await client.query(
+        'SELECT id FROM users WHERE username = $1 ORDER BY created_at DESC NULLS LAST LIMIT 1',
+        [username]
+      );
+
+      if (existingUser.rows[0]) {
+        await client.query(`
+          UPDATE users
+          SET password_hash = $1,
+              generated_password = $2,
+              role = 'Guest',
+              is_active = TRUE,
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = $3
+        `, [passwordHash, password, existingUser.rows[0].id]);
+      } else {
+        await client.query(`
+          INSERT INTO users (id, username, password_hash, generated_password, role, is_active)
+          VALUES (gen_random_uuid(), $1, $2, $3, 'Guest', TRUE)
+        `, [username, passwordHash, password]);
+      }
 
       const eventResult = await client.query('SELECT event_name, event_date, location FROM events WHERE id = $1', [request.event_id]);
       const event = eventResult.rows[0];

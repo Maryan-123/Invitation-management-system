@@ -1,6 +1,7 @@
 const db = require('../config/database');
 const InvitationManagementService = require('../services/invitationManagementService');
 const AttendanceService = require('../services/attendanceService');
+const crypto = require('crypto');
 
 const loginUsernameSql = `
   CASE
@@ -26,6 +27,44 @@ const getActiveEventFilterSql = async () => {
 };
 
 const InvitationModel = {
+  async ensurePortalInvitationForUserEvent(userId, eventId) {
+    const participantResult = await db.query(`
+      SELECT
+        ep.eventparticipant_id,
+        ep.event_id
+      FROM users u
+      JOIN event_participants ep ON TRUE
+      JOIN people_types pt ON pt.id = ep.type_id
+      WHERE u.id = $1
+        AND ep.event_id = $2
+        AND u.username = (${loginUsernameSql})
+        AND ep.status = 'eligible'
+      LIMIT 1
+    `, [userId, eventId]);
+
+    const participant = participantResult.rows[0];
+    if (!participant) return null;
+
+    const existing = await db.query(`
+      SELECT id, qr_token
+      FROM invitations
+      WHERE eventparticipant_id = $1
+      ORDER BY created_at DESC NULLS LAST
+      LIMIT 1
+    `, [participant.eventparticipant_id]);
+
+    if (existing.rows[0]?.qr_token) return existing.rows[0];
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const inserted = await db.query(`
+      INSERT INTO invitations (id, event_id, eventparticipant_id, qr_token, quantity, status, comm_status)
+      VALUES (gen_random_uuid(), $1, $2, $3, 1, 'ACTIVE', 'PENDING')
+      RETURNING id, qr_token
+    `, [eventId, participant.eventparticipant_id, token]);
+
+    return inserted.rows[0];
+  },
+
   async create(data, client = db) {
     const { event_id, eventparticipant_id, seat_id, qr_token, quantity = 1 } = data;
     await InvitationManagementService.assertCapacity(event_id, quantity, client);
@@ -270,6 +309,7 @@ const InvitationModel = {
 
   async getForUserByEvent(userId, eventId) {
     await AttendanceService.ensureSchema();
+    await this.ensurePortalInvitationForUserEvent(userId, eventId);
     const activeEventFilterSql = await getActiveEventFilterSql();
     const query = `
       SELECT

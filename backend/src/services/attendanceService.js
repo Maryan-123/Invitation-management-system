@@ -38,6 +38,48 @@ const AttendanceService = {
     await client.query('CREATE INDEX IF NOT EXISTS idx_attendance_records_event_scanned_at ON attendance_records(event_id, scanned_at DESC)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_invitations_qr_token ON invitations(qr_token)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_invitations_event_participant ON invitations(event_id, eventparticipant_id)');
+    await client.query(`
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1
+          FROM pg_indexes
+          WHERE schemaname = 'public'
+            AND indexname = 'idx_attendance_records_unique_invitation'
+        ) THEN
+          IF NOT EXISTS (
+            SELECT 1
+            FROM attendance_records
+            GROUP BY invitation_id
+            HAVING COUNT(*) > 1
+          ) THEN
+            CREATE UNIQUE INDEX idx_attendance_records_unique_invitation
+              ON attendance_records(invitation_id);
+          ELSE
+            RAISE NOTICE 'Skipped attendance invitation unique index because duplicate attendance records exist.';
+          END IF;
+        END IF;
+
+        IF NOT EXISTS (
+          SELECT 1
+          FROM pg_indexes
+          WHERE schemaname = 'public'
+            AND indexname = 'idx_attendance_records_unique_event_participant'
+        ) THEN
+          IF NOT EXISTS (
+            SELECT 1
+            FROM attendance_records
+            GROUP BY event_id, participant_id
+            HAVING COUNT(*) > 1
+          ) THEN
+            CREATE UNIQUE INDEX idx_attendance_records_unique_event_participant
+              ON attendance_records(event_id, participant_id);
+          ELSE
+            RAISE NOTICE 'Skipped attendance event participant unique index because duplicate attendance records exist.';
+          END IF;
+        END IF;
+      END $$;
+    `);
   },
 
   async listActiveEvents() {
@@ -156,8 +198,13 @@ const AttendanceService = {
           scanned_by,
           attendance_status
         )
-        VALUES ($1, $2, $3, $4, 'ATTENDED')
-        ON CONFLICT (invitation_id) DO NOTHING
+        SELECT $1, $2, $3, $4, 'ATTENDED'
+        WHERE NOT EXISTS (
+          SELECT 1
+          FROM attendance_records
+          WHERE invitation_id = $2
+             OR (event_id = $3 AND participant_id = $1)
+        )
         RETURNING *
       `, [
         invitation.eventparticipant_id,

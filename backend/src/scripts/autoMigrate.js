@@ -278,6 +278,47 @@ async function runMigrations() {
       attendance_status  VARCHAR(30) NOT NULL DEFAULT 'ATTENDED'
     );
 
+    DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexname = 'idx_attendance_records_unique_invitation'
+      ) THEN
+        IF NOT EXISTS (
+          SELECT 1
+          FROM public.attendance_records
+          GROUP BY invitation_id
+          HAVING COUNT(*) > 1
+        ) THEN
+          CREATE UNIQUE INDEX idx_attendance_records_unique_invitation
+            ON public.attendance_records(invitation_id);
+        ELSE
+          RAISE NOTICE 'Skipped attendance invitation unique index because duplicate attendance records exist.';
+        END IF;
+      END IF;
+
+      IF NOT EXISTS (
+        SELECT 1
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexname = 'idx_attendance_records_unique_event_participant'
+      ) THEN
+        IF NOT EXISTS (
+          SELECT 1
+          FROM public.attendance_records
+          GROUP BY event_id, participant_id
+          HAVING COUNT(*) > 1
+        ) THEN
+          CREATE UNIQUE INDEX idx_attendance_records_unique_event_participant
+            ON public.attendance_records(event_id, participant_id);
+        ELSE
+          RAISE NOTICE 'Skipped attendance event participant unique index because duplicate attendance records exist.';
+        END IF;
+      END IF;
+    END $$;
+
     -- ── System roles ─────────────────────────────────────────────────────────────
     CREATE TABLE IF NOT EXISTS public.system_roles (
       role_name   VARCHAR(50) NOT NULL PRIMARY KEY,

@@ -487,13 +487,13 @@ export default function QrScannerScreen() {
             <Text style={[styles.attendanceTitle, { color: theme.text }]}>QR Verified</Text>
             <Text style={styles.muted}>Review this participant before recording attendance.</Text>
 
-            <View style={styles.detailGrid}>
+            <ScrollView style={styles.detailScroll} contentContainerStyle={styles.detailGrid} showsVerticalScrollIndicator={false}>
               <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Participant</Text>
+                <Text style={styles.detailLabel}>Name</Text>
                 <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.full_name || validated?.username, 'Participant')}</Text>
               </View>
               <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Type</Text>
+                <Text style={styles.detailLabel}>Participant Type</Text>
                 <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.participant_type)}</Text>
               </View>
               <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
@@ -501,10 +501,22 @@ export default function QrScannerScreen() {
                 <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.event_name)}</Text>
               </View>
               <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Seat</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.seat_number || validated?.seat_group, 'Not assigned')}</Text>
+                <Text style={styles.detailLabel}>Seat Group</Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.seat_group, 'Not assigned')}</Text>
               </View>
-            </View>
+              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
+                <Text style={styles.detailLabel}>Login ID</Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.username)}</Text>
+              </View>
+              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
+                <Text style={styles.detailLabel}>Email</Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.email)}</Text>
+              </View>
+              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
+                <Text style={styles.detailLabel}>Phone</Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.phone)}</Text>
+              </View>
+            </ScrollView>
 
             <Pressable disabled={isLoading} style={[styles.primaryButton, isLoading && styles.disabledButton]} onPress={() => confirmAttendance()}>
               {isLoading ? <ActivityIndicator color="#ffffff" /> : <MaterialCommunityIcons name="account-check-outline" size={18} color="#ffffff" />}
@@ -824,6 +836,9 @@ const styles = StyleSheet.create({
   },
   detailGrid: {
     gap: 10,
+  },
+  detailScroll: {
+    maxHeight: 360,
   },
   detailTile: {
     borderRadius: 14,

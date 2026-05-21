@@ -225,36 +225,111 @@ const UserModel = {
 
   async create(userData) {
     const { fullname, phone, email, username, password, role_id } = userData;
+    const columns = await getUsersColumns();
+    const hasPasswordHash = columns.has('password_hash');
+    const hasPassword = columns.has('password');
+    const hasRoleText = columns.has('role');
+    const hasRoleId = columns.has('role_id');
+    const hasFullname = columns.has('fullname');
+    const hasFullName = columns.has('full_name');
+    const hasPhone = columns.has('phone');
+    const hasEmail = columns.has('email');
+
+    const insertColumns = [];
+    const values = [];
+    const placeholders = [];
+
+    const addColumn = (column, value) => {
+      insertColumns.push(column);
+      values.push(value);
+      placeholders.push(`$${values.length}`);
+    };
+
+    if (hasFullname) addColumn('fullname', fullname || username);
+    if (hasFullName) addColumn('full_name', fullname || username);
+    if (hasPhone) addColumn('phone', phone || null);
+    if (hasEmail) addColumn('email', email || null);
+    addColumn('username', username);
+    if (hasPasswordHash) addColumn('password_hash', password);
+    else if (hasPassword) addColumn('password', password);
+    if (hasRoleText) {
+      const role = await this.resolveRoleValue(role_id);
+      addColumn('role', role);
+    } else if (hasRoleId) {
+      addColumn('role_id', role_id);
+    }
+
     const query = `
-      INSERT INTO users (fullname, phone, email, username, password, role_id)
-      VALUES ($1, $2, $3, $4, $5, $6)
-      RETURNING id, fullname, username, role_id
+      INSERT INTO users (${insertColumns.join(', ')})
+      VALUES (${placeholders.join(', ')})
+      RETURNING id, ${hasFullname ? 'fullname' : hasFullName ? 'full_name AS fullname' : 'username AS fullname'}, username, ${hasRoleId ? 'role_id' : 'NULL AS role_id'}, ${hasRoleText ? 'role' : 'NULL AS role'}
     `;
-    const values = [fullname, phone || null, email || null, username, password, role_id];
     const result = await db.query(query, values);
     return result.rows[0];
   },
 
   async update(id, userData) {
     const { fullname, phone, email, username, role_id, is_active } = userData;
+    const columns = await getUsersColumns();
+    const hasRoleText = columns.has('role');
+    const hasRoleId = columns.has('role_id');
+    const hasFullname = columns.has('fullname');
+    const hasFullName = columns.has('full_name');
+    const hasPhone = columns.has('phone');
+    const hasEmail = columns.has('email');
+    const hasUpdatedAt = columns.has('updated_at');
+
+    const setClauses = [];
+    const values = [];
+
+    const addSet = (column, value) => {
+      values.push(value);
+      setClauses.push(`${column} = $${values.length}`);
+    };
+
+    if (hasFullname) addSet('fullname', fullname || username);
+    if (hasFullName) addSet('full_name', fullname || username);
+    if (hasPhone) addSet('phone', phone || null);
+    if (hasEmail) addSet('email', email || null);
+    addSet('username', username);
+    if (hasRoleText) {
+      const role = await this.resolveRoleValue(role_id);
+      addSet('role', role);
+    } else if (hasRoleId) {
+      addSet('role_id', role_id);
+    }
+    if (typeof is_active === 'boolean') addSet('is_active', is_active);
+    if (hasUpdatedAt) setClauses.push('updated_at = CURRENT_TIMESTAMP');
+    values.push(id);
+
     const query = `
       UPDATE users 
-      SET fullname = $1, phone = $2, email = $3, username = $4, role_id = $5, is_active = COALESCE($6, is_active), updated_at = CURRENT_TIMESTAMP
-      WHERE id = $7
-      RETURNING id, fullname, username, role_id, is_active
+      SET ${setClauses.join(', ')}
+      WHERE id = $${values.length}
+      RETURNING id, ${hasFullname ? 'fullname' : hasFullName ? 'full_name AS fullname' : 'username AS fullname'}, username, ${hasRoleId ? 'role_id' : 'NULL AS role_id'}, ${hasRoleText ? 'role' : 'NULL AS role'}, is_active
     `;
-    const values = [fullname, phone || null, email || null, username, role_id, is_active, id];
     const result = await db.query(query, values);
     return result.rows[0];
   },
 
   async updatePassword(id, hashedPassword) {
+    const columns = await getUsersColumns();
+    const passwordColumn = columns.has('password_hash') ? 'password_hash' : 'password';
+    const updatedAtSet = columns.has('updated_at') ? ', updated_at = CURRENT_TIMESTAMP' : '';
     const query = `
       UPDATE users 
-      SET password = $1, updated_at = CURRENT_TIMESTAMP
+      SET ${passwordColumn} = $1${updatedAtSet}
       WHERE id = $2
     `;
     await db.query(query, [hashedPassword, id]);
+  },
+
+  async resolveRoleValue(roleIdOrName) {
+    if (!roleIdOrName) return roleIdOrName;
+    if (!await hasTable('roles')) return roleIdOrName;
+
+    const result = await db.query('SELECT name FROM roles WHERE id::text = $1 OR name = $1 LIMIT 1', [String(roleIdOrName)]);
+    return result.rows[0]?.name || roleIdOrName;
   },
 
   async delete(id) {

@@ -1,5 +1,5 @@
 import { saveAuthSession } from '@/services/auth-session';
-import { getApiBaseUrl } from '@/services/admin-api';
+import { getApiUrl } from '@/services/admin-api';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -36,8 +36,6 @@ type RoleRoute =
   | '/qr-scanner';
 
 const REQUEST_TIMEOUT_MS = 12000;
-
-const API_BASE_URL = getApiBaseUrl();
 
 const roleRoutes: Record<string, RoleRoute> = {
   graduate: '/graduate-portal',
@@ -76,7 +74,7 @@ export default function LoginScreen() {
     setIsLoading(true);
     setErrorMessage('');
 
-    const requestUrl = `${API_BASE_URL}/api/v1/auth/login`;
+    const requestUrl = getApiUrl('/api/v1/auth/login');
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     const requestPayload = {
@@ -128,8 +126,8 @@ export default function LoginScreen() {
       console.log('[Login] Network error:', error);
       setErrorMessage(
         isTimeout
-          ? 'Server request timed out. Check your WiFi and backend URL.'
-          : 'Unable to connect to the server. Make sure your phone and backend are on the same WiFi.',
+          ? 'Server request timed out. Check your internet connection or API URL.'
+          : 'Unable to connect to the server. Check your internet connection and try again.',
       );
     } finally {
       clearTimeout(timeoutId);

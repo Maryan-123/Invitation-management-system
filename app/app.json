@@ -55,7 +55,7 @@
       "reactCompiler": true
     },
     "extra": {
-      "apiBaseUrl": "http://kk0g84k04ow0cgs8owsckgwg.38.242.148.212.sslip.io",
+      "apiBaseUrl": "https://api.digitalinvitationmanagementsystem.it.com",
       "router": {},
       "eas": {
         "projectId": "ab2a7a61-00a7-461a-944a-9231aa8e7b45"

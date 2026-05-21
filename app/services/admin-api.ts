@@ -1,14 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const REQUEST_TIMEOUT_MS = 15000;
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL ||
-  'http://kk0g84k04ow0cgs8owsckgwg.38.242.148.212.sslip.io';
+const DEFAULT_API_ORIGIN = 'https://api.digitalinvitationmanagementsystem.it.com';
+const configuredApiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_API_ORIGIN;
 
 export type ApiRecord = Record<string, unknown>;
 
+function normalizeApiBaseUrl(url: string) {
+  return String(url || DEFAULT_API_ORIGIN)
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/api\/v1$/i, '')
+    .replace(/\/api$/i, '');
+}
+
 export function getApiBaseUrl() {
-  return API_BASE_URL;
+  return normalizeApiBaseUrl(configuredApiBaseUrl);
+}
+
+export function getApiUrl(path: string) {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${getApiBaseUrl()}${normalizedPath}`;
 }
 
 function buildQuery(params?: ApiRecord) {
@@ -41,7 +53,7 @@ export async function adminRequest<T>(
   } = {},
 ) {
   const token = await AsyncStorage.getItem('authToken');
-  const url = `${getApiBaseUrl()}${path}${buildQuery(options.query)}`;
+  const url = `${getApiUrl(path)}${buildQuery(options.query)}`;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 

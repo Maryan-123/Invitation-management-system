@@ -305,7 +305,7 @@ export const userManagementService = {
   getRoles: async () => {
     try {
       const response = await api.get('/users/roles');
-      return response.data.data;
+      return response.data.data ?? response.data;
     } catch (error) {
       throw error.response?.data || error.message;
     }
@@ -313,7 +313,7 @@ export const userManagementService = {
   getUsers: async (filters = {}) => {
     try {
       const response = await api.get('/users', { params: filters });
-      return response.data.data;
+      return response.data.data ?? response.data;
     } catch (error) {
       throw error.response?.data || error.message;
     }
@@ -321,7 +321,7 @@ export const userManagementService = {
   createUser: async (data) => {
     try {
       const response = await api.post('/users', data);
-      return response.data.data;
+      return response.data.data ?? response.data;
     } catch (error) {
       throw error.response?.data || error.message;
     }
@@ -329,15 +329,15 @@ export const userManagementService = {
   updateUser: async (userId, data) => {
     try {
       const response = await api.patch(`/users/${userId}`, data);
-      return response.data.data;
+      return response.data.data ?? response.data;
     } catch (error) {
       throw error.response?.data || error.message;
     }
   },
-  resetPassword: async (userId) => {
+  resetPassword: async (userId, password) => {
     try {
-      const response = await api.post(`/users/${userId}/change-password`);
-      return response.data.data;
+      const response = await api.post(`/users/${userId}/change-password`, { password });
+      return response.data.data ?? response.data;
     } catch (error) {
       throw error.response?.data || error.message;
     }
@@ -345,7 +345,7 @@ export const userManagementService = {
   deleteUser: async (userId) => {
     try {
       const response = await api.delete(`/users/${userId}`);
-      return response.data.data;
+      return response.data.data ?? response.data;
     } catch (error) {
       throw error.response?.data || error.message;
     }

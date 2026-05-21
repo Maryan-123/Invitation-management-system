@@ -1,5 +1,6 @@
 const UserModel = require('../models/userModel');
 const bcrypt = require('bcryptjs');
+const { sendSuccess, sendError } = require('../utils/responseFormatter');
 
 const RoleModel = require('../models/roleModel');
 
@@ -7,21 +8,21 @@ const UserManagementController = {
   async getRoles(req, res) {
     try {
       const roles = await RoleModel.findAll();
-      res.json(roles);
+      return sendSuccess(res, roles, 'Roles retrieved successfully');
     } catch (error) {
       console.error('Error fetching roles:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      return sendError(res, error.message || 'Internal server error');
     }
   },
 
   async getAllUsers(req, res) {
     try {
-      const { search, role_id } = req.query;
-      const users = await UserModel.findAll({ search, role_id });
-      res.json(users);
+      const { search, role_id, status } = req.query;
+      const users = await UserModel.findAll({ search, role_id, status });
+      return sendSuccess(res, users, 'Users retrieved successfully');
     } catch (error) {
       console.error('Error fetching users:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      return sendError(res, error.message || 'Internal server error');
     }
   },
 
@@ -49,10 +50,10 @@ const UserManagementController = {
         fullname, phone, email, username, password: hashedPassword, role_id
       });
 
-      res.status(201).json(newUser);
+      return sendSuccess(res, newUser, 'User created successfully', 201);
     } catch (error) {
       console.error('Error creating user:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      return sendError(res, error.message || 'Internal server error');
     }
   },
 
@@ -65,10 +66,10 @@ const UserManagementController = {
         fullname, phone, email, username, role_id, is_active
       });
 
-      res.json(updatedUser);
+      return sendSuccess(res, updatedUser, 'User updated successfully');
     } catch (error) {
       console.error('Error updating user:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      return sendError(res, error.message || 'Internal server error');
     }
   },
 
@@ -86,10 +87,10 @@ const UserManagementController = {
 
       await UserModel.updatePassword(id, hashedPassword);
 
-      res.json({ message: 'Password updated successfully' });
+      return sendSuccess(res, null, 'Password updated successfully');
     } catch (error) {
       console.error('Error changing password:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      return sendError(res, error.message || 'Internal server error');
     }
   },
 
@@ -97,10 +98,10 @@ const UserManagementController = {
     try {
       const { id } = req.params;
       await UserModel.delete(id);
-      res.json({ message: 'User deleted successfully' });
+      return sendSuccess(res, null, 'User deleted successfully');
     } catch (error) {
       console.error('Error deleting user:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      return sendError(res, error.message || 'Internal server error');
     }
   }
 };

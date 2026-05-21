@@ -89,6 +89,8 @@ export default function QrScannerScreen() {
   const [attendanceList, setAttendanceList] = useState<ApiRecord[]>([]);
   const [popup, setPopup] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [cameraError, setCameraError] = useState('');
   const [themeMode, setThemeMode] = useState<ThemeMode>('light');
   const theme = themeMode === 'dark' ? darkTheme : lightTheme;
 
@@ -244,6 +246,8 @@ export default function QrScannerScreen() {
     setValidated(null);
     setQrToken('');
     setIsScanned(false);
+    setCameraReady(false);
+    setCameraError('');
     setCameraActive(true);
   };
 
@@ -255,6 +259,8 @@ export default function QrScannerScreen() {
 
   const closeScanner = () => {
     setCameraActive(false);
+    setCameraReady(false);
+    setCameraError('');
     setIsScanned(false);
     setValidated(null);
     setQrToken('');
@@ -342,7 +348,17 @@ export default function QrScannerScreen() {
               active={cameraActive}
               barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
               facing="back"
+              onCameraReady={() => {
+                setCameraReady(true);
+                setCameraError('');
+              }}
               onBarcodeScanned={isScanned ? undefined : handleScan}
+              onMountError={(event) => {
+                const mountError = event.message || 'Unable to start camera preview.';
+                setCameraReady(false);
+                setCameraError(mountError);
+                setPopup({ type: 'error', text: mountError });
+              }}
               style={styles.camera}
             />
           ) : (
@@ -350,7 +366,20 @@ export default function QrScannerScreen() {
               <Text style={styles.muted}>Select an event before scanning.</Text>
             </View>
           )}
-          <View style={styles.scanFrame} />
+          {!cameraReady && !cameraError ? (
+            <View style={styles.cameraLoading}>
+              <ActivityIndicator color="#ffffff" />
+              <Text style={styles.cameraLoadingText}>Starting camera...</Text>
+            </View>
+          ) : null}
+          {cameraError ? (
+            <View style={styles.cameraLoading}>
+              <MaterialCommunityIcons name="camera-off-outline" size={34} color="#ffffff" />
+              <Text style={styles.cameraLoadingText}>{cameraError}</Text>
+            </View>
+          ) : null}
+          <View pointerEvents="none" style={styles.cameraMask} />
+          <View pointerEvents="none" style={styles.scanFrame} />
           <Pressable style={styles.closeScanButton} onPress={closeScanner}>
             <Ionicons name="close" size={20} color="#ffffff" />
           </Pressable>
@@ -410,6 +439,8 @@ export default function QrScannerScreen() {
               setQrToken('');
               setMessage('');
               setError('');
+              setCameraReady(false);
+              setCameraError('');
               setCameraActive(true);
             }}>
             <MaterialCommunityIcons name="reload" size={18} color="#2563eb" />
@@ -487,6 +518,8 @@ export default function QrScannerScreen() {
                 setIsScanned(false);
                 setMessage('');
                 setError('');
+                setCameraReady(false);
+                setCameraError('');
                 setCameraActive(true);
               }}>
               <MaterialCommunityIcons name="qrcode-scan" size={18} color="#2563eb" />
@@ -591,11 +624,11 @@ const styles = StyleSheet.create({
   },
   cameraShell: {
     flex: 1,
-    overflow: 'hidden',
     borderRadius: 26,
     backgroundColor: '#111827',
     marginHorizontal: 18,
     minHeight: 300,
+    position: 'relative',
   },
   dashboardPanel: {
     gap: 16,
@@ -642,7 +675,29 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   camera: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
+  },
+  cameraMask: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 26,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+  },
+  cameraLoading: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    backgroundColor: '#111827',
+    borderRadius: 26,
+    padding: 18,
+  },
+  cameraLoadingText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '800',
+    lineHeight: 20,
+    textAlign: 'center',
   },
   scanFrame: {
     position: 'absolute',

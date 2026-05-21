@@ -192,14 +192,39 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
       setFileHeaders(data.headers);
       setServerFilePath(data.filePath);
 
+      const normalizeMappingText = (value) => String(value || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\b(column|col|field|value|status)\b/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+
+      const mappingAliases = {
+        exam_issue: 'has_exam_issue',
+        examination_issue: 'has_exam_issue',
+        academic_issue: 'has_exam_issue',
+        finance_issue: 'has_finance_issue',
+        financial_issue: 'has_finance_issue',
+        payment_issue: 'has_finance_issue'
+      };
+
       const initialMapping = {};
       data.headers.forEach(h => {
-        const normalised = h.trim().toLowerCase().replace(/\s+/g, '_');
+        const normalised = normalizeMappingText(h);
+        const aliasMatch = mappingAliases[normalised];
+        if (aliasMatch && schemaFields.some(f => f.column === aliasMatch)) {
+          initialMapping[h] = aliasMatch;
+          return;
+        }
+
         const schemaMatch = schemaFields.find(f => {
-          const colName = f.column.toLowerCase();
+          const colName = normalizeMappingText(f.column);
+          const labelName = normalizeMappingText(f.label);
           return colName === normalised || 
                  colName === 'has_' + normalised || 
-                 normalised === 'has_' + colName;
+                 normalised === 'has_' + colName ||
+                 labelName === normalised ||
+                 labelName === normalised.replace(/^has_/, '');
         });
         if (schemaMatch) initialMapping[h] = schemaMatch.column;
       });

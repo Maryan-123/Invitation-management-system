@@ -4,6 +4,7 @@ const db = require('../config/database');
 const CommunicationService = require('./communicationService');
 const InvitationEmailService = require('./invitationEmailService');
 const ActivityLogService = require('./activityLogService');
+const { generateNumericPassword } = require('../utils/passwordUtils');
 
 const loginUsernameSql = `
   CASE
@@ -392,7 +393,7 @@ const InvitationManagementService = {
       const invitationId = invitationResult.rows[0].id;
 
       const username = `GUEST-${guest.guest_id}`;
-      const password = crypto.randomBytes(9).toString('base64url');
+      const password = generateNumericPassword();
       const passwordHash = await bcrypt.hash(password, 10);
       await client.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS generated_password VARCHAR(150)');
       await client.query('ALTER TABLE users ALTER COLUMN generated_password TYPE VARCHAR(150)');

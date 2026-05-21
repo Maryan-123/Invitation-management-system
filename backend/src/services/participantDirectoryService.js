@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 const ParticipantDirectoryModel = require('../models/participantDirectoryModel');
 const InvitationManagementService = require('./invitationManagementService');
+const { generateNumericPassword, isNumericPassword } = require('../utils/passwordUtils');
 
 const authRoleForType = (typeMeta) => {
   if (typeMeta.table_name === 'students') return 'Graduate';
@@ -46,7 +46,10 @@ const ParticipantDirectoryService = {
 
   async generatePassword(typeSlug, eventId, eventParticipantId) {
     const { type, participant } = await this.getParticipantDetails(typeSlug, eventId, eventParticipantId);
-    const password = crypto.randomBytes(9).toString('base64url');
+    const password = generateNumericPassword();
+    if (!isNumericPassword(password)) {
+      throw new Error('Generated password must be exactly 4 numeric digits');
+    }
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await ParticipantDirectoryModel.upsertCredentialWithPassword({
       username: participant.username,

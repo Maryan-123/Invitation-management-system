@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 const db = require('../config/database');
 const ActivityLogService = require('./activityLogService');
+const { generateNumericPassword } = require('../utils/passwordUtils');
 
 const allowedSort = new Set(['created_at', 'username', 'role', 'is_active', 'full_name', 'email']);
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -101,7 +101,7 @@ const UserManagementService = {
   },
 
   generatePassword() {
-    return crypto.randomBytes(9).toString('base64url');
+    return generateNumericPassword();
   },
 
   async createUser(actorUserId, data) {

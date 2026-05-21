@@ -284,6 +284,23 @@ const PeopleService = {
     // Append dynamic extension columns
     schema = [...schema, ...extensionColumns];
 
+    if (key === 'students') {
+      const existingColumns = new Set(schema.map(field => field.column));
+      [
+        { column: 'has_exam_issue', label: 'Exam Issue' },
+        { column: 'has_finance_issue', label: 'Finance Issue' }
+      ].forEach(field => {
+        if (!existingColumns.has(field.column)) {
+          schema.push({
+            column: field.column,
+            type: 'direct',
+            label: field.label,
+            required: false
+          });
+        }
+      });
+    }
+
     // Fallback/Override for Residents of the "Guests" table if dynamic fetch is incomplete
     if (key === 'guests' && schema.length > 0) {
       // Ensure guest_id is excluded from mapping as it's SERIAL

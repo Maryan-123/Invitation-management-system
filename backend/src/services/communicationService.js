@@ -6,19 +6,29 @@ const QRCode = require('qrcode');
  * Returns null if email credentials are not configured.
  */
 function createTransporter() {
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASS;
+  const user = process.env.SMTP_USER || process.env.EMAIL_USER;
+  const pass = process.env.SMTP_PASSWORD || process.env.EMAIL_PASSWORD || process.env.EMAIL_PASS;
+  const host = process.env.SMTP_HOST || process.env.EMAIL_HOST || 'smtp.gmail.com';
+  const port = parseInt(process.env.SMTP_PORT || process.env.EMAIL_PORT || '587', 10);
+  const secure = String(process.env.SMTP_SECURE || process.env.EMAIL_SECURE || 'false') === 'true';
 
   if (!user || user === 'your_gmail@gmail.com' || !pass || pass === 'your_gmail_app_password_here') {
+    console.error('[MAIL-CONFIG] SMTP credentials are missing. Set SMTP_USER and SMTP_PASSWORD, or EMAIL_USER and EMAIL_PASS.');
     return null; // Not configured
   }
 
   return nodemailer.createTransport({
-    host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.EMAIL_PORT || '587'),
-    secure: process.env.EMAIL_SECURE === 'true',
+    host,
+    port,
+    secure,
     auth: { user, pass },
   });
+}
+
+function getFromAddress() {
+  const from = process.env.EMAIL_FROM || process.env.SMTP_FROM;
+  const user = process.env.SMTP_USER || process.env.EMAIL_USER;
+  return from || user;
 }
 
 function singularizeTypeName(typeName) {
@@ -114,7 +124,8 @@ const CommunicationService = {
 
     try {
       const fromName = process.env.EMAIL_FROM_NAME || 'Developing Team Group 36';
-      const fromEmail = process.env.EMAIL_USER;
+      const fromEmail = getFromAddress();
+      console.log(`[MAIL] Sending notification to ${to} via ${process.env.SMTP_HOST || process.env.EMAIL_HOST || 'smtp.gmail.com'}`);
       await transporter.sendMail({
         from: `"${fromName}" <${fromEmail}>`,
         to,
@@ -128,7 +139,12 @@ const CommunicationService = {
       });
       return true;
     } catch (err) {
-      console.error(`[MAIL] Failed to send notification to ${to}:`, err.message);
+      console.error(`[MAIL] Failed to send notification to ${to}:`, {
+        message: err.message,
+        code: err.code,
+        command: err.command,
+        response: err.response,
+      });
       return false;
     }
   },
@@ -165,7 +181,8 @@ const CommunicationService = {
       }
 
       const fromName = process.env.EMAIL_FROM_NAME || 'Developing Team Group 36';
-      const fromEmail = process.env.EMAIL_USER;
+      const fromEmail = getFromAddress();
+      console.log(`[MAIL] Sending invitation email to ${to} via ${process.env.SMTP_HOST || process.env.EMAIL_HOST || 'smtp.gmail.com'}`);
 
       await transporter.sendMail({
         from: `"${fromName}" <${fromEmail}>`,
@@ -189,7 +206,12 @@ const CommunicationService = {
       console.log(`[MAIL] ✅ Email sent to ${to}: ${subject}`);
       return true;
     } catch (err) {
-      console.error(`[MAIL]  Failed to send email to ${to}:`, err.message);
+      console.error(`[MAIL] Failed to send email to ${to}:`, {
+        message: err.message,
+        code: err.code,
+        command: err.command,
+        response: err.response,
+      });
       return false;
     }
   },

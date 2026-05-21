@@ -48,6 +48,18 @@ services:
       CORS_ORIGIN: '${CORS_ORIGIN:-https://digitalinvitationmanagementsystem.it.com,http://kk0g84k04ow0cgs8owsckgwg.38.242.148.212.sslip.io}'
       JSON_BODY_LIMIT: '${JSON_BODY_LIMIT:-1mb}'
       UPLOAD_MAX_BYTES: '${UPLOAD_MAX_BYTES:-5242880}'
+      SMTP_HOST: '${SMTP_HOST:-smtp.gmail.com}'
+      SMTP_PORT: '${SMTP_PORT:-587}'
+      SMTP_USER: '${SMTP_USER:-}'
+      SMTP_PASSWORD: '${SMTP_PASSWORD:-}'
+      SMTP_SECURE: '${SMTP_SECURE:-false}'
+      EMAIL_HOST: '${EMAIL_HOST:-smtp.gmail.com}'
+      EMAIL_PORT: '${EMAIL_PORT:-587}'
+      EMAIL_USER: '${EMAIL_USER:-}'
+      EMAIL_PASS: '${EMAIL_PASS:-}'
+      EMAIL_SECURE: '${EMAIL_SECURE:-false}'
+      EMAIL_FROM: '${EMAIL_FROM:-}'
+      EMAIL_FROM_NAME: '${EMAIL_FROM_NAME:-Graduation Ceremony 2026}'
     volumes:
       - 'backend_uploads:/app/uploads'
 

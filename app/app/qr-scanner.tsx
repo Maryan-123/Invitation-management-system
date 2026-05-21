@@ -46,6 +46,36 @@ function nameOf(record?: ApiRecord) {
   return text(record.event_name || record.name, 'Event');
 }
 
+function extractQrToken(rawValue: string) {
+  const raw = String(rawValue || '').trim();
+  if (!raw) return '';
+
+  try {
+    const parsed = JSON.parse(raw) as ApiRecord;
+    const token = parsed.qr_token || parsed.qrToken || parsed.token || parsed.code;
+    if (token) return String(token).trim();
+  } catch {
+    // Plain QR tokens are expected, so non-JSON payloads are fine.
+  }
+
+  try {
+    const url = new URL(raw);
+    const token =
+      url.searchParams.get('qr_token') ||
+      url.searchParams.get('qrToken') ||
+      url.searchParams.get('token') ||
+      url.searchParams.get('code');
+    if (token) return token.trim();
+
+    const lastPathPart = url.pathname.split('/').filter(Boolean).pop();
+    if (lastPathPart) return decodeURIComponent(lastPathPart).trim();
+  } catch {
+    // Not a URL. Continue with plain-token cleanup.
+  }
+
+  return raw.replace(/^(qr_token|qrToken|token|code)\s*[:=]\s*/i, '').trim();
+}
+
 export default function QrScannerScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [events, setEvents] = useState<ApiRecord[]>([]);
@@ -125,22 +155,25 @@ export default function QrScannerScreen() {
   const confirmAttendance = useCallback(
     async (token = qrToken) => {
       if (!eventId || !token) {
-        setError('Select an event and scan a valid QR code first.');
+        const nextError = 'Select an event and scan a valid QR code first.';
+        setError(nextError);
+        setPopup({ type: 'error', text: nextError });
         return;
       }
 
       setIsLoading(true);
       setError('');
       try {
-        await adminRequest('/api/v1/attendance/scan/confirm', {
+        const result = await adminRequest<ApiRecord>('/api/v1/attendance/scan/confirm', {
           method: 'POST',
           body: {
             event_id: eventId,
             qr_token: token,
           },
         });
-        setMessage('Attendance marked successfully.');
-        setPopup({ type: 'success', text: 'Attendance marked successfully.' });
+        const successMessage = text(result.message, 'Eligible attended successfully.');
+        setMessage(successMessage);
+        setPopup({ type: 'success', text: successMessage });
         setValidated(null);
         setQrToken('');
         await loadAttendanceList(eventId);
@@ -161,7 +194,7 @@ export default function QrScannerScreen() {
     async (result: BarcodeScanningResult) => {
       if (isScanned || isLoading) return;
 
-      const token = result.data?.trim();
+      const token = extractQrToken(result.data || '');
       if (!token) return;
 
       setIsScanned(true);
@@ -180,8 +213,8 @@ export default function QrScannerScreen() {
           },
         });
         setValidated(data);
-        setMessage('QR code validated. Confirm attendance to mark entry.');
-        setPopup({ type: 'success', text: 'QR code validated. Confirm attendance to mark entry.' });
+        setMessage('QR code verified. Review the participant, then take attendance.');
+        setCameraActive(false);
       } catch (scanError) {
         const nextError = scanError instanceof Error ? scanError.message : 'Unable to validate QR code.';
         setError(nextError);
@@ -363,11 +396,11 @@ export default function QrScannerScreen() {
         ) : null}
         <View style={styles.actions}>
           <Pressable
-            disabled={!validated || isLoading}
-            style={[styles.primaryButton, (!validated || isLoading) && styles.disabledButton]}
+              disabled={!validated || isLoading}
+              style={[styles.primaryButton, (!validated || isLoading) && styles.disabledButton]}
             onPress={() => confirmAttendance()}>
             <MaterialCommunityIcons name="check-decagram-outline" size={18} color="#ffffff" />
-            <Text style={styles.primaryButtonText}>Confirm Attendance</Text>
+            <Text style={styles.primaryButtonText}>Take Attendance</Text>
           </Pressable>
           <Pressable
             style={styles.secondaryButton}
@@ -409,6 +442,55 @@ export default function QrScannerScreen() {
             <Text style={[styles.popupText, { color: theme.text }]}>{popup?.text}</Text>
             <Pressable style={styles.primaryButton} onPress={() => setPopup(null)}>
               <Text style={styles.primaryButtonText}>OK</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={Boolean(validated)} transparent animationType="slide" onRequestClose={() => setValidated(null)}>
+        <View style={styles.modalShade}>
+          <View style={[styles.attendanceCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <View style={styles.attendanceIcon}>
+              <MaterialCommunityIcons name="check-decagram-outline" size={34} color="#16a34a" />
+            </View>
+            <Text style={[styles.attendanceTitle, { color: theme.text }]}>QR Verified</Text>
+            <Text style={styles.muted}>Review this participant before recording attendance.</Text>
+
+            <View style={styles.detailGrid}>
+              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
+                <Text style={styles.detailLabel}>Participant</Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.full_name || validated?.username, 'Participant')}</Text>
+              </View>
+              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
+                <Text style={styles.detailLabel}>Type</Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.participant_type)}</Text>
+              </View>
+              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
+                <Text style={styles.detailLabel}>Event</Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.event_name)}</Text>
+              </View>
+              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
+                <Text style={styles.detailLabel}>Seat</Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.seat_number || validated?.seat_group, 'Not assigned')}</Text>
+              </View>
+            </View>
+
+            <Pressable disabled={isLoading} style={[styles.primaryButton, isLoading && styles.disabledButton]} onPress={() => confirmAttendance()}>
+              {isLoading ? <ActivityIndicator color="#ffffff" /> : <MaterialCommunityIcons name="account-check-outline" size={18} color="#ffffff" />}
+              <Text style={styles.primaryButtonText}>Take Attendance</Text>
+            </Pressable>
+            <Pressable
+              style={styles.secondaryButton}
+              onPress={() => {
+                setValidated(null);
+                setQrToken('');
+                setIsScanned(false);
+                setMessage('');
+                setError('');
+                setCameraActive(true);
+              }}>
+              <MaterialCommunityIcons name="qrcode-scan" size={18} color="#2563eb" />
+              <Text style={styles.secondaryButtonText}>Scan Another QR</Text>
             </Pressable>
           </View>
         </View>
@@ -662,6 +744,47 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     lineHeight: 22,
     textAlign: 'center',
+  },
+  attendanceCard: {
+    width: '100%',
+    maxWidth: 390,
+    borderRadius: 22,
+    borderWidth: 1,
+    gap: 14,
+    padding: 18,
+  },
+  attendanceIcon: {
+    alignSelf: 'center',
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
+    backgroundColor: '#dcfce7',
+  },
+  attendanceTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  detailGrid: {
+    gap: 10,
+  },
+  detailTile: {
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 12,
+  },
+  detailLabel: {
+    color: '#64748b',
+    fontSize: 11,
+    fontWeight: '800',
+    marginBottom: 4,
+    textTransform: 'uppercase',
+  },
+  detailValue: {
+    fontSize: 15,
+    fontWeight: '800',
   },
   primaryButton: {
     minHeight: 52,

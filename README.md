@@ -1,156 +1,97 @@
-# Event Invitation & Attendance Management System
+# Digital Invitation Management System
 
-Production-ready event invitation, participant, seating, QR attendance, reporting, and portal system.
+Live project: https://digitalinvitationmanagementsystem.it.com/
 
-## Project Structure
+## About the Project
 
-- `backend/` - Node.js and Express API.
-- `frontend/` - React web admin/client frontend.
-- `app/` - React Native Expo mobile app.
-- `docker-compose.yml` - Production Docker deployment.
-- `docker-compose.dev.yml` - Local Docker development helper.
-- `dataabse.sql` - Existing SQL dump export.
+The Digital Invitation Management System is a full-stack graduation and event invitation platform. It helps an institution manage events, participants, invitations, QR code attendance, seating, reports, and user access from one organized system.
 
-## Backend Setup
+The system is designed for graduation ceremonies and formal events where guests, graduates, VIPs, attendance staff, and administrators need different portals and permissions.
 
-```bash
-cd backend
-npm install
-cp .env.example .env
-npm start
-```
+## Engineer
 
-Required backend environment variables:
+Built by:
 
-```env
-HOST=0.0.0.0
-PORT=5000
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=your_password
-DB_NAME="Digital Invitation & Attendance Management"
-JWT_SECRET=replace_with_at_least_32_random_characters
-JWT_EXPIRES_IN=8h
-CORS_ORIGIN=http://localhost:5173
-```
+**Eng Abdihakiin Gedi Mohamed**
 
-The backend must bind to `0.0.0.0` in Docker/Coolify so traffic can reach the container.
+## Main Purpose
 
-## Frontend Setup
+This project replaces manual invitation and attendance work with a digital process. Administrators can create events, manage participants, send invitations, assign seats, scan QR codes, and review reports. Participants can access their own portal and view invitation-related information based on their role.
 
-```bash
-cd frontend
-npm install
-cp .env.example .env
-npm run dev
-```
+## Key Features
 
-Frontend environment:
+- Admin dashboard with event statistics and management tools.
+- Secure login and role-based access control.
+- Event creation and event management.
+- Graduate, guest, VIP, and attendance staff portals.
+- Participant directory and participant list management.
+- Invitation request management.
+- Sent invitation tracking.
+- QR code invitation generation and scanning.
+- Attendance portal for checking in participants.
+- Seat definition, seat assignment, and assigned seat group management.
+- Event reports and attendance reports.
+- User management for admins.
+- System activity logs.
+- Email/SMTP support for sending invitation messages.
+- PostgreSQL database with migration scripts.
+- Docker Compose support for production deployment.
+- React Native Expo mobile app for portal/scanner workflows.
 
-```env
-VITE_API_BASE_URL=http://localhost:5001/api/v1
-```
+## User Roles
 
-## Mobile App Setup
+The system supports multiple user types:
 
-```bash
-cd app
-npm install
-cp .env.example .env
-npm start
-```
+- **Admin**: Manages the whole system, events, users, participants, invitations, seats, reports, and logs.
+- **Graduate**: Accesses the graduate portal.
+- **Guest**: Accesses the guest portal.
+- **Special Guest / VIP**: Accesses the VIP guest portal.
+- **Attendance Staff**: Uses the attendance portal to verify and check in participants.
 
-Mobile environment:
+## Technology Stack
 
-```env
-EXPO_PUBLIC_API_BASE_URL=http://YOUR_LAN_OR_PRODUCTION_BACKEND:5001
-```
+### Frontend
 
-For a real device, do not use `localhost`; use a LAN IP or production backend domain.
+- React
+- Vite
+- React Router
+- Tailwind CSS
+- Axios
+- Recharts
+- Lucide React icons
 
-## Database Backup and Restore
+### Backend
 
-The production SQL backup should be generated as:
+- Node.js
+- Express
+- PostgreSQL
+- JWT authentication
+- Bcrypt password hashing
+- Nodemailer email service
+- QR code generation
+- CSV/XLSX import support
 
-```text
-digital_invitation_backup.sql
-```
+### Mobile App
 
-### Export with pgAdmin
+- React Native
+- Expo
+- Expo Router
+- Expo Camera
+- Async Storage
 
-1. Open pgAdmin.
-2. Right-click the database `Digital Invitation & Attendance Management`.
-3. Choose `Backup...`.
-4. Select format `Plain` for `.sql` restore portability, or `Custom` for `.backup`.
-5. Enable schema and data export.
-6. Include tables, constraints, indexes, triggers, functions, and data.
-7. Save as `digital_invitation_backup.sql`.
+### Database and Deployment
 
-### Restore Plain SQL
+- PostgreSQL
+- Docker
+- Docker Compose
+- Nginx frontend container
+- Coolify-compatible deployment
 
-```bash
-psql -h HOST -U USER -d "Digital Invitation & Attendance Management" -f digital_invitation_backup.sql
-```
 
-### Restore Custom Backup
+## Summary
 
-```bash
-pg_restore -h HOST -U USER -d "Digital Invitation & Attendance Management" --clean --if-exists backup_file.backup
-```
+The Digital Invitation Management System is a complete event invitation and attendance platform. It brings together participant management, invitation handling, QR scanning, seat assignment, reporting, and role-based portals in one system.
 
-## Docker Production Deployment
+Live system: https://digitalinvitationmanagementsystem.it.com/
 
-Copy `.env.example` to `.env` and set strong production values.
-
-```bash
-docker compose up -d --build
-```
-
-Default direct VPS ports:
-
-- Frontend: `8080:80`
-- Backend: `5001:5000`
-- PostgreSQL: internal only
-
-Port `5000` remains the backend container's internal port. The host uses `5001` by default to avoid conflicts with other live projects.
-
-## Coolify Deployment
-
-Recommended Coolify setup:
-
-1. Connect the GitHub repository.
-2. Use Docker Compose deployment.
-3. Set environment variables from `.env.example`. Coolify will generate `SERVICE_BASE64_64_JWT_SECRET` from the compose file and pass it to the backend as `JWT_SECRET`.
-4. Route frontend domain to the `frontend` service on port `80`.
-5. Route backend/API domain to the `backend` service on port `5000`.
-6. Set `CORS_ORIGIN` to the production frontend URL.
-7. Set `VITE_API_BASE_URL` to `https://your-backend-domain/api/v1`.
-8. Set `EXPO_PUBLIC_API_BASE_URL` to `https://your-backend-domain` before building the mobile app.
-
-### HTTPS for Mobile APKs
-
-Android production builds require a trusted HTTPS certificate. In Coolify, the backend domain must be configured with a real Let's Encrypt certificate, not Traefik's default certificate.
-
-For the backend service:
-
-1. Open the `backend` service in Coolify.
-2. Set the public domain to `https://kk0g84k04ow0cgs8owsckgwg.38.242.148.212.sslip.io`.
-3. Set the exposed service port to `5000`.
-4. Enable automatic HTTPS / Let's Encrypt.
-5. Enable HTTP to HTTPS redirect.
-6. Redeploy the application.
-
-After redeploy, `https://kk0g84k04ow0cgs8owsckgwg.38.242.148.212.sslip.io/health` must open with a trusted browser lock icon before rebuilding the APK.
-
-## GitHub Hygiene
-
-Do not commit:
-
-- `.env` files.
-- `node_modules`.
-- `backend/uploads`.
-- local database backups containing real data.
-- temporary spreadsheets or generated office lock files.
-
-Use `.env.example` files for deployment documentation.
+Engineer: **Eng Abdihakiin Gedi Mohamed**

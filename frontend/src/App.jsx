@@ -25,7 +25,7 @@ import SystemLogs from './pages/SystemLogs';
 function App() {
   return (
     <Router>
-      <div className="min-h-screen transition-colors duration-500 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-primary-100 selection:text-primary-900">
+      <div className="min-h-screen transition-colors duration-300 bg-primary-50 dark:bg-primary-800 text-primary-600 dark:text-primary-50 selection:bg-accent-100 selection:text-primary-600">
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />

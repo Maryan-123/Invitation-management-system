@@ -38,51 +38,47 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6 relative overflow-hidden transition-all duration-700 selection:bg-primary-500/30">
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-[-20%] right-[-15%] w-[60%] h-[60%] bg-primary-600/5 dark:bg-primary-600/10 rounded-full blur-[120px] animate-pulse"></div>
-      <div className="absolute bottom-[-20%] left-[-15%] w-[60%] h-[60%] bg-indigo-600/5 dark:bg-indigo-600/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }}></div>
+    <div className="min-h-screen flex items-center justify-center bg-primary-50 dark:bg-primary-800 p-6 relative overflow-hidden transition-colors duration-300 selection:bg-accent-100">
+      <div className="absolute inset-0 bg-grid-pattern opacity-50 dark:opacity-20"></div>
       
-      <div className="w-full max-w-md relative z-10 animate-in fade-in zoom-in-95 duration-1000">
+      <div className="w-full max-w-md relative z-10">
         {/* Header Section */}
         <div className="text-center mb-12">
-          <Link to="/" className="inline-flex items-center justify-center w-16 h-16 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[1.5rem] shadow-premium mb-8 group hover:scale-110 transition-all duration-500">
-            <span className="text-primary-600 text-3xl font-black group-hover:rotate-12 transition-transform">D</span>
+          <Link to="/" className="inline-flex items-center justify-center w-16 h-16 bg-primary-600 dark:bg-white border border-slate-200 dark:border-slate-800 rounded-xl shadow-premium mb-8 group transition-colors duration-300">
+            <span className="text-accent-300 dark:text-primary-600 text-3xl font-black">D</span>
           </Link>
-          <h1 className="text-4xl font-black text-slate-900 dark:text-white mb-2 tracking-tighter uppercase leading-none">Authentication</h1>
+          <h1 className="text-4xl font-black text-primary-600 dark:text-white mb-2 uppercase leading-none">Authentication</h1>
           <div className="flex items-center justify-center space-x-3 mt-2">
             <div className="h-px w-6 bg-slate-200 dark:bg-slate-800"></div>
-            <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] italic">Ceremony Secure Gateway</p>
+            <p className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-[0.25em]">Ceremony Secure Gateway</p>
             <div className="h-px w-6 bg-slate-200 dark:bg-slate-800"></div>
           </div>
         </div>
 
-        {/* Form Container */}
-        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border border-white dark:border-slate-800 rounded-[3.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.08)] p-12 relative overflow-hidden group">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary-600/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-          
+        <div className="bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 rounded-xl shadow-premium p-8 md:p-10 relative overflow-hidden group">
+          <div className="absolute top-0 left-0 h-1 w-full bg-accent-300"></div>
           <form onSubmit={handleLogin} className="space-y-8 relative z-10">
             {error && (
-              <div className="p-5 bg-rose-50 border border-rose-100 dark:bg-rose-950/20 dark:border-rose-900/30 text-rose-600 dark:text-rose-400 text-[10px] font-black uppercase tracking-widest rounded-2xl animate-in shake-in duration-500 flex items-center gap-3">
-                <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></div>
+              <div className="p-4 bg-white border border-accent-300/60 dark:bg-slate-800 dark:border-accent-300/50 text-primary-600 dark:text-accent-300 text-[11px] font-black uppercase tracking-widest rounded-lg flex items-center gap-3">
+                <div className="w-1.5 h-1.5 rounded-full bg-accent-300"></div>
                 {error}
               </div>
             )}
 
             <div className="space-y-3">
-              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] ml-2 italic">
+              <label className="text-[11px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-[0.2em]">
                 Username
               </label>
               <div className="relative group/input">
                 <input
                   type="text"
-                  className="w-full px-6 py-5 bg-slate-50/50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800 rounded-[1.3rem] outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500/50 transition-all dark:text-white font-black text-[13px] placeholder:text-slate-300 dark:placeholder:text-slate-700 tracking-tight"
+                  className="input-modern"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter your username"
                   required
                 />
-                <div className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-200 dark:text-slate-800 group-focus-within/input:text-primary-500/30 transition-colors">
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-500 group-focus-within/input:text-accent-300 transition-colors">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
@@ -91,19 +87,19 @@ const LoginPage = () => {
             </div>
 
             <div className="space-y-3">
-              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] ml-2 italic">
+              <label className="text-[11px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-[0.2em]">
                 Password
               </label>
               <div className="relative group/input">
                 <input
                   type="password"
-                  className="w-full px-6 py-5 bg-slate-50/50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800 rounded-[1.3rem] outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500/50 transition-all dark:text-white font-black text-[13px] placeholder:text-slate-300 dark:placeholder:text-slate-700 tracking-[0.4em]"
+                  className="input-modern"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   required
                 />
-                <div className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-200 dark:text-slate-800 group-focus-within/input:text-primary-500/30 transition-colors">
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-500 group-focus-within/input:text-accent-300 transition-colors">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
@@ -114,7 +110,7 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 py-6 rounded-[1.5rem] font-black text-[11px] uppercase tracking-[0.3em] shadow-2xl shadow-slate-900/10 active:scale-[0.97] hover:bg-primary-600 hover:text-white dark:hover:bg-primary-600 dark:hover:text-white transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[72px]"
+              className="w-full bg-primary-600 dark:bg-white text-white dark:text-primary-600 py-4 rounded-lg font-black text-[11px] uppercase tracking-[0.22em] shadow-sm active:scale-[0.99] hover:bg-accent-300 hover:text-primary-600 transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[56px]"
             >
               {loading ? (
                 <div className="flex items-center space-x-4">
@@ -129,10 +125,10 @@ const LoginPage = () => {
         </div>
 
         {/* Footer Area */}
-        <div className="mt-16 text-center animate-in fade-in slide-in-from-bottom-4 duration-1000" style={{ animationDelay: '0.5s' }}>
+        <div className="mt-10 text-center">
            <button 
              onClick={() => navigate('/')}
-             className="px-8 py-4 rounded-xl text-[10px] font-black text-slate-400 hover:text-primary-600 dark:hover:text-primary-500 transition-all uppercase tracking-[0.3em] flex items-center justify-center mx-auto space-x-3 active:scale-95"
+             className="px-8 py-4 rounded-lg text-[10px] font-black text-slate-500 hover:text-accent-500 dark:hover:text-accent-300 transition-colors uppercase tracking-[0.25em] flex items-center justify-center mx-auto space-x-3 active:scale-[0.99]"
            >
              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -140,7 +136,7 @@ const LoginPage = () => {
              <span>Return to Registry</span>
            </button>
            
-           <p className="mt-12 text-[9px] font-black text-slate-300 dark:text-slate-800 uppercase tracking-[0.6em] italic">
+           <p className="mt-8 text-[9px] font-black text-slate-300 dark:text-slate-700 uppercase tracking-[0.45em]">
              Secure Uplink v9.2.1
            </p>
         </div>

@@ -61,7 +61,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
       <AdminHeader 
         title="System Logs" 
-        subtitle="Track and audit all administrative actions across the platform" 
+        subtitle="Track and audit all administrative actions across the platform." 
         setIsOpen={setIsSidebarOpen} 
         user={user} 
       />
@@ -118,10 +118,13 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
                 ))
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="px-8 py-20 text-center">
-                    <div className="flex flex-col items-center">
-                      <Activity className="text-slate-200 dark:text-slate-800 mb-4" size={48} />
-                      <p className="text-sm font-black text-slate-400 uppercase tracking-widest">No matching logs found</p>
+                  <td colSpan="4" className="px-8 py-20 text-center text-slate-400">
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="w-16 h-16 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center mb-4">
+                        <Activity className="text-slate-300" size={32} />
+                      </div>
+                      <p className="font-semibold text-base mb-1">No logs found.</p>
+                      <p className="text-xs opacity-80">No audit events match your search query.</p>
                     </div>
                   </td>
                 </tr>

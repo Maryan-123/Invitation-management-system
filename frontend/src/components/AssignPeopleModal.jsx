@@ -179,12 +179,6 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
           </div>
           <div className="flex space-x-3">
             <button
-              onClick={onClose}
-              className="px-6 py-3 rounded-xl text-slate-600 dark:text-slate-300 font-bold text-sm bg-white dark:bg-slate-800 hover:bg-slate-100 transition-all border border-slate-200 dark:border-slate-700"
-            >
-              Cancel
-            </button>
-            <button
               onClick={() => onAssign(selectedPeople)}
               disabled={selectedPeople.length === 0}
               className={`px-8 py-3 rounded-xl font-bold text-sm transition-all active:scale-[0.98] shadow-lg ${
@@ -194,6 +188,12 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
               }`}
             >
               Send Invitations
+            </button>
+            <button
+              onClick={onClose}
+              className="px-6 py-3 rounded-xl text-slate-600 dark:text-slate-300 font-bold text-sm bg-white dark:bg-slate-800 hover:bg-slate-100 transition-all border border-slate-200 dark:border-slate-700"
+            >
+              Cancel
             </button>
           </div>
         </div>

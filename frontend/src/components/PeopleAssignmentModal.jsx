@@ -405,10 +405,10 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         
         <div className="px-10 py-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
           <div>
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white tracking-tight italic uppercase">
-              People <span className="text-primary-600">Assignment</span>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              Assign Participants
             </h2>
-            <p className="text-[0.6rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">Master Synchronisation Wizard</p>
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">Add or import participants to graduation events.</p>
           </div>
           <button onClick={onClose} className="p-3 bg-white dark:bg-slate-800 rounded-xl text-slate-400 hover:text-red-500 transition-colors shadow-sm border border-slate-100 dark:border-slate-700">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

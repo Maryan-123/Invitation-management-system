@@ -75,7 +75,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
       setMessage('');
       const result = await invitationService.resendParticipantInvitation(selectedEventId, participant.eventparticipant_id);
       if ((result.sent || 0) > 0) {
-        setMessage(`Invitation resent to ${participant.full_name}.`);
+        setMessage('Changes saved successfully.');
       } else {
         setMessage(result.reason || 'No invitation was sent for this participant.');
       }
@@ -90,7 +90,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
 
   return (
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AdminHeader title="Sent Invitations" subtitle="Resend invitations with database capacity control" setIsOpen={setIsSidebarOpen} user={user} />
+      <AdminHeader title="Sent Invitations" subtitle="Track sent invitation details and manage event capacity." setIsOpen={setIsSidebarOpen} user={user} />
 
       <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden mb-8">
         <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
@@ -143,7 +143,12 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {participants.length === 0 ? (
-                    <tr><td colSpan="5" className="py-20 text-center text-sm font-bold text-slate-400">No participants assigned to this event.</td></tr>
+                    <tr>
+                      <td colSpan="5" className="py-20 text-center text-sm text-slate-400">
+                        <p className="font-semibold text-base mb-1">No sent invitations found.</p>
+                        <p className="text-xs opacity-80">This ceremony does not have any assigned participants yet.</p>
+                      </td>
+                    </tr>
                   ) : participants.map(participant => (
                     <tr key={participant.eventparticipant_id}>
                       <td className="px-6 py-5 text-sm font-black text-slate-900 dark:text-white">{participant.full_name}</td>

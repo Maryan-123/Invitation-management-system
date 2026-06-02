@@ -16,12 +16,12 @@ const AdminHeader = ({ title, subtitle, setIsOpen, user, children }) => {
 
         <div className="flex flex-col">
           <div className="flex items-center space-x-2">
-            <h1 className="text-3xl font-black text-primary-600 dark:text-white uppercase">
+            <h1 className="text-3xl font-bold tracking-tight text-primary-600 dark:text-white">
               {title}
             </h1>
             <div className="w-1.5 h-1.5 bg-accent-300 rounded-full mt-2"></div>
           </div>
-          <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mt-1">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
             {subtitle}
           </p>
         </div>

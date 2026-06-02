@@ -246,7 +246,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-all duration-500">
       <AdminHeader
         title="Participant Lists"
-        subtitle="Event-based participant registry"
+        subtitle="Directory of all graduation ceremony participants."
         setIsOpen={setIsSidebarOpen}
         user={user}
       />
@@ -319,8 +319,9 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
           </div>
 
           {!activeTab ? (
-            <div className="py-24 text-center text-sm font-bold text-slate-400">
-              No participant categories are assigned to this event yet.
+            <div className="py-24 text-center text-sm text-slate-400">
+              <p className="font-semibold text-base mb-1">No participant groups found.</p>
+              <p className="text-xs opacity-80">This event does not have any participant categories assigned yet.</p>
             </div>
           ) : (
             <>
@@ -394,8 +395,9 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {(activeTab.participants || []).length === 0 ? (
                     <tr>
-                      <td colSpan="6" className="py-20 text-center text-sm font-bold text-slate-400">
-                        No participants match this database query.
+                      <td colSpan="6" className="py-20 text-center text-sm text-slate-400">
+                        <p className="font-semibold text-base mb-1">No participants found.</p>
+                        <p className="text-xs opacity-80">There are no registry records matching your query.</p>
                       </td>
                     </tr>
                   ) : activeTab.participants.map(participant => (

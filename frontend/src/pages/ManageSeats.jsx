@@ -69,10 +69,10 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
     try {
       if (editingGroup) {
         await seatService.updateGroup(editingGroup.id, formData);
-        showAlert('success', 'Seat group updated successfully');
+        showAlert('success', 'Seat group saved successfully.');
       } else {
         await seatService.createGroup({ ...formData, event_id: selectedEventId });
-        showAlert('success', 'Seat group created successfully');
+        showAlert('success', 'Seat group saved successfully.');
       }
       setIsModalOpen(false);
       fetchSeatGroups();
@@ -90,7 +90,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
       onConfirm: async () => {
         try {
           await seatService.deleteGroup(id);
-          showAlert('success', 'Seat group deleted successfully');
+          showAlert('success', 'Record deleted successfully.');
           setConfirmConfig({ ...confirmConfig, isOpen: false });
           fetchSeatGroups();
         } catch (error) {
@@ -104,7 +104,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-all duration-500">
       <AdminHeader 
         title="Seat Groups" 
-        subtitle="Set ceremony sections and zones" 
+        subtitle="Set ceremony sections and seating zones." 
         setIsOpen={setIsSidebarOpen} 
         user={user}
       >
@@ -113,7 +113,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
             <select 
               value={selectedEventId}
               onChange={(e) => setSelectedEventId(e.target.value)}
-              className="w-full sm:w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-6 py-3.5 text-[13px] font-black text-slate-700 dark:text-slate-200 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all cursor-pointer appearance-none uppercase tracking-tight"
+              className="w-full sm:w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-6 py-3.5 text-[13px] font-bold text-slate-700 dark:text-slate-200 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all cursor-pointer appearance-none uppercase tracking-tight"
             >
               <option value="" disabled>Select Event</option>
               {events.map(e => (
@@ -130,10 +130,10 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
           <button 
             onClick={() => handleOpenModal()}
             disabled={!selectedEventId}
-            className={`px-8 py-3.5 rounded-lg font-black text-[11px] uppercase tracking-[0.2em] transition-all flex items-center justify-center space-x-3 ${
+            className={`px-6 py-3.5 rounded-lg font-bold text-[12px] uppercase tracking-wider transition-colors flex items-center justify-center space-x-2 ${
               !selectedEventId 
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed opacity-50 dark:bg-slate-800' 
-                : 'bg-primary-600 text-white hover:bg-primary-700 shadow-premium shadow-primary-600/20 active:scale-95'
+                : 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -152,8 +152,8 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </div>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-3 uppercase tracking-tighter">Select an Event</h3>
-            <p className="text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-widest text-center max-w-xs leading-relaxed opacity-60">Please select an event before adding seat groups.</p>
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Select an Event</h3>
+            <p className="text-slate-500 dark:text-slate-400 font-medium text-sm text-center max-w-xs leading-relaxed">Select an event to view and manage its seat groups.</p>
           </div>
         ) : loading ? (
           <div className="col-span-full flex flex-col items-center justify-center py-32 space-y-6">
@@ -161,13 +161,14 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">Loading seat groups</span>
           </div>
         ) : seatGroups.length === 0 ? (
-          <div className="col-span-full p-20 flex flex-col items-center justify-center text-center">
-            <div className="w-20 h-20 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-8 opacity-40">
-               <svg className="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="col-span-full p-20 flex flex-col items-center justify-center text-center text-slate-400">
+            <div className="w-16 h-16 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center mb-4">
+               <svg className="w-8 h-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                </svg>
             </div>
-            <p className="font-black uppercase tracking-[0.2em] text-[11px] text-slate-400 max-w-xs leading-relaxed">No seat groups have been added for this event.</p>
+            <p className="font-semibold text-base mb-1">No seat groups found.</p>
+            <p className="text-xs opacity-80">Click "Add Group" above to create the first seating zone for this event.</p>
           </div>
         ) : (
           seatGroups.map(group => (
@@ -261,10 +262,12 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
                 ></textarea>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center gap-4 pt-6">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="w-full sm:w-auto px-8 py-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400 hover:text-slate-900 transition-colors order-2 sm:order-1">Cancel</button>
-                <button type="submit" className="w-full sm:flex-1 py-5 rounded-lg bg-primary-600 text-white font-black text-[11px] uppercase tracking-[0.2em] shadow-premium shadow-primary-600/20 hover:bg-primary-700 transition-all active:scale-95 order-1 sm:order-2">
-                  {editingGroup ? 'Save Changes' : 'Save Group'}
+              <div className="flex flex-col sm:flex-row items-center gap-3 pt-6">
+                <button type="submit" className="w-full sm:flex-1 py-4 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-bold text-[12px] uppercase tracking-wider transition-colors">
+                  Save
+                </button>
+                <button type="button" onClick={() => setIsModalOpen(false)} className="w-full sm:w-auto px-6 py-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                  Cancel
                 </button>
               </div>
             </form>

@@ -322,18 +322,18 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
 
             <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4">
               <button
-                type="button"
-                onClick={onClose}
-                className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest"
-              >
-                Cancel
-              </button>
-              <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors disabled:opacity-50"
+                className="px-6 py-3.5 rounded-lg bg-primary-600 text-white font-bold text-[12px] uppercase tracking-wider hover:bg-primary-700 transition-colors disabled:opacity-50"
               >
-                {saving ? 'Saving...' : 'Save Changes'}
+                {saving ? 'Saving...' : 'Save'}
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-6 py-3.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+              >
+                Cancel
               </button>
             </div>
           </form>
@@ -472,7 +472,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-all duration-500">
       <AdminHeader
         title={title}
-        subtitle="Event-based eligible participant directory"
+        subtitle="Directory of ceremony eligible graduates and guests."
         setIsOpen={setIsSidebarOpen}
         user={user}
       />
@@ -553,8 +553,9 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {participants.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="py-20 text-center text-sm font-bold text-slate-400">
-                        No eligible participants found for this event.
+                      <td colSpan="5" className="py-20 text-center text-sm text-slate-400">
+                        <p className="font-semibold text-base mb-1">No participants found.</p>
+                        <p className="text-xs opacity-80">Ensure eligible graduates or guests are assigned to this event.</p>
                       </td>
                     </tr>
                   ) : participants.map(participant => (
@@ -631,8 +632,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
         participantId={editingParticipantId}
         onClose={() => setEditingParticipantId(null)}
         onSaved={(result) => {
-          const participantName = result?.participant?.full_name || 'Participant';
-          setSuccessMessage(`Updated Successfully: ${participantName}`);
+          setSuccessMessage('Changes saved successfully.');
           setEditingParticipantId(null);
           setRefreshKey(current => current + 1);
         }}

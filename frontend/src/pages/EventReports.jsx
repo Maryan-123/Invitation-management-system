@@ -89,7 +89,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
   if (!selectedEventId || !report) {
     return (
       <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
-        <AdminHeader title="Event Reports" subtitle="Detailed analytics and attendance insights" setIsOpen={setIsSidebarOpen} user={user} />
+        <AdminHeader title="Event Reports" subtitle="Detailed analytics and attendance insights." setIsOpen={setIsSidebarOpen} user={user} />
         
         <div className="max-w-4xl mx-auto mt-12">
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
@@ -100,11 +100,14 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
               </div>
             </div>
             <div className="p-4 max-h-[600px] overflow-y-auto custom-scrollbar">
-              {events.length === 0 ? (
-                <div className="py-20 text-center">
-                  <Calendar className="mx-auto text-slate-200 dark:text-slate-800 mb-4" size={64} />
-                  <p className="text-sm font-black text-slate-400 uppercase tracking-widest">No events found in database</p>
-                </div>
+               {events.length === 0 ? (
+                 <div className="py-20 text-center text-slate-400">
+                   <div className="w-16 h-16 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-4 mx-auto">
+                     <Calendar className="text-slate-300" size={32} />
+                   </div>
+                   <p className="font-semibold text-base mb-1">No events found.</p>
+                   <p className="text-xs opacity-80">There are no graduation events recorded in the system.</p>
+                 </div>
               ) : events.map(event => (
                 <button
                   key={event.id}

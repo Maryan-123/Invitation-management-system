@@ -45,28 +45,24 @@ const LoginPage = () => {
         {/* Header Section */}
         <div className="text-center mb-12">
           <Link to="/" className="inline-flex items-center justify-center w-16 h-16 bg-primary-600 dark:bg-white border border-slate-200 dark:border-slate-800 rounded-xl shadow-premium mb-8 group transition-colors duration-300">
-            <span className="text-accent-300 dark:text-primary-600 text-3xl font-black">D</span>
+            <span className="text-accent-300 dark:text-primary-600 text-3xl font-bold">G</span>
           </Link>
-          <h1 className="text-4xl font-black text-primary-600 dark:text-white mb-2 uppercase leading-none">Login</h1>
-          <div className="flex items-center justify-center space-x-3 mt-2">
-            <div className="h-px w-6 bg-slate-200 dark:bg-slate-800"></div>
-            <p className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-[0.25em]">Graduation Portal</p>
-            <div className="h-px w-6 bg-slate-200 dark:bg-slate-800"></div>
-          </div>
+          <h1 className="text-4xl font-bold tracking-tight text-primary-600 dark:text-white mb-2">Login</h1>
+          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 mt-2">Graduation Management Portal</p>
         </div>
 
         <div className="bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 rounded-xl shadow-premium p-8 md:p-10 relative overflow-hidden group">
           <div className="absolute top-0 left-0 h-1 w-full bg-accent-300"></div>
-          <form onSubmit={handleLogin} className="space-y-8 relative z-10">
+          <form onSubmit={handleLogin} className="space-y-6 relative z-10">
             {error && (
-              <div className="p-4 bg-white border border-accent-300/60 dark:bg-slate-800 dark:border-accent-300/50 text-primary-600 dark:text-accent-300 text-[11px] font-black uppercase tracking-widest rounded-lg flex items-center gap-3">
+              <div className="p-4 bg-white border border-accent-300/60 dark:bg-slate-800 dark:border-accent-300/50 text-primary-600 dark:text-accent-300 text-xs font-semibold rounded-lg flex items-center gap-3">
                 <div className="w-1.5 h-1.5 rounded-full bg-accent-300"></div>
                 {error}
               </div>
             )}
 
-            <div className="space-y-3">
-              <label className="text-[11px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-[0.2em]">
+            <div className="space-y-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Username
               </label>
               <div className="relative group/input">
@@ -86,8 +82,8 @@ const LoginPage = () => {
               </div>
             </div>
 
-            <div className="space-y-3">
-              <label className="text-[11px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-[0.2em]">
+            <div className="space-y-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Password
               </label>
               <div className="relative group/input">
@@ -110,7 +106,7 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-primary-600 dark:bg-white text-white dark:text-primary-600 py-4 rounded-lg font-black text-[11px] uppercase tracking-[0.22em] shadow-sm active:scale-[0.99] hover:bg-accent-300 hover:text-primary-600 transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[56px]"
+              className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold text-[12px] uppercase tracking-wider rounded-lg shadow-sm active:scale-[0.99] transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[56px]"
             >
               {loading ? (
                 <div className="flex items-center space-x-4">
@@ -128,7 +124,7 @@ const LoginPage = () => {
         <div className="mt-10 text-center">
            <button 
              onClick={() => navigate('/')}
-             className="px-8 py-4 rounded-lg text-[10px] font-black text-slate-500 hover:text-accent-500 dark:hover:text-accent-300 transition-colors uppercase tracking-[0.25em] flex items-center justify-center mx-auto space-x-3 active:scale-[0.99]"
+             className="px-6 py-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-bold text-[11px] uppercase tracking-wider hover:bg-slate-50 transition-colors flex items-center justify-center mx-auto space-x-2 shadow-sm active:scale-[0.99]"
            >
              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />

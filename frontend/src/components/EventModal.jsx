@@ -173,20 +173,20 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
         </form>
 
         {/* Footer */}
-        <div className="px-10 py-8 border-t border-slate-50 dark:border-slate-800/50 flex flex-col sm:flex-row items-center justify-end gap-4 bg-slate-50 dark:bg-slate-900/30">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full sm:w-auto px-8 py-4 rounded-xl text-slate-400 dark:text-slate-500 font-black text-[10px] uppercase tracking-[0.2em] hover:text-slate-900 dark:hover:text-slate-200 transition-all order-2 sm:order-1"
-          >
-            Cancel
-          </button>
+        <div className="px-10 py-8 border-t border-slate-50 dark:border-slate-800/50 flex flex-col sm:flex-row items-center justify-end gap-3 bg-slate-50 dark:bg-slate-900/30">
           <button
             type="button"
             onClick={handleSubmit}
-            className="w-full sm:w-auto px-10 py-4 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-black text-[11px] uppercase tracking-[0.2em] shadow-premium shadow-primary-600/20 active:scale-95 transition-all order-1 sm:order-2"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-bold text-[12px] uppercase tracking-wider transition-colors"
           >
-            {event ? 'Save Changes' : 'Save Event'}
+            Save
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+          >
+            Cancel
           </button>
         </div>
       </div>

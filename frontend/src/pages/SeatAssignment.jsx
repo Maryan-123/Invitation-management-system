@@ -129,7 +129,7 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
         });
       }
       
-      showAlert('success', `Successfully assigned ${totalAffected} people to "${seatGroup?.name}".`);
+      showAlert('success', 'Changes saved successfully.');
       fetchData();
     } catch (error) {
       showAlert('error', error.message || 'Assignment failed');
@@ -189,7 +189,7 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-all duration-500">
       <AdminHeader 
         title="Seat Assignment" 
-        subtitle="Assign people to ceremony seat groups" 
+        subtitle="Assign graduates and guests to ceremony seat groups." 
         setIsOpen={setIsSidebarOpen} 
         user={user}
       >

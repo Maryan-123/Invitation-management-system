@@ -68,10 +68,10 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
       try {
         if (selectedEvent) {
           await eventModelService.update(selectedEvent.id, formData);
-          showAlert('success', 'Event updated successfully');
+          showAlert('success', 'Event saved successfully.');
         } else {
           await eventModelService.create(formData);
-          showAlert('success', 'Event created successfully');
+          showAlert('success', 'Event saved successfully.');
         }
         setIsModalOpen(false);
         setSelectedEvent(null);
@@ -104,7 +104,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
       onConfirm: async () => {
         try {
           await eventModelService.delete(id);
-          showAlert('success', 'Event deleted successfully');
+          showAlert('success', 'Record deleted successfully.');
           closeConfirm();
           fetchEvents();
         } catch (error) {
@@ -148,7 +148,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-all duration-500">
       <AdminHeader 
         title="Events" 
-        subtitle="Create and manage graduation events" 
+        subtitle="Manage graduation events and ceremonies." 
         setIsOpen={setIsSidebarOpen} 
         user={user}
       >
@@ -157,7 +157,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
             setSelectedEvent(null);
             setIsModalOpen(true);
           }}
-          className="px-6 py-3.5 rounded-lg bg-primary-600 text-white font-black text-[11px] uppercase tracking-[0.2em] hover:bg-primary-700 transition-all shadow-premium shadow-primary-600/20 active:scale-95 flex items-center space-x-3"
+          className="px-6 py-3.5 rounded-lg bg-primary-600 text-white font-bold text-[12px] uppercase tracking-wider hover:bg-primary-700 transition-colors shadow-sm flex items-center space-x-2"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4" />
@@ -224,14 +224,15 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                 </tr>
               ) : events.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="text-center py-40">
-                    <div className="flex flex-col items-center space-y-6 opacity-40">
-                       <div className="w-20 h-20 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                         <svg className="w-10 h-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  <td colSpan="4" className="text-center py-32">
+                    <div className="flex flex-col items-center justify-center text-slate-400">
+                       <div className="w-16 h-16 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center mb-4">
+                         <svg className="w-8 h-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                          </svg>
                        </div>
-                       <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">No events found</p>
+                       <p className="font-semibold text-base mb-1">No events found.</p>
+                       <p className="text-xs opacity-80">Click "Add Event" to create the first graduation ceremony.</p>
                     </div>
                   </td>
                 </tr>
@@ -281,18 +282,6 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                     <div className="flex items-center justify-end space-x-3">
                         <button 
                           onClick={() => {
-                            setManagingEvent(event);
-                            setIsManageModalOpen(true);
-                          }}
-                          className="w-11 h-11 flex items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary-600 hover:bg-white dark:hover:bg-slate-700 hover:shadow-premium transition-all duration-300"
-                          title="Seat groups"
-                        >
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                          </svg>
-                        </button>
-                        <button 
-                          onClick={() => {
                             setViewingEvent(event);
                             setIsViewerModalOpen(true);
                           }}
@@ -317,12 +306,24 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                           </svg>
                         </button>
                         <button 
+                          onClick={() => {
+                            setManagingEvent(event);
+                            setIsManageModalOpen(true);
+                          }}
+                          className="w-11 h-11 flex items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary-600 hover:bg-white dark:hover:bg-slate-700 hover:shadow-premium transition-all duration-300"
+                          title="Seat groups"
+                        >
+                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button 
                           onClick={() => handleDelete(event.id)}
                           className="w-11 h-11 flex items-center justify-center rounded-lg bg-accent-50 dark:bg-accent-950/20 text-accent-400 hover:text-accent-600 hover:bg-white dark:hover:bg-accent-900/30 hover:shadow-premium transition-all duration-300"
                           title="Delete event"
                         >
                           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                         </button>
                     </div>

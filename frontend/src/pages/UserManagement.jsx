@@ -51,7 +51,7 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
         });
         // We're handling auto-generate logic via the component or backend
         // Assume user provided password directly for now
-        onSaved?.('User created successfully.');
+        onSaved?.('User saved successfully.');
       } else {
         await userManagementService.updateUser(form.id, {
           fullname: form.full_name,
@@ -61,7 +61,7 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
           username: form.username,
           is_active: form.is_active
         });
-        onSaved?.('User updated successfully.');
+        onSaved?.('User saved successfully.');
         onClose();
       }
     } catch (err) {
@@ -76,8 +76,8 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
       <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium overflow-hidden animate-in zoom-in-95 duration-300">
         <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h2 className="text-lg font-black uppercase tracking-tight">{mode === 'create' ? 'Create User' : 'Edit User'}</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Database-backed role and access management</p>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{mode === 'create' ? 'Add User' : 'Edit User'}</h2>
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">Configure user account and role settings.</p>
           </div>
           <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">X</button>
         </div>
@@ -127,8 +127,8 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
           </label>
 
           <div className="flex justify-end gap-3 pt-4">
-            <button type="button" onClick={onClose} className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Close</button>
-            <button type="submit" disabled={saving} className="px-5 py-3 rounded-lg bg-primary-600 hover:bg-primary-700 transition-colors text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">{saving ? 'Saving...' : 'Save User'}</button>
+            <button type="submit" disabled={saving} className="px-6 py-3 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors">{saving ? 'Saving...' : 'Save'}</button>
+            <button type="button" onClick={onClose} className="px-6 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</button>
           </div>
         </form>
       </div>
@@ -217,7 +217,7 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
         closeAlert();
         try {
           await userManagementService.deleteUser(targetUser.id);
-          saveDone('User deleted successfully.');
+          saveDone('Record deleted successfully.');
         } catch (err) {
           showAlert({ type: 'Error', title: 'Delete Failed', message: err.message || 'Could not delete user' });
         }
@@ -242,7 +242,22 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
 
   return (
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
-      <AdminHeader title="User Management" subtitle="Role-based system users and access control" setIsOpen={setIsSidebarOpen} user={user} />
+      <AdminHeader 
+        title="Users" 
+        subtitle="Manage user accounts and permission roles." 
+        setIsOpen={setIsSidebarOpen} 
+        user={user}
+      >
+        <button 
+          onClick={() => setModal({ mode: 'create', user: null })} 
+          className="px-6 py-3.5 rounded-lg bg-primary-600 text-white font-bold text-[12px] uppercase tracking-wider hover:bg-primary-700 transition-colors shadow-sm flex items-center gap-2"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add User</span>
+        </button>
+      </AdminHeader>
 
       <AlertModal {...alertConfig} onClose={closeAlert} />
 
@@ -269,7 +284,6 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
               </select>
             </label>
           </div>
-          <button onClick={() => setModal({ mode: 'create', user: null })} className="px-5 py-3.5 rounded-lg bg-primary-600 hover:bg-primary-700 transition-colors text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary-500/20">Create User</button>
         </div>
 
         <div className="overflow-x-auto">
@@ -285,7 +299,12 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
               {loading ? (
                 <tr><td colSpan="5" className="py-20 text-center text-sm font-black text-slate-400 uppercase tracking-widest animate-pulse">Loading users...</td></tr>
               ) : users.length === 0 ? (
-                <tr><td colSpan="5" className="py-20 text-center text-sm font-bold text-slate-400">No users match this query.</td></tr>
+                <tr>
+                  <td colSpan="5" className="py-20 text-center text-sm text-slate-400">
+                    <p className="font-semibold text-base mb-1">No users found.</p>
+                    <p className="text-xs opacity-80">Click "Add User" to create the first user account.</p>
+                  </td>
+                </tr>
               ) : users.map(item => (
                 <tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors">
                   <td className="px-6 py-5">

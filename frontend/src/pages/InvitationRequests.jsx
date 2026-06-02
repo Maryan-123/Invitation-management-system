@@ -52,7 +52,7 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
       setSaving(true);
       setError('');
       const result = await invitationService.approveMoreInvitationRequest(requestId);
-      onApproved?.(result.message || 'Invitation request processed.');
+      onApproved?.('Changes saved successfully.');
       onClose();
     } catch (err) {
       setError(err.message || err.error || 'Could not send invitation');
@@ -109,15 +109,15 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
                 </section>
 
                 <div className="flex justify-end gap-3">
-                  <button type="button" onClick={onClose} className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest">Close</button>
                   <button
                     type="button"
                     onClick={approve}
                     disabled={saving || request.status !== 'PENDING'}
-                    className="px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
+                    className="px-6 py-3.5 rounded-lg bg-primary-600 text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors"
                   >
                     {saving ? 'Sending...' : 'Send Invitation'}
                   </button>
+                  <button type="button" onClick={onClose} className="px-6 py-3.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</button>
                 </div>
               </>
             )}
@@ -185,7 +185,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
 
   return (
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AdminHeader title="Invitation Requests" subtitle="Review and approve additional invitation requests" setIsOpen={setIsSidebarOpen} user={user} />
+      <AdminHeader title="Invitation Requests" subtitle="Review and approve additional invitation requests." setIsOpen={setIsSidebarOpen} user={user} />
 
       <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden mb-8">
         <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
@@ -232,7 +232,12 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {requests.length === 0 ? (
-                    <tr><td colSpan="6" className="py-20 text-center text-sm font-bold text-slate-400">No invitation requests for this event.</td></tr>
+                    <tr>
+                      <td colSpan="6" className="py-20 text-center text-sm text-slate-400">
+                        <p className="font-semibold text-base mb-1">No invitation requests found.</p>
+                        <p className="text-xs opacity-80">There are no pending invitation requests for this ceremony.</p>
+                      </td>
+                    </tr>
                   ) : requests.map(request => (
                     <tr key={request.id}>
                       <td className="px-6 py-5 text-sm font-black text-slate-900 dark:text-white">{request.requester_name}</td>

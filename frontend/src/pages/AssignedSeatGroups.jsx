@@ -96,7 +96,7 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
 
       setInvitationModal(prev => ({ ...prev, loading: true }));
       await invitationService.createBatch(selectedEventId, `Digital Batch ${new Date().toLocaleDateString()}`, totalParticipants, invitationModal.qtyPerPerson);
-      showAlert('success', 'Invitation generation pushed to background queue.');
+      showAlert('success', 'Changes saved successfully.');
       setInvitationModal(prev => ({ ...prev, loading: false }));
     } catch (error) {
       showAlert('error', error.message || 'Failed to start generation');
@@ -112,7 +112,7 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-all duration-500">
       <AdminHeader 
         title="Assigned Seats" 
-        subtitle="View seat groups and invite people" 
+        subtitle="View seat groups and manage invitations." 
         setIsOpen={setIsSidebarOpen} 
         user={user}
       >
@@ -171,13 +171,14 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
             ))}
           </div>
         ) : reportingGroups.filter(rg => rg.assigned_count > 0).length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-20 text-center">
-             <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-xl flex items-center justify-center mb-8 opacity-40">
+          <div className="flex flex-col items-center justify-center p-20 text-center text-slate-400">
+             <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800/60 text-slate-300 rounded-xl flex items-center justify-center mb-4 mx-auto">
                 <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
              </div>
-             <p className="font-black uppercase tracking-[0.2em] text-[11px] text-slate-400 max-w-xs leading-relaxed italic">No seat assignments found for the selected event.</p>
+             <p className="font-semibold text-base mb-1">No seat assignments found.</p>
+             <p className="text-xs opacity-80">Use the seat assignment page to assign participants to seating zones.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10 animate-in fade-in slide-in-from-bottom-8 duration-700">
@@ -284,13 +285,12 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
               )}
             </div>
             
-            <div className="p-10 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex justify-end items-center gap-8">
-              <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] italic pr-8 border-r border-slate-200 dark:border-slate-800">Ceremony list</p>
+            <div className="p-8 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex justify-end items-center gap-3">
               <button 
                 onClick={() => setModalConfig({ ...modalConfig, isOpen: false })}
-                className="px-10 py-4.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-[10px] font-black uppercase tracking-[0.2em] hover:bg-slate-900 hover:text-white transition-all active:scale-95 shadow-sm"
+                className="px-6 py-3.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
               >
-                Close
+                Cancel
               </button>
             </div>
           </div>

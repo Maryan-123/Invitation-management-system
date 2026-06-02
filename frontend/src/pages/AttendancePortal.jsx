@@ -36,7 +36,12 @@ const ReportTable = ({ rows }) => (
       </thead>
       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
         {rows.length === 0 ? (
-          <tr><td colSpan="7" className="py-14 text-center text-sm font-bold text-slate-400">No records found.</td></tr>
+          <tr>
+            <td colSpan="7" className="py-14 text-center text-sm text-slate-400">
+              <p className="font-semibold text-base mb-1">No attendance records found.</p>
+              <p className="text-xs opacity-80">Scan a participant's QR code to record their attendance.</p>
+            </td>
+          </tr>
         ) : rows.map((row, index) => (
           <tr key={`${row.eventparticipant_id}-${row.invitation_id || index}`}>
             <td className="px-5 py-4 text-sm font-black text-slate-900 dark:text-white">{row.full_name}</td>
@@ -152,7 +157,7 @@ const AttendancePortal = () => {
       setLoadingScan(true);
       setError('');
       const result = await attendanceService.confirmAttendance(selectedEventId, qrToken.trim());
-      setMessage(result.message || 'Eligible Attended Successfully');
+      setMessage('Changes saved successfully.');
       setPendingScan(null);
       setQrToken('');
       setRefreshKey(current => current + 1);
@@ -317,9 +322,20 @@ const AttendancePortal = () => {
                 <Detail label="Seat Number" value={pendingScan.seat_number || 'Not assigned'} />
               </div>
               <div className="flex justify-end gap-3">
-                <button type="button" onClick={() => setPendingScan(null)} className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest">Cancel</button>
-                <button type="button" onClick={confirmAttendance} disabled={loadingScan} className="px-5 py-3 rounded-lg bg-accent-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
-                  {loadingScan ? 'Saving...' : 'OK'}
+                <button 
+                  type="button" 
+                  onClick={confirmAttendance} 
+                  disabled={loadingScan} 
+                  className="px-6 py-3.5 rounded-lg bg-accent-600 text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors"
+                >
+                  {loadingScan ? 'Saving...' : 'Confirm'}
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => setPendingScan(null)} 
+                  className="px-6 py-3.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                >
+                  Cancel
                 </button>
               </div>
             </div>

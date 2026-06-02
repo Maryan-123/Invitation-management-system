@@ -52,8 +52,8 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
     .filter(([, value]) => value !== null && value !== undefined && value !== '');
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60  px-4">
+      <div className="w-full max-w-5xl overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium">
         <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Participant Record</h2>
@@ -62,7 +62,7 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-rose-600 transition-colors flex items-center justify-center"
+            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
             aria-label="Close participant details"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -77,12 +77,12 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading details</span>
           </div>
         ) : error ? (
-          <div className="py-24 text-center text-sm font-bold text-rose-600">{error}</div>
+          <div className="py-24 text-center text-sm font-bold text-accent-600">{error}</div>
         ) : participant && (
           <div className="grid md:grid-cols-[1fr_360px]">
             <section className="p-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-100 dark:border-slate-800">
               <div className="flex items-start gap-5 mb-8">
-                <div className="w-16 h-16 rounded-2xl bg-primary-600 text-white flex items-center justify-center text-xl font-black shadow-lg shadow-primary-600/20">
+                <div className="w-16 h-16 rounded-lg bg-primary-600 text-white flex items-center justify-center text-xl font-black shadow-lg shadow-primary-600/20">
                   {getInitials(participant.full_name)}
                 </div>
                 <div className="min-w-0">
@@ -95,19 +95,19 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4 mb-8">
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Event</p>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{participant.event_name}</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Status</p>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{participant.status || 'Not stored'}</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Date</p>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{formatDate(participant.event_date)}</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Location</p>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{participant.location || 'Not stored'}</p>
                 </div>
@@ -133,11 +133,11 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
             <aside className="p-6 md:p-8 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950/40">
               <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-5">Invitation QR Code</h4>
               {participant.qr_code ? (
-                <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm">
+                <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
                   <img src={participant.qr_code} alt="Invitation QR code" className="w-64 h-64 object-contain" />
                 </div>
               ) : (
-                <div className="w-64 h-64 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-center px-8">
+                <div className="w-64 h-64 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-center px-8">
                   <span className="text-xs font-black text-slate-400 uppercase tracking-widest">No invitation QR stored yet</span>
                 </div>
               )}
@@ -251,7 +251,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
         user={user}
       />
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] shadow-premium overflow-hidden mb-8">
+      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden mb-8">
         <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
           <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Please select which event you want to see participants for</h2>
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Events are loaded from the database</p>
@@ -265,7 +265,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -278,7 +278,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
       </section>
 
       {error && (
-        <div className="mb-8 rounded-2xl border border-rose-100 bg-rose-50 px-6 py-4 text-sm font-bold text-rose-700">
+        <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">
           {error}
         </div>
       )}
@@ -291,7 +291,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
       )}
 
       {!loadingLists && listData && (
-        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] shadow-premium overflow-hidden">
+        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden">
           <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div>
               <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{listData.event.event_name}</h2>
@@ -305,7 +305,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                   key={tab.type_id}
                   type="button"
                   onClick={() => setActiveTypeId(tab.type_id)}
-                  className={`px-5 py-3 rounded-2xl text-[11px] font-black uppercase tracking-widest border transition-all ${
+                  className={`px-5 py-3 rounded-lg text-[11px] font-black uppercase tracking-widest border transition-all ${
                     activeTypeId === tab.type_id
                       ? 'bg-primary-600 text-white border-primary-600 shadow-lg shadow-primary-600/20'
                       : 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-100 dark:border-slate-700 hover:border-primary-300'
@@ -338,11 +338,11 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                       value={searchDraft}
                       onChange={(event) => setSearchDraft(event.target.value)}
                       placeholder="Name, phone number, or email"
-                      className="w-full px-5 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
                     />
                     <button
                       type="submit"
-                      className="px-5 py-3.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                      className="px-5 py-3.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
                     >
                       Search
                     </button>
@@ -357,7 +357,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                     <select
                       value={filters.gpaRange}
                       onChange={(event) => updateGpaFilter(event.target.value)}
-                      className="w-full px-5 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
                     >
                       <option value="">All GPA ranges</option>
                       {(listData.gpaFilters || []).map(option => (
@@ -371,7 +371,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="px-5 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 text-[11px] font-black uppercase tracking-widest hover:text-rose-600 transition-colors"
+                    className="px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 text-[11px] font-black uppercase tracking-widest hover:text-accent-600 transition-colors"
                   >
                     Clear
                   </button>
@@ -402,7 +402,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                     <tr key={participant.eventparticipant_id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
                       <td className="px-6 md:px-8 py-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xs font-black">
+                          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xs font-black">
                             {getInitials(participant.full_name)}
                           </div>
                           <span className="text-sm font-black text-slate-900 dark:text-white">{participant.full_name}</span>
@@ -426,7 +426,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                         <button
                           type="button"
                           onClick={() => setSelectedParticipantId(participant.eventparticipant_id)}
-                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
                         >
                           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

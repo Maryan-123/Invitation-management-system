@@ -388,7 +388,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
 
         <button
           onClick={handleAddToStaging}
-          className="w-full py-4 border-2 border-dashed border-primary-400 dark:border-primary-700 text-primary-600 text-[0.65rem] font-black uppercase tracking-widest rounded-2xl hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-all active:scale-95 flex items-center justify-center gap-2"
+          className="w-full py-4 border-2 border-dashed border-primary-400 dark:border-primary-700 text-primary-600 text-[0.65rem] font-black uppercase tracking-widest rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-all active:scale-95 flex items-center justify-center gap-2"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
@@ -410,7 +410,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
               return (
                 <div
                   key={idx}
-                  className="flex items-center justify-between px-5 py-3 bg-emerald-50/60 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30 rounded-xl"
+                  className="flex items-center justify-between px-5 py-3 bg-accent-50/60 dark:bg-accent-900/10 border border-accent-100 dark:border-accent-900/30 rounded-xl"
                 >
                   <div>
                     <span className="block text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">
@@ -447,7 +447,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
         <button
           onClick={handleSubmitAll}
           disabled={submitting || stagedEntries.length === 0}
-          className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-xl shadow-primary-600/10 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-premium shadow-primary-600/10 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {submitting
             ? 'Registering...'

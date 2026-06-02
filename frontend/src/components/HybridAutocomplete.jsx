@@ -97,7 +97,7 @@ const HybridAutocomplete = ({
         </div>
 
         {isOpen && !disabled && (
-          <div className="absolute z-[110] w-full mt-2 py-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto custom-scrollbar">
+          <div className="absolute z-[110] w-full mt-2 py-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg shadow-premium animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto custom-scrollbar">
             {filteredOptions.length > 0 ? (
               filteredOptions.map((opt) => (
                 <button
@@ -112,7 +112,7 @@ const HybridAutocomplete = ({
               ))
             ) : searchTerm.trim() ? (
               <div className="px-4 py-3">
-                <p className="text-[0.6rem] font-black uppercase tracking-widest text-amber-500 mb-1">New Entry Detected</p>
+                <p className="text-[0.6rem] font-black uppercase tracking-widest text-accent-500 mb-1">New Entry Detected</p>
                 <p className="text-sm font-bold text-slate-900 dark:text-white italic">"{searchTerm}"</p>
               </div>
             ) : (

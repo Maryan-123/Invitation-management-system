@@ -14,7 +14,7 @@ const formatDateTime = (value) => {
 };
 
 const Detail = ({ label, value }) => (
-  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+  <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{label}</p>
     <p className="text-sm font-black text-slate-900 dark:text-white">{value || 'Not available'}</p>
   </div>
@@ -62,21 +62,21 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
+      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium">
         <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Invitation Request</h2>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Full request details</p>
           </div>
-          <button type="button" onClick={onClose} className="w-11 h-11 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-500">X</button>
+          <button type="button" onClick={onClose} className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500">X</button>
         </div>
 
         {loading ? (
           <div className="py-20 text-center text-sm font-black text-slate-400 uppercase tracking-widest">Loading request</div>
         ) : (
           <div className="p-6 md:p-8 space-y-8">
-            {error && <div className="rounded-2xl bg-rose-50 border border-rose-100 px-5 py-3 text-sm font-bold text-rose-700">{error}</div>}
+            {error && <div className="rounded-lg bg-accent-50 border border-accent-100 px-5 py-3 text-sm font-bold text-accent-700">{error}</div>}
             {request && (
               <>
                 <section>
@@ -109,12 +109,12 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
                 </section>
 
                 <div className="flex justify-end gap-3">
-                  <button type="button" onClick={onClose} className="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest">Close</button>
+                  <button type="button" onClick={onClose} className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest">Close</button>
                   <button
                     type="button"
                     onClick={approve}
                     disabled={saving || request.status !== 'PENDING'}
-                    className="px-5 py-3 rounded-2xl bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
+                    className="px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
                   >
                     {saving ? 'Sending...' : 'Send Invitation'}
                   </button>
@@ -187,7 +187,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
       <AdminHeader title="Invitation Requests" subtitle="Review and approve additional invitation requests" setIsOpen={setIsSidebarOpen} user={user} />
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] shadow-premium overflow-hidden mb-8">
+      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden mb-8">
         <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
           <h2 className="text-xl font-black text-slate-900 dark:text-white">Select Event</h2>
         </div>
@@ -196,7 +196,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -206,11 +206,11 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
         </div>
       </section>
 
-      {error && <div className="mb-8 rounded-2xl border border-rose-100 bg-rose-50 px-6 py-4 text-sm font-bold text-rose-700">{error}</div>}
-      {message && <div className="mb-8 rounded-2xl border border-emerald-100 bg-emerald-50 px-6 py-4 text-sm font-bold text-emerald-700">{message}</div>}
+      {error && <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{error}</div>}
+      {message && <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{message}</div>}
 
       {selectedEventId && (
-        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] shadow-premium overflow-hidden">
+        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden">
           <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
             <h2 className="text-2xl font-black text-slate-900 dark:text-white">{selectedEvent?.event_name || 'Requests'}</h2>
           </div>
@@ -241,7 +241,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
                       <td className="px-6 py-5 text-sm font-bold text-slate-500">{formatDateTime(request.created_at)}</td>
                       <td className="px-6 py-5 text-sm font-black text-slate-700 dark:text-slate-200">{request.status}</td>
                       <td className="px-6 py-5 text-right">
-                        <button type="button" onClick={() => setSelectedRequestId(request.id)} className="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest">View</button>
+                        <button type="button" onClick={() => setSelectedRequestId(request.id)} className="px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest">View</button>
                       </td>
                     </tr>
                   ))}

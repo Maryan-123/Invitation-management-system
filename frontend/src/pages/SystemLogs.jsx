@@ -8,12 +8,12 @@ import { logService } from '../services/api';
 
 const ActionBadge = ({ type }) => {
   const styles = {
-    USER_LOGIN: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400',
-    EVENT_CREATED: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400',
-    EVENT_UPDATED: 'bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400',
-    INVITATION_RESENT: 'bg-violet-50 text-violet-600 dark:bg-violet-950/30 dark:text-violet-400',
+    USER_LOGIN: 'bg-primary-50 text-primary-600 dark:bg-primary-950/30 dark:text-primary-400',
+    EVENT_CREATED: 'bg-accent-50 text-accent-600 dark:bg-accent-950/30 dark:text-accent-400',
+    EVENT_UPDATED: 'bg-accent-50 text-accent-600 dark:bg-accent-950/30 dark:text-accent-400',
+    INVITATION_RESENT: 'bg-accent-50 text-accent-600 dark:bg-accent-950/30 dark:text-accent-400',
     ATTENDANCE_SCANNED: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-950/30 dark:text-cyan-400',
-    USER_PASSWORD_RESET: 'bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400',
+    USER_PASSWORD_RESET: 'bg-accent-50 text-accent-600 dark:bg-accent-950/30 dark:text-accent-400',
     DEFAULT: 'bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
   };
 
@@ -74,17 +74,17 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
             placeholder="Search logs by action or description..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-            className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary-600/20 transition-all shadow-sm"
+            className="w-full pl-12 pr-4 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary-600/20 transition-all shadow-sm"
           />
         </div>
         <div className="flex items-center space-x-3">
           <button 
             onClick={loadLogs}
-            className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500 hover:text-primary-600 transition-all shadow-sm"
+            className="p-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500 hover:text-primary-600 transition-all shadow-sm"
           >
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
-          <button className="flex items-center space-x-2 px-6 py-3.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-lg">
+          <button className="flex items-center space-x-2 px-6 py-3.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-lg">
             <Download size={16} />
             <span>Export Logs</span>
           </button>
@@ -92,13 +92,13 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
       </div>
 
       {error && (
-        <div className="mb-8 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 text-rose-700 dark:text-rose-400 text-sm font-bold flex items-center space-x-3">
+        <div className="mb-8 p-4 rounded-lg bg-accent-50 dark:bg-accent-950/20 border border-accent-100 dark:border-accent-900/30 text-accent-700 dark:text-accent-400 text-sm font-bold flex items-center space-x-3">
           <AlertCircle size={18} />
           <span>{error}</span>
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>

@@ -56,11 +56,11 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
   const minDate = new Date().toISOString().slice(0, 16);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/60 backdrop-blur-xl transition-all duration-500 animate-in fade-in">
-      <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[3rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] dark:shadow-none border border-slate-100 dark:border-slate-800 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-500 overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/60  transition-all duration-500 animate-in fade-in">
+      <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] dark:shadow-none border border-slate-100 dark:border-slate-800 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-500 overflow-hidden">
         
         {/* Header */}
-        <div className="px-10 py-8 border-b border-slate-50 dark:border-slate-800/50 flex justify-between items-center bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
+        <div className="px-10 py-8 border-b border-slate-50 dark:border-slate-800/50 flex justify-between items-center bg-white/50 dark:bg-slate-900/50 ">
           <div className="flex items-center space-x-4">
              <div className="w-1.5 h-8 bg-primary-600 rounded-full animate-pulse"></div>
              <div>
@@ -74,7 +74,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
           </div>
           <button 
             onClick={onClose}
-            className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-rose-600 transition-all border border-slate-100 dark:border-slate-700 active:scale-95"
+            className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-accent-600 transition-all border border-slate-100 dark:border-slate-700 active:scale-95"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
@@ -90,7 +90,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
               <input
                 type="text"
                 required
-                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
+                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
                 value={formData.event_name}
                 onChange={(e) => setFormData({...formData, event_name: e.target.value})}
                 placeholder="Institutional Ceremony ID"
@@ -102,7 +102,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
                 type="datetime-local"
                 required
                 min={minDate}
-                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white cursor-pointer"
+                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white cursor-pointer"
                 value={formData.event_date}
                 onChange={(e) => setFormData({...formData, event_date: e.target.value})}
               />
@@ -121,7 +121,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
               <input
                 type="text"
                 required
-                className="w-full pl-14 pr-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
+                className="w-full pl-14 pr-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
                 value={formData.location}
                 onChange={(e) => setFormData({...formData, location: e.target.value})}
                 placeholder="Central Auditorium Main Terminal"
@@ -134,7 +134,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
               <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">System Lifecycle Status</label>
               <div className="relative">
                 <select
-                  className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white appearance-none cursor-pointer"
+                  className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white appearance-none cursor-pointer"
                   value={formData.status}
                   onChange={(e) => setFormData({...formData, status: e.target.value})}
                 >
@@ -153,7 +153,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
               <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Presence Threshold</label>
               <input
                 type="number"
-                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
+                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
                 value={formData.max_capacity}
                 onChange={(e) => setFormData({...formData, max_capacity: e.target.value})}
                 placeholder="Maximum User Registry"
@@ -164,7 +164,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
           <div className="space-y-3">
             <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Institutional Overview</label>
             <textarea
-              className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white h-32 resize-none placeholder:text-slate-400/50 italic"
+              className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white h-32 resize-none placeholder:text-slate-400/50 italic"
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
               placeholder="Provide a summary of the sequence objectives..."
@@ -184,7 +184,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
           <button
             type="button"
             onClick={handleSubmit}
-            className="w-full sm:w-auto px-10 py-4 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-black text-[11px] uppercase tracking-[0.2em] shadow-xl shadow-primary-600/20 active:scale-95 transition-all order-1 sm:order-2"
+            className="w-full sm:w-auto px-10 py-4 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-black text-[11px] uppercase tracking-[0.2em] shadow-premium shadow-primary-600/20 active:scale-95 transition-all order-1 sm:order-2"
           >
             {event ? 'Update Data Layer' : 'Commit Registry'}
           </button>

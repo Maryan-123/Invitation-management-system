@@ -44,8 +44,8 @@ const InvitationDetailsModal = ({ invitationId, onClose }) => {
     .filter(([, value]) => value !== null && value !== undefined && value !== '');
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60  px-4">
+      <div className="w-full max-w-5xl overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium">
         <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Invitation Details</h2>
@@ -54,7 +54,7 @@ const InvitationDetailsModal = ({ invitationId, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-rose-600 transition-colors flex items-center justify-center"
+            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
             aria-label="Close invitation details"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -69,7 +69,7 @@ const InvitationDetailsModal = ({ invitationId, onClose }) => {
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading invitation</span>
           </div>
         ) : error ? (
-          <div className="py-24 text-center text-sm font-bold text-rose-600">{error}</div>
+          <div className="py-24 text-center text-sm font-bold text-accent-600">{error}</div>
         ) : invitation && (
           <div className="grid md:grid-cols-[1fr_340px]">
             <section className="p-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-100 dark:border-slate-800">
@@ -79,19 +79,19 @@ const InvitationDetailsModal = ({ invitationId, onClose }) => {
               </p>
 
               <div className="grid sm:grid-cols-2 gap-4 mb-8">
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Seat Group</p>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{invitation.seat_group || 'Not assigned'}</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Seat</p>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{invitation.seat_number || 'Not assigned'}</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Invitation Type</p>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{invitation.invitation_type}</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Status</p>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{invitation.status || 'Pending'}</p>
                 </div>
@@ -111,11 +111,11 @@ const InvitationDetailsModal = ({ invitationId, onClose }) => {
             <aside className="p-6 md:p-8 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950/40">
               <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-5">QR Code</h4>
               {invitation.qr_code ? (
-                <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm">
+                <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
                   <img src={invitation.qr_code} alt="Invitation QR code" className="w-60 h-60 object-contain" />
                 </div>
               ) : (
-                <div className="w-60 h-60 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-center px-8">
+                <div className="w-60 h-60 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-center px-8">
                   <span className="text-xs font-black text-slate-400 uppercase tracking-widest">QR not generated yet</span>
                 </div>
               )}

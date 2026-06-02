@@ -10,26 +10,22 @@ import {
 import AdminHeader from '../components/AdminHeader';
 import { dashboardService } from '../services/api';
 
-const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+const COLORS = ['#0F172A', '#D4AF37', '#334155', '#92731C', '#64748B'];
 
-const StatCard = ({ label, value, icon: Icon, trend, trendValue, accent = 'indigo' }) => {
+const StatCard = ({ label, value, icon, trend, trendValue }) => {
   const accentColors = {
-    indigo: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400',
-    emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400',
-    amber: 'bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400',
-    rose: 'bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400',
-    violet: 'bg-violet-50 text-violet-600 dark:bg-violet-950/30 dark:text-violet-400',
+    default: 'bg-primary-50 text-primary-600 dark:bg-slate-800 dark:text-accent-300',
   };
 
   return (
-    <div className="group p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium hover:shadow-2xl transition-all duration-500 hover:-translate-y-1">
+    <div className="group p-6 rounded-xl bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 shadow-premium hover:shadow-premium-hover transition-colors duration-300">
       <div className="flex justify-between items-start mb-4">
-        <div className={`p-4 rounded-2xl ${accentColors[accent]} transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3`}>
-          <Icon size={24} strokeWidth={2.5} />
+        <div className={`p-4 rounded-lg ${accentColors.default}`}>
+          {React.createElement(icon, { size: 24, strokeWidth: 2.5 })}
         </div>
         {trend && (
           <div className={`flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-            trend === 'up' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/30'
+            trend === 'up' ? 'bg-accent-50 text-accent-600 dark:bg-accent-900/20' : 'bg-slate-100 text-slate-600 dark:bg-slate-800'
           }`}>
             {trend === 'up' ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
             <span>{trendValue}</span>
@@ -49,7 +45,7 @@ const StatCard = ({ label, value, icon: Icon, trend, trendValue, accent = 'indig
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-slate-900/90 backdrop-blur-xl border border-slate-800 p-4 rounded-2xl shadow-2xl">
+      <div className="bg-primary-600 border border-slate-800 p-4 rounded-lg shadow-premium">
         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{label}</p>
         {payload.map((entry, index) => (
           <div key={index} className="flex items-center space-x-3 py-1">
@@ -103,15 +99,15 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
       <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-950">
         <div className="relative w-20 h-20 mb-8">
           <div className="absolute inset-0 rounded-full border-4 border-slate-200 dark:border-slate-800"></div>
-          <div className="absolute inset-0 rounded-full border-4 border-primary-600 border-t-transparent animate-spin"></div>
+        <div className="absolute inset-0 rounded-full border-4 border-accent-300 border-t-transparent animate-spin"></div>
         </div>
-        <p className="text-sm font-black text-slate-400 uppercase tracking-[0.3em] animate-pulse">Initializing Dashboard</p>
+        <p className="text-sm font-black text-slate-400 uppercase tracking-[0.25em]">Initializing Dashboard</p>
       </div>
     );
   }
 
   return (
-    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="p-6 md:p-10 min-h-screen bg-primary-50 dark:bg-primary-800">
       <AdminHeader 
         title="Admin Command Center" 
         subtitle="Real-time system intelligence and event analytics" 
@@ -120,7 +116,7 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
       />
 
       {error && (
-        <div className="mb-8 p-6 rounded-[2rem] bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 flex items-center space-x-4 text-rose-700 dark:text-rose-400">
+        <div className="mb-8 p-6 rounded-xl bg-white dark:bg-primary-600 border border-accent-300/60 flex items-center space-x-4 text-primary-600 dark:text-accent-300">
           <AlertCircle size={24} />
           <p className="font-bold">{error}</p>
         </div>
@@ -128,18 +124,18 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
 
       {/* Primary Metrics Grid */}
       <section className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-10">
-        <StatCard label="Active Events" value={metrics.active_events} icon={Calendar} accent="indigo" />
-        <StatCard label="Total Graduates" value={metrics.graduates} icon={Award} accent="emerald" />
-        <StatCard label="Total Guests" value={metrics.guests} icon={Users} accent="amber" />
-        <StatCard label="VIP Guests" value={metrics.vip_guests} icon={Star} accent="violet" />
-        <StatCard label="Attended" value={metrics.total_attended} icon={CheckCircle} accent="emerald" />
-        <StatCard label="Finished Events" value={metrics.finished_events} icon={Clock} accent="rose" />
+        <StatCard label="Active Events" value={metrics.active_events} icon={Calendar} />
+        <StatCard label="Total Graduates" value={metrics.graduates} icon={Award} />
+        <StatCard label="Total Guests" value={metrics.guests} icon={Users} />
+        <StatCard label="VIP Guests" value={metrics.vip_guests} icon={Star} />
+        <StatCard label="Attended" value={metrics.total_attended} icon={CheckCircle} />
+        <StatCard label="Finished Events" value={metrics.finished_events} icon={Clock} />
       </section>
 
       {/* Main Charts Section */}
       <div className="grid xl:grid-cols-[1fr_400px] gap-8 mb-10">
         {/* Comparison Chart */}
-        <div className="p-8 rounded-[3rem] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium">
+        <div className="p-8 rounded-xl bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 shadow-premium">
           <div className="flex items-center justify-between mb-8">
             <div>
               <h2 className="text-xl font-black tracking-tight mb-1">Invitation vs Attendance</h2>
@@ -147,11 +143,11 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
             </div>
             <div className="flex items-center space-x-4">
                <div className="flex items-center space-x-2">
-                 <div className="w-3 h-3 rounded-full bg-primary-600"></div>
+                 <div className="w-3 h-3 rounded-full bg-primary-600 dark:bg-white"></div>
                  <span className="text-[10px] font-black text-slate-500 uppercase">Invitations</span>
                </div>
                <div className="flex items-center space-x-2">
-                 <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
+                 <div className="w-3 h-3 rounded-full bg-accent-300"></div>
                  <span className="text-[10px] font-black text-slate-500 uppercase">Attended</span>
                </div>
             </div>
@@ -176,14 +172,14 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
                 <Bar 
                   dataKey="invitations" 
                   name="Invitations" 
-                  fill="#4f46e5" 
+                  fill="#0F172A" 
                   radius={[6, 6, 0, 0]} 
                   barSize={32}
                 />
                 <Bar 
                   dataKey="attended" 
                   name="Attended" 
-                  fill="#10b981" 
+                  fill="#D4AF37" 
                   radius={[6, 6, 0, 0]} 
                   barSize={32}
                 />
@@ -193,7 +189,7 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
         </div>
 
         {/* Distribution Chart */}
-        <div className="p-8 rounded-[3rem] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium">
+        <div className="p-8 rounded-xl bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 shadow-premium">
           <h2 className="text-xl font-black tracking-tight mb-8">Participant Mix</h2>
           <div className="h-[300px] relative">
             <ResponsiveContainer width="100%" height="100%">
@@ -234,15 +230,15 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
       {/* Summary and Trends Section */}
       <div className="grid xl:grid-cols-3 gap-8">
         {/* Trends */}
-        <div className="xl:col-span-2 p-8 rounded-[3rem] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium">
+        <div className="xl:col-span-2 p-8 rounded-xl bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 shadow-premium">
           <h2 className="text-xl font-black tracking-tight mb-8">Event Participant Load</h2>
           <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={analytics.event_participant_counts}>
                 <defs>
                   <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#4f46e5" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#D4AF37" stopOpacity={0.28}/>
+                    <stop offset="95%" stopColor="#D4AF37" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f033" />
@@ -262,7 +258,7 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
                   type="monotone" 
                   dataKey="participant_count" 
                   name="Participants"
-                  stroke="#4f46e5" 
+                  stroke="#D4AF37" 
                   strokeWidth={4}
                   fillOpacity={1} 
                   fill="url(#colorCount)" 
@@ -273,27 +269,27 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
         </div>
 
         {/* System Summary */}
-        <div className="p-8 rounded-[3rem] bg-indigo-600 text-white shadow-premium relative overflow-hidden group">
-          <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-150 transition-transform duration-700">
+        <div className="p-8 rounded-xl bg-primary-600 text-white shadow-premium relative overflow-hidden group border border-slate-800">
+          <div className="absolute top-0 right-0 p-8 opacity-10">
              <Activity size={160} />
           </div>
           <h2 className="text-xl font-black tracking-tight mb-8 relative z-10">System Summary</h2>
           <div className="space-y-6 relative z-10">
-            <div className="p-5 rounded-3xl bg-white/10 backdrop-blur-sm border border-white/10">
-              <p className="text-[10px] font-black uppercase tracking-widest text-indigo-100 mb-1">Most Attended Event</p>
+            <div className="p-5 rounded-lg bg-white/10 border border-white/10">
+              <p className="text-[10px] font-black uppercase tracking-widest text-accent-300 mb-1">Most Attended Event</p>
               <h4 className="text-lg font-black">{summary.highest_attended_event || 'N/A'}</h4>
-              <p className="text-xs font-bold text-indigo-200 mt-1">{summary.highest_count || 0} participants recorded</p>
+              <p className="text-xs font-bold text-slate-300 mt-1">{summary.highest_count || 0} participants recorded</p>
             </div>
             
-            <div className="p-5 rounded-3xl bg-white/10 backdrop-blur-sm border border-white/10">
-              <p className="text-[10px] font-black uppercase tracking-widest text-indigo-100 mb-1">Total Invitations Sent</p>
+            <div className="p-5 rounded-lg bg-white/10 border border-white/10">
+              <p className="text-[10px] font-black uppercase tracking-widest text-accent-300 mb-1">Total Invitations Sent</p>
               <h4 className="text-lg font-black">{metrics.total_invitations_sent?.toLocaleString() || 0}</h4>
-              <p className="text-xs font-bold text-indigo-200 mt-1">Across all registered events</p>
+              <p className="text-xs font-bold text-slate-300 mt-1">Across all registered events</p>
             </div>
 
-            <div className="flex items-center justify-between p-5 rounded-3xl bg-white/10 backdrop-blur-sm border border-white/10">
+            <div className="flex items-center justify-between p-5 rounded-lg bg-white/10 border border-white/10">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-indigo-100 mb-1">Attendance Rate</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-accent-300 mb-1">Attendance Rate</p>
                 <h4 className="text-3xl font-black">{metrics.attendance_rate || 0}%</h4>
               </div>
               <div className="w-16 h-16 rounded-full border-4 border-white/20 flex items-center justify-center">
@@ -301,7 +297,7 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
               </div>
             </div>
 
-            <button className="w-full flex items-center justify-center space-x-3 py-4 rounded-2xl bg-white text-indigo-600 font-black text-xs uppercase tracking-widest hover:bg-indigo-50 transition-colors shadow-lg">
+            <button className="w-full flex items-center justify-center space-x-3 py-4 rounded-lg bg-accent-300 text-primary-600 font-black text-xs uppercase tracking-widest hover:bg-accent-400 transition-colors shadow-sm">
               <span>Generate Full Report</span>
               <ArrowRight size={16} />
             </button>
@@ -310,13 +306,13 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
       </div>
 
       {/* Recent Activities Section */}
-      <div className="mt-8 p-8 rounded-[3rem] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium">
+      <div className="mt-8 p-8 rounded-xl bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 shadow-premium">
         <h2 className="text-xl font-black tracking-tight mb-8">Recent Activities</h2>
         <div className="space-y-4">
           {recentActivities.length > 0 ? (
             recentActivities.map((activity) => (
-              <div key={activity.id} className="flex items-start space-x-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
-                <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400">
+              <div key={activity.id} className="flex items-start space-x-4 p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                <div className="w-10 h-10 rounded-lg bg-primary-100 dark:bg-slate-800 flex items-center justify-center text-primary-600 dark:text-accent-300">
                   <Activity size={18} />
                 </div>
                 <div className="flex-1">

@@ -72,19 +72,19 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-2xl rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
+      <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium overflow-hidden animate-in zoom-in-95 duration-300">
         <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-black uppercase tracking-tight">{mode === 'create' ? 'Create User' : 'Edit User'}</h2>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Database-backed role and access management</p>
           </div>
-          <button type="button" onClick={onClose} className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">X</button>
+          <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">X</button>
         </div>
         <form onSubmit={submit} className="p-6 md:p-8 space-y-5">
-          {error && <div className="rounded-2xl bg-rose-50 border border-rose-100 px-5 py-3 text-sm font-bold text-rose-700">{error}</div>}
+          {error && <div className="rounded-lg bg-accent-50 border border-accent-100 px-5 py-3 text-sm font-bold text-accent-700">{error}</div>}
           {generatedPassword && (
-            <div className="rounded-2xl bg-emerald-50 border border-emerald-100 px-5 py-3 text-sm font-bold text-emerald-700">
+            <div className="rounded-lg bg-accent-50 border border-accent-100 px-5 py-3 text-sm font-bold text-accent-700">
               Generated password: <span className="font-black">{generatedPassword}</span>
             </div>
           )}
@@ -92,23 +92,23 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
           <div className="grid sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Username</span>
-              <input disabled={mode !== 'create'} required value={form.username || ''} onChange={e => setForm(current => ({ ...current, username: e.target.value }))} className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none disabled:opacity-60 focus:border-primary-500 transition-colors" />
+              <input disabled={mode !== 'create'} required value={form.username || ''} onChange={e => setForm(current => ({ ...current, username: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none disabled:opacity-60 focus:border-primary-500 transition-colors" />
             </label>
             <label className="block">
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Full Name</span>
-              <input value={form.full_name || ''} onChange={e => setForm(current => ({ ...current, full_name: e.target.value }))} className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors" />
+              <input value={form.full_name || ''} onChange={e => setForm(current => ({ ...current, full_name: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors" />
             </label>
             <label className="block">
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Email</span>
-              <input type="email" value={form.email || ''} onChange={e => setForm(current => ({ ...current, email: e.target.value }))} className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors" />
+              <input type="email" value={form.email || ''} onChange={e => setForm(current => ({ ...current, email: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors" />
             </label>
             <label className="block">
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Phone</span>
-              <input value={form.phone || ''} onChange={e => setForm(current => ({ ...current, phone: e.target.value }))} className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors" />
+              <input value={form.phone || ''} onChange={e => setForm(current => ({ ...current, phone: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors" />
             </label>
             <label className="block">
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Role</span>
-              <select required value={form.role_id || ''} onChange={e => setForm(current => ({ ...current, role_id: e.target.value }))} className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors">
+              <select required value={form.role_id || ''} onChange={e => setForm(current => ({ ...current, role_id: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors">
                 <option value="">Select role</option>
                 {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
               </select>
@@ -116,7 +116,7 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
             {mode === 'create' && (
               <label className="block">
                 <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Password</span>
-                <input required placeholder="Min 4 characters" type="password" value={form.password || ''} onChange={e => setForm(current => ({ ...current, password: e.target.value }))} className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors" />
+                <input required placeholder="Min 4 characters" type="password" value={form.password || ''} onChange={e => setForm(current => ({ ...current, password: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-primary-500 transition-colors" />
               </label>
             )}
           </div>
@@ -127,8 +127,8 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
           </label>
 
           <div className="flex justify-end gap-3 pt-4">
-            <button type="button" onClick={onClose} className="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Close</button>
-            <button type="submit" disabled={saving} className="px-5 py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 transition-colors text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">{saving ? 'Saving...' : 'Save User'}</button>
+            <button type="button" onClick={onClose} className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Close</button>
+            <button type="submit" disabled={saving} className="px-5 py-3 rounded-lg bg-primary-600 hover:bg-primary-700 transition-colors text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">{saving ? 'Saving...' : 'Save User'}</button>
           </div>
         </form>
       </div>
@@ -246,30 +246,30 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
 
       <AlertModal {...alertConfig} onClose={closeAlert} />
 
-      <section className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden transition-all mt-6">
+      <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden transition-all mt-6">
         <div className="p-6 md:p-8 border-b border-slate-100 dark:border-slate-800 flex flex-col xl:flex-row gap-4 xl:items-end xl:justify-between">
           <div className="grid sm:grid-cols-3 gap-4 flex-1">
             <label>
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Search</span>
-              <input value={filters.search} onChange={e => setFilters(current => ({ ...current, search: e.target.value }))} placeholder="Name, username, email" className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all" />
+              <input value={filters.search} onChange={e => setFilters(current => ({ ...current, search: e.target.value }))} placeholder="Name, username, email" className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all" />
             </label>
             <label>
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Role</span>
-              <select value={filters.role_id} onChange={e => setFilters(current => ({ ...current, role_id: e.target.value }))} className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
+              <select value={filters.role_id} onChange={e => setFilters(current => ({ ...current, role_id: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
                 <option value="">All roles</option>
                 {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
               </select>
             </label>
             <label>
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Status</span>
-              <select value={filters.status} onChange={e => setFilters(current => ({ ...current, status: e.target.value }))} className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
+              <select value={filters.status} onChange={e => setFilters(current => ({ ...current, status: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
                 <option value="">All statuses</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
               </select>
             </label>
           </div>
-          <button onClick={() => setModal({ mode: 'create', user: null })} className="px-5 py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-700 transition-colors text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary-500/20">Create User</button>
+          <button onClick={() => setModal({ mode: 'create', user: null })} className="px-5 py-3.5 rounded-lg bg-primary-600 hover:bg-primary-700 transition-colors text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-primary-500/20">Create User</button>
         </div>
 
         <div className="overflow-x-auto">
@@ -294,20 +294,20 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
                   </td>
                   <td className="px-6 py-5 text-sm font-bold text-slate-500 dark:text-slate-400">{item.username}</td>
                   <td className="px-6 py-5">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-black uppercase tracking-widest">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 text-[10px] font-black uppercase tracking-widest">
                       {item.role || 'No Role'}
                     </span>
                   </td>
                   <td className="px-6 py-5">
-                    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${item.is_active ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${item.is_active ? 'bg-accent-50 text-accent-600 dark:bg-accent-500/10 dark:text-accent-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
                       {item.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </td>
                   <td className="px-6 py-5">
                     <div className="flex flex-wrap gap-2">
                       <button onClick={() => setModal({ mode: 'edit', user: item })} className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-black uppercase tracking-widest transition-colors">Edit</button>
-                      <button onClick={() => handleChangePassword(item)} className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-widest transition-colors">Password</button>
-                      <button onClick={() => confirmDelete(item)} className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[10px] font-black uppercase tracking-widest transition-colors">Delete</button>
+                      <button onClick={() => handleChangePassword(item)} className="px-3 py-2 rounded-xl bg-accent-50 hover:bg-accent-100 dark:bg-accent-500/10 dark:hover:bg-accent-500/20 text-accent-600 dark:text-accent-400 text-[10px] font-black uppercase tracking-widest transition-colors">Password</button>
+                      <button onClick={() => confirmDelete(item)} className="px-3 py-2 rounded-xl bg-accent-50 hover:bg-accent-100 dark:bg-accent-500/10 dark:hover:bg-accent-500/20 text-accent-600 dark:text-accent-400 text-[10px] font-black uppercase tracking-widest transition-colors">Delete</button>
                     </div>
                   </td>
                 </tr>

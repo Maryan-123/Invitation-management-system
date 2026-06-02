@@ -14,7 +14,7 @@ const formatDateTime = (value) => {
 };
 
 const Detail = ({ label, value }) => (
-  <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 p-4">
+  <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 p-4">
     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{label}</p>
     <p className="text-sm font-black text-slate-900 dark:text-white">{value || 'Not available'}</p>
   </div>
@@ -50,18 +50,18 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-lg rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
+      <div className="w-full max-w-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium overflow-hidden">
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Request More Invitation</h2>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">{invitation.event_name}</p>
           </div>
-          <button type="button" onClick={onClose} className="w-10 h-10 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-500">X</button>
+          <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500">X</button>
         </div>
 
         <form onSubmit={submit} className="p-6 space-y-5">
-          {error && <div className="rounded-2xl bg-rose-50 border border-rose-100 px-5 py-3 text-sm font-bold text-rose-700">{error}</div>}
+          {error && <div className="rounded-lg bg-accent-50 border border-accent-100 px-5 py-3 text-sm font-bold text-accent-700">{error}</div>}
 
           <label className="block">
             <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Who will receive this invitation?</span>
@@ -70,7 +70,7 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
               required
               value={formData.receiver_type}
               onChange={(event) => setFormData(current => ({ ...current, receiver_type: event.target.value }))}
-              className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+              className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
             />
             <datalist id="receiver-type-options">
               <option value="Friend" />
@@ -86,7 +86,7 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
               required
               value={formData.receiver_name}
               onChange={(event) => setFormData(current => ({ ...current, receiver_name: event.target.value }))}
-              className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+              className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
             />
           </label>
 
@@ -97,13 +97,13 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
               value={formData.relationship}
               onChange={(event) => setFormData(current => ({ ...current, relationship: event.target.value }))}
               placeholder="Brother, Friend, Cousin, Parent"
-              className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+              className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
             />
           </label>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest">Cancel</button>
-            <button type="submit" disabled={saving} className="px-5 py-3 rounded-2xl bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
+            <button type="button" onClick={onClose} className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest">Cancel</button>
+            <button type="submit" disabled={saving} className="px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
               {saving ? 'Submitting...' : 'Submit Request'}
             </button>
           </div>
@@ -202,7 +202,7 @@ const ParticipantPortal = () => {
           </div>
           <button
             onClick={handleLogout}
-            className="px-5 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-300 text-[11px] font-black uppercase tracking-widest border border-rose-100 dark:border-rose-900/40"
+            className="px-5 py-3 rounded-lg bg-accent-50 dark:bg-accent-950/30 text-accent-600 dark:text-accent-300 text-[11px] font-black uppercase tracking-widest border border-accent-100 dark:border-accent-900/40"
           >
             Log out
           </button>
@@ -210,7 +210,7 @@ const ParticipantPortal = () => {
       </header>
 
       <main className="max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
-        <section className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden mb-8">
+        <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden mb-8">
           <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
             <h2 className="text-xl font-black tracking-tight">Select an event to view your invitation</h2>
             <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 mt-2">Only events assigned to your account are shown here.</p>
@@ -220,7 +220,7 @@ const ParticipantPortal = () => {
               value={selectedEventId}
               onChange={(event) => setSelectedEventId(event.target.value)}
               disabled={loadingEvents}
-              className="w-full max-w-2xl px-5 py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+              className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
             >
               <option value="">{loadingEvents ? 'Loading your events...' : 'Choose an event'}</option>
               {events.map(event => (
@@ -233,13 +233,13 @@ const ParticipantPortal = () => {
         </section>
 
         {error && (
-          <div className="mb-8 rounded-2xl border border-rose-100 bg-rose-50 px-6 py-4 text-sm font-bold text-rose-700">
+          <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">
             {error}
           </div>
         )}
 
         {successMessage && (
-          <div className="mb-8 rounded-2xl border border-emerald-100 bg-emerald-50 px-6 py-4 text-sm font-bold text-emerald-700">
+          <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">
             {successMessage}
           </div>
         )}
@@ -252,7 +252,7 @@ const ParticipantPortal = () => {
         )}
 
         {invitation && !loadingInvitation && (
-          <section className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
+          <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
             <div className="grid lg:grid-cols-[1fr_360px]">
               <div className="p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-slate-100 dark:border-slate-800">
                 <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary-600 mb-2">Your Invitation</p>
@@ -269,7 +269,7 @@ const ParticipantPortal = () => {
                 <button
                   type="button"
                   onClick={() => setRequestModalOpen(true)}
-                  className="mt-8 px-5 py-3 rounded-2xl bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors"
+                  className="mt-8 px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors"
                 >
                   Request More Invitation
                 </button>
@@ -278,11 +278,11 @@ const ParticipantPortal = () => {
               <aside className="p-6 sm:p-8 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950/40">
                 <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-5">Entrance QR Code</h3>
                 {invitation.qr_code ? (
-                  <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm">
+                  <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
                     <img src={invitation.qr_code} alt="Invitation QR code" className="w-60 h-60 object-contain" />
                   </div>
                 ) : (
-                  <div className="w-60 h-60 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-center px-8">
+                  <div className="w-60 h-60 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-center px-8">
                     <span className="text-xs font-black text-slate-400 uppercase tracking-widest">QR code not generated yet</span>
                   </div>
                 )}

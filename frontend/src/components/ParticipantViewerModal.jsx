@@ -102,7 +102,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
     <div className="mb-12 last:mb-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between mb-6 px-2">
         <div className="flex items-center space-x-3">
-          <div className={`w-1.5 h-6 rounded-full ${type === 'eligible' ? 'bg-emerald-500' : 'bg-rose-500'}`}></div>
+          <div className={`w-1.5 h-6 rounded-full ${type === 'eligible' ? 'bg-accent-500' : 'bg-accent-500'}`}></div>
           <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
             {type === 'eligible' ? 'Eligible Manifest' : 'Exclusion Registry'}
           </h3>
@@ -115,7 +115,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
         </p>
       </div>
 
-      <div className="card-modern overflow-hidden border-slate-100 dark:border-slate-800 shadow-xl shadow-slate-100/50 dark:shadow-none">
+      <div className="card-modern overflow-hidden border-slate-100 dark:border-slate-800 shadow-premium shadow-slate-100/50 dark:shadow-none">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -191,8 +191,8 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                            onClick={() => handleToggleParticipation(p.student_id, p.full_name, type === 'eligible', p.type_id)}
                            className={`px-4 py-2 rounded-xl text-[0.65rem] font-bold uppercase tracking-widest transition-all border shadow-sm active:scale-95 ${
                               type === 'eligible' 
-                              ? 'bg-rose-50 text-rose-600 border-rose-100 hover:bg-rose-500 hover:text-white' 
-                              : 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-500 hover:text-white'
+                              ? 'bg-accent-50 text-accent-600 border-accent-100 hover:bg-accent-500 hover:text-white' 
+                              : 'bg-accent-50 text-accent-600 border-accent-100 hover:bg-accent-500 hover:text-white'
                            }`}
                          >
                            {type === 'eligible' ? 'Exclude' : 'Include'}
@@ -210,8 +210,8 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:p-10 bg-slate-900/40 backdrop-blur-sm transition-all duration-300">
-      <div className={`bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-white/20 flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:p-10 bg-slate-900/40  transition-all duration-300">
+      <div className={`bg-white dark:bg-slate-900 rounded-xl shadow-premium border border-white/20 flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${
         viewState === 'data' ? 'w-full max-w-6xl max-h-[95vh]' : 'w-full max-w-2xl'
       }`}>
         
@@ -230,7 +230,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
           </div>
           <button 
             onClick={handleClose}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all border border-transparent hover:border-rose-100"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-accent-600 hover:bg-accent-50 dark:hover:bg-accent-900/20 transition-all border border-transparent hover:border-accent-100"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -247,9 +247,9 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
             
             <button
               onClick={handleAudit}
-              className="group relative w-full p-10 bg-slate-50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-primary-500 rounded-[2.5rem] transition-all hover:shadow-2xl hover:shadow-primary-100/50 dark:hover:shadow-none hover:-translate-y-1 flex flex-col items-center"
+              className="group relative w-full p-10 bg-slate-50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-primary-500 rounded-xl transition-all hover:shadow-premium hover:shadow-primary-100/50 dark:hover:shadow-none hover:-translate-y-1 flex flex-col items-center"
             >
-              <div className="w-20 h-20 bg-primary-50 dark:bg-primary-900/20 text-primary-600 rounded-3xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-lg shadow-primary-500/10">
+              <div className="w-20 h-20 bg-primary-50 dark:bg-primary-900/20 text-primary-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-lg shadow-primary-500/10">
                 <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
@@ -273,11 +273,11 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
             <div className="px-8 py-3.5 bg-slate-50/50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
               <div className="flex items-center space-x-6">
                  <div className="flex items-center space-x-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent-500"></span>
                     <span className="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest">{data.eligible.length} Approved</span>
                  </div>
                  <div className="flex items-center space-x-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent-500"></span>
                     <span className="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest">{data.rejected.length} Excluded</span>
                  </div>
               </div>

@@ -14,7 +14,7 @@ const formatDateTime = (value) => {
 };
 
 const Detail = ({ label, value }) => (
-  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+  <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{label}</p>
     <p className="text-sm font-black text-slate-900 dark:text-white">{value || 'Not available'}</p>
   </div>
@@ -181,14 +181,14 @@ const AttendancePortal = () => {
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">QR Attendance Scanner</h1>
             <p className="text-xs font-bold text-slate-400 mt-1">{user?.username || 'Attendance Staff'}</p>
           </div>
-          <button onClick={logout} className="px-5 py-3 rounded-2xl bg-rose-50 text-rose-600 text-[11px] font-black uppercase tracking-widest border border-rose-100">
+          <button onClick={logout} className="px-5 py-3 rounded-lg bg-accent-50 text-accent-600 text-[11px] font-black uppercase tracking-widest border border-accent-100">
             Log out
           </button>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-10 space-y-8">
-        <section className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
+        <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
           <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
             <h2 className="text-xl font-black tracking-tight">Select Event</h2>
           </div>
@@ -197,7 +197,7 @@ const AttendancePortal = () => {
               value={selectedEventId}
               onChange={(event) => setSelectedEventId(event.target.value)}
               disabled={loadingEvents}
-              className="w-full max-w-2xl px-5 py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+              className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
             >
               <option value="">{loadingEvents ? 'Loading active events...' : 'Select an event'}</option>
               {events.map(event => (
@@ -209,13 +209,13 @@ const AttendancePortal = () => {
           </div>
         </section>
 
-        {error && <div className="rounded-2xl border border-rose-100 bg-rose-50 px-6 py-4 text-sm font-bold text-rose-700">{error}</div>}
-        {message && <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-6 py-4 text-sm font-bold text-emerald-700">{message}</div>}
+        {error && <div className="rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{error}</div>}
+        {message && <div className="rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{message}</div>}
 
         {selectedEventId && (
           <>
             <section className="grid lg:grid-cols-[420px_1fr] gap-8">
-              <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-premium p-6 sm:p-8">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium p-6 sm:p-8">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-600 mb-2">Selected Event</p>
                 <h2 className="text-2xl font-black mb-6">{selectedEvent?.event_name || 'Event'}</h2>
                 <form onSubmit={validateScan} className="space-y-4">
@@ -226,20 +226,20 @@ const AttendancePortal = () => {
                       value={qrToken}
                       onChange={(event) => setQrToken(event.target.value)}
                       placeholder="Scan or paste QR token"
-                      className="w-full px-5 py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+                      className="w-full px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
                     />
                   </label>
                   <button
                     type="submit"
                     disabled={loadingScan || !qrToken.trim()}
-                    className="w-full px-5 py-4 rounded-2xl bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
+                    className="w-full px-5 py-4 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
                   >
                     {loadingScan ? 'Validating...' : 'Validate QR'}
                   </button>
                 </form>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
                 <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
                   <h2 className="text-xl font-black tracking-tight">Attendance Dashboard</h2>
                 </div>
@@ -258,7 +258,7 @@ const AttendancePortal = () => {
               </div>
             </section>
 
-            <section className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
+            <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
               <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
                 <h2 className="text-xl font-black tracking-tight">Attendance List</h2>
               </div>
@@ -269,7 +269,7 @@ const AttendancePortal = () => {
               }))} />
             </section>
 
-            <section className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
+            <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
               <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
                 <h2 className="text-xl font-black tracking-tight">Detailed Reports</h2>
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -283,7 +283,7 @@ const AttendancePortal = () => {
                       key={key}
                       type="button"
                       onClick={() => setActiveList(key)}
-                      className={`px-4 py-2.5 rounded-2xl text-[11px] font-black uppercase tracking-widest border ${
+                      className={`px-4 py-2.5 rounded-lg text-[11px] font-black uppercase tracking-widest border ${
                         activeList === key
                           ? 'bg-primary-600 text-white border-primary-600'
                           : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'
@@ -301,10 +301,10 @@ const AttendancePortal = () => {
       </main>
 
       {pendingScan && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4">
-          <div className="w-full max-w-2xl rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
+          <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium overflow-hidden">
             <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-2xl font-black text-emerald-600">Eligible Attended Successfully</h2>
+              <h2 className="text-2xl font-black text-accent-600">Eligible Attended Successfully</h2>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-2">Confirm to save attendance</p>
             </div>
             <div className="p-6 sm:p-8 space-y-6">
@@ -317,8 +317,8 @@ const AttendancePortal = () => {
                 <Detail label="Seat Number" value={pendingScan.seat_number || 'Not assigned'} />
               </div>
               <div className="flex justify-end gap-3">
-                <button type="button" onClick={() => setPendingScan(null)} className="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest">Cancel</button>
-                <button type="button" onClick={confirmAttendance} disabled={loadingScan} className="px-5 py-3 rounded-2xl bg-emerald-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
+                <button type="button" onClick={() => setPendingScan(null)} className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest">Cancel</button>
+                <button type="button" onClick={confirmAttendance} disabled={loadingScan} className="px-5 py-3 rounded-lg bg-accent-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
                   {loadingScan ? 'Saving...' : 'OK'}
                 </button>
               </div>

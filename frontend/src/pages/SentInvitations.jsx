@@ -92,7 +92,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
       <AdminHeader title="Sent Invitations" subtitle="Resend invitations with database capacity control" setIsOpen={setIsSidebarOpen} user={user} />
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] shadow-premium overflow-hidden mb-8">
+      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden mb-8">
         <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
           <h2 className="text-xl font-black text-slate-900 dark:text-white">Select Event</h2>
         </div>
@@ -101,7 +101,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -113,11 +113,11 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
         </div>
       </section>
 
-      {error && <div className="mb-8 rounded-2xl border border-rose-100 bg-rose-50 px-6 py-4 text-sm font-bold text-rose-700">{error}</div>}
-      {message && <div className="mb-8 rounded-2xl border border-emerald-100 bg-emerald-50 px-6 py-4 text-sm font-bold text-emerald-700">{message}</div>}
+      {error && <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{error}</div>}
+      {message && <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{message}</div>}
 
       {selectedEventId && (
-        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] shadow-premium overflow-hidden">
+        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden">
           <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
               <h2 className="text-2xl font-black text-slate-900 dark:text-white">{selectedEvent?.event_name || 'Event Invitations'}</h2>
@@ -155,7 +155,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
                           type="button"
                           onClick={() => resend(participant)}
                           disabled={busyId === participant.eventparticipant_id}
-                          className="px-4 py-2.5 rounded-2xl bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
+                          className="px-4 py-2.5 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
                         >
                           {busyId === participant.eventparticipant_id ? 'Sending...' : 'Resend Invitation'}
                         </button>

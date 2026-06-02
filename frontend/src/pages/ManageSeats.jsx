@@ -113,7 +113,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
             <select 
               value={selectedEventId}
               onChange={(e) => setSelectedEventId(e.target.value)}
-              className="w-full sm:w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-3.5 text-[13px] font-black text-slate-700 dark:text-slate-200 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all cursor-pointer appearance-none uppercase tracking-tight"
+              className="w-full sm:w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-6 py-3.5 text-[13px] font-black text-slate-700 dark:text-slate-200 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all cursor-pointer appearance-none uppercase tracking-tight"
             >
               <option value="" disabled>Select Core Event</option>
               {events.map(e => (
@@ -130,10 +130,10 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
           <button 
             onClick={() => handleOpenModal()}
             disabled={!selectedEventId}
-            className={`px-8 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] transition-all flex items-center justify-center space-x-3 ${
+            className={`px-8 py-3.5 rounded-lg font-black text-[11px] uppercase tracking-[0.2em] transition-all flex items-center justify-center space-x-3 ${
               !selectedEventId 
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed opacity-50 dark:bg-slate-800' 
-                : 'bg-primary-600 text-white hover:bg-primary-700 shadow-xl shadow-primary-600/20 active:scale-95'
+                : 'bg-primary-600 text-white hover:bg-primary-700 shadow-premium shadow-primary-600/20 active:scale-95'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -146,8 +146,8 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
         {!selectedEventId ? (
-          <div className="col-span-full flex flex-col items-center justify-center p-20 bg-white/40 dark:bg-slate-900/40 rounded-[3rem] border-2 border-dashed border-slate-200 dark:border-slate-800 animate-in fade-in duration-700">
-            <div className="w-24 h-24 bg-slate-50 dark:bg-slate-800 text-slate-300 dark:text-slate-600 rounded-[2rem] flex items-center justify-center mb-8 border border-slate-100 dark:border-slate-700 shadow-sm">
+          <div className="col-span-full flex flex-col items-center justify-center p-20 bg-white/40 dark:bg-slate-900/40 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-800 animate-in fade-in duration-700">
+            <div className="w-24 h-24 bg-slate-50 dark:bg-slate-800 text-slate-300 dark:text-slate-600 rounded-xl flex items-center justify-center mb-8 border border-slate-100 dark:border-slate-700 shadow-sm">
               <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
@@ -162,7 +162,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
           </div>
         ) : seatGroups.length === 0 ? (
           <div className="col-span-full p-20 flex flex-col items-center justify-center text-center">
-            <div className="w-20 h-20 rounded-[2.5rem] bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-8 opacity-40">
+            <div className="w-20 h-20 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-8 opacity-40">
                <svg className="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                </svg>
@@ -171,17 +171,17 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
           </div>
         ) : (
           seatGroups.map(group => (
-            <div key={group.id} className="group p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium hover:shadow-premium-hover transition-all duration-500 relative overflow-hidden animate-in fade-in slide-in-from-bottom-4">
+            <div key={group.id} className="group p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium hover:shadow-premium-hover transition-all duration-500 relative overflow-hidden animate-in fade-in slide-in-from-bottom-4">
               <div className={`absolute -top-10 -right-10 w-32 h-32 rounded-full blur-[40px] opacity-10 transition-opacity duration-700 group-hover:opacity-20 ${
-                group.target_type === 'Student' ? 'bg-blue-600' : 
-                group.target_type === 'Guest' ? 'bg-indigo-600' : 'bg-emerald-600'
+                group.target_type === 'Student' ? 'bg-primary-600' : 
+                group.target_type === 'Guest' ? 'bg-primary-600' : 'bg-accent-600'
               }`}></div>
               
               <div className="flex justify-between items-start mb-10 relative z-10">
-                <span className={`px-4 py-2 rounded-2xl text-[9px] font-black uppercase tracking-[0.2em] shadow-sm border ${
-                  group.target_type === 'Student' ? 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/30 dark:border-blue-900/30' :
-                  group.target_type === 'Guest' ? 'bg-indigo-50 text-indigo-600 border-indigo-100 dark:bg-indigo-950/30 dark:border-indigo-900/30' :
-                  'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/30 dark:border-emerald-900/30'
+                <span className={`px-4 py-2 rounded-lg text-[9px] font-black uppercase tracking-[0.2em] shadow-sm border ${
+                  group.target_type === 'Student' ? 'bg-primary-50 text-primary-600 border-primary-100 dark:bg-primary-950/30 dark:border-primary-900/30' :
+                  group.target_type === 'Guest' ? 'bg-primary-50 text-primary-600 border-primary-100 dark:bg-primary-950/30 dark:border-primary-900/30' :
+                  'bg-accent-50 text-accent-600 border-accent-100 dark:bg-accent-950/30 dark:border-accent-900/30'
                 }`}>
                   {group.target_type} Terminal
                 </span>
@@ -191,7 +191,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                     </svg>
                   </button>
-                  <button onClick={() => handleDelete(group.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-700 transition-all shadow-sm">
+                  <button onClick={() => handleDelete(group.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-accent-600 hover:bg-white dark:hover:bg-slate-700 transition-all shadow-sm">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
@@ -210,8 +210,8 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
 
       {/* Group Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/60 backdrop-blur-xl animate-in fade-in duration-500">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-xl rounded-[3rem] p-12 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] animate-in zoom-in-95 duration-500 border border-slate-100 dark:border-slate-800">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/60  animate-in fade-in duration-500">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-xl rounded-xl p-12 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] animate-in zoom-in-95 duration-500 border border-slate-100 dark:border-slate-800">
              <div className="flex items-center space-x-4 mb-10">
                 <div className="w-1.5 h-8 bg-primary-600 rounded-full animate-pulse"></div>
                 <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">
@@ -227,7 +227,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
                   placeholder="e.g. Platinum VIP-1"
                   value={formData.name}
                   onChange={e => setFormData({...formData, name: e.target.value})}
-                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 p-5 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-600 transition-all font-black text-[13px] tracking-tight text-slate-900 dark:text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 p-5 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-600 transition-all font-black text-[13px] tracking-tight text-slate-900 dark:text-white"
                 />
               </div>
               
@@ -238,7 +238,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
                     <button
                       key={type} type="button"
                       onClick={() => setFormData({...formData, target_type: type})}
-                      className={`py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all border shadow-sm ${
+                      className={`py-4 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all border shadow-sm ${
                         formData.target_type === type 
                           ? 'bg-primary-600 text-white border-primary-600 shadow-primary-600/20' 
                           : 'bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-100 dark:border-slate-800 hover:border-slate-200'
@@ -257,13 +257,13 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
                   placeholder="Summarize the section's strategic purpose..."
                   value={formData.description}
                   onChange={e => setFormData({...formData, description: e.target.value})}
-                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 p-5 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-600 transition-all font-bold text-[13px] text-slate-900 dark:text-white h-32 resize-none italic"
+                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 p-5 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-600 transition-all font-bold text-[13px] text-slate-900 dark:text-white h-32 resize-none italic"
                 ></textarea>
               </div>
 
               <div className="flex flex-col sm:flex-row items-center gap-4 pt-6">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="w-full sm:w-auto px-8 py-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400 hover:text-slate-900 transition-colors order-2 sm:order-1">Abort</button>
-                <button type="submit" className="w-full sm:flex-1 py-5 rounded-2xl bg-primary-600 text-white font-black text-[11px] uppercase tracking-[0.2em] shadow-xl shadow-primary-600/20 hover:bg-primary-700 transition-all active:scale-95 order-1 sm:order-2">
+                <button type="submit" className="w-full sm:flex-1 py-5 rounded-lg bg-primary-600 text-white font-black text-[11px] uppercase tracking-[0.2em] shadow-premium shadow-primary-600/20 hover:bg-primary-700 transition-all active:scale-95 order-1 sm:order-2">
                   {editingGroup ? 'Synchronize Data' : 'Commit Grid'}
                 </button>
               </div>

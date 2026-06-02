@@ -399,9 +399,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 transition-all">
-      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-md animate-in fade-in" onClick={onClose}></div>
+      <div className="absolute inset-0 bg-slate-900/40  animate-in fade-in" onClick={onClose}></div>
 
-      <div className="relative w-full max-w-4xl bg-white dark:bg-slate-950 rounded-[2.5rem] shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden animate-in zoom-in-95 max-h-[90vh]">
+      <div className="relative w-full max-w-4xl bg-white dark:bg-slate-950 rounded-xl shadow-premium border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden animate-in zoom-in-95 max-h-[90vh]">
         
         <div className="px-10 py-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
           <div>
@@ -420,7 +420,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         <div className="px-12 py-8 flex items-center justify-between relative mt-4">
           {Array.from({ length: totalSteps }).map((_, i) => (
             <div key={i+1} className="flex flex-col items-center relative z-10">
-              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm transition-all shadow-lg ${
+              <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm transition-all shadow-lg ${
                 currentStepLabel >= i+1 ? 'bg-primary-600 text-white shadow-primary-600/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
               }`}>
                 {i+1}
@@ -438,7 +438,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
               <div className="space-y-2">
                 <label className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-2">Registry Event</label>
                 <select 
-                  className="w-full bg-slate-50 dark:bg-slate-900/50 p-5 rounded-2xl text-slate-900 dark:text-white font-bold outline-none border border-slate-200 dark:border-slate-800 focus:border-primary-600 appearance-none transition-all"
+                  className="w-full bg-slate-50 dark:bg-slate-900/50 p-5 rounded-lg text-slate-900 dark:text-white font-bold outline-none border border-slate-200 dark:border-slate-800 focus:border-primary-600 appearance-none transition-all"
                   value={selectedEventId}
                   onChange={(e) => setSelectedEventId(e.target.value)}
                 >
@@ -447,10 +447,10 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                 </select>
 
                 {selectedEventId && (
-                  <div className="mt-4 p-5 rounded-2xl border bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/30">
+                  <div className="mt-4 p-5 rounded-lg border bg-accent-50/50 dark:bg-accent-950/20 border-accent-100 dark:border-accent-900/30">
                     <div className="flex items-center space-x-3">
-                      <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
-                      <span className="text-[0.65rem] font-black uppercase tracking-widest text-emerald-600">
+                      <div className="w-2 h-2 rounded-full bg-accent-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
+                      <span className="text-[0.65rem] font-black uppercase tracking-widest text-accent-600">
                         Unified flow: classification, seat grouping, invitations, and email are handled on final authorization
                       </span>
                     </div>
@@ -465,9 +465,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                     <button
                       key={type.id}
                       onClick={() => setSelectedTypeId(type.id)}
-                      className={`p-6 rounded-[2rem] border transition-all text-left ${
+                      className={`p-6 rounded-xl border transition-all text-left ${
                         selectedTypeId === type.id 
-                          ? 'bg-primary-600 border-primary-500 text-white shadow-xl shadow-primary-600/20' 
+                          ? 'bg-primary-600 border-primary-500 text-white shadow-premium shadow-primary-600/20' 
                           : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-500 hover:border-primary-500/50'
                       }`}
                     >
@@ -477,7 +477,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                 </div>
               </div>
 
-              <button onClick={proceedToChoiceScreen} disabled={loading} className="w-full btn-primary py-5 text-sm uppercase tracking-widest shadow-xl shadow-primary-600/10">
+              <button onClick={proceedToChoiceScreen} disabled={loading} className="w-full btn-primary py-5 text-sm uppercase tracking-widest shadow-premium shadow-primary-600/10">
                 {loading ? 'Processing...' : 'Authorize & Continue'}
               </button>
             </div>
@@ -495,9 +495,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                 {/* Option A: Upload File */}
                 <button
                   onClick={proceedToUpload}
-                  className="group relative flex flex-col items-center gap-5 p-8 rounded-[2rem] border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-primary-500 hover:shadow-xl hover:shadow-primary-600/10 transition-all text-left active:scale-95"
+                  className="group relative flex flex-col items-center gap-5 p-8 rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-primary-500 hover:shadow-premium hover:shadow-primary-600/10 transition-all text-left active:scale-95"
                 >
-                  <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center shadow-md border border-slate-100 dark:border-slate-700 group-hover:bg-primary-600 group-hover:border-primary-500 transition-all">
+                  <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-lg flex items-center justify-center shadow-md border border-slate-100 dark:border-slate-700 group-hover:bg-primary-600 group-hover:border-primary-500 transition-all">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary-600 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
@@ -506,7 +506,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                     <span className="block text-base font-black uppercase italic tracking-tighter text-slate-900 dark:text-white mb-1">Upload File</span>
                     <span className="text-[0.6rem] font-bold uppercase tracking-widest text-slate-400">Excel / CSV bulk import</span>
                   </div>
-                  <span className="absolute top-4 right-4 px-2 py-1 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 text-[0.5rem] font-black uppercase tracking-widest rounded-full border border-emerald-100 dark:border-emerald-900/30">
+                  <span className="absolute top-4 right-4 px-2 py-1 bg-accent-50 dark:bg-accent-900/20 text-accent-600 text-[0.5rem] font-black uppercase tracking-widest rounded-full border border-accent-100 dark:border-accent-900/30">
                     Existing Flow
                   </span>
                 </button>
@@ -514,9 +514,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                 {/* Option B: Register New */}
                 <button
                   onClick={proceedToManual}
-                  className="group relative flex flex-col items-center gap-5 p-8 rounded-[2rem] border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-primary-500 hover:shadow-xl hover:shadow-primary-600/10 transition-all text-left active:scale-95"
+                  className="group relative flex flex-col items-center gap-5 p-8 rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-primary-500 hover:shadow-premium hover:shadow-primary-600/10 transition-all text-left active:scale-95"
                 >
-                  <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center shadow-md border border-slate-100 dark:border-slate-700 group-hover:bg-primary-600 group-hover:border-primary-500 transition-all">
+                  <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-lg flex items-center justify-center shadow-md border border-slate-100 dark:border-slate-700 group-hover:bg-primary-600 group-hover:border-primary-500 transition-all">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary-600 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
@@ -540,7 +540,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
           {/* STEP 3A: Upload File */}
           {step === 3 && assignmentMode === 'upload' && (
             <div className="text-center space-y-10 animate-in zoom-in-95">
-               <div className="w-24 h-24 bg-slate-50 dark:bg-slate-900 rounded-[2rem] mx-auto flex items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-800">
+               <div className="w-24 h-24 bg-slate-50 dark:bg-slate-900 rounded-xl mx-auto flex items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-800">
                  <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                  </svg>
@@ -551,7 +551,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                </div>
                <label className="block w-full">
                  <input type="file" className="hidden" accept=".xlsx,.xls,.csv" onChange={handleFileUpload} />
-                 <div className="w-full btn-primary py-5 cursor-pointer active:scale-95 shadow-xl shadow-primary-600/10 text-sm">
+                 <div className="w-full btn-primary py-5 cursor-pointer active:scale-95 shadow-premium shadow-primary-600/10 text-sm">
                    {loading ? 'Analyzing Manifest...' : 'Access Local File'}
                  </div>
                </label>
@@ -582,9 +582,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                    {(() => {
                      const missing = schemaFields.filter(f => f.required && !Object.values(mapping).includes(f.column));
                      if (missing.length > 0) {
-                       return <span className="text-[0.6rem] font-bold text-amber-600 uppercase tracking-widest border border-amber-200 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20">⚠️ Required: {missing.map(m => m.label).join(', ')}</span>;
+                       return <span className="text-[0.6rem] font-bold text-accent-600 uppercase tracking-widest border border-accent-200 px-3 py-1 rounded-full bg-accent-50 dark:bg-accent-900/20">⚠️ Required: {missing.map(m => m.label).join(', ')}</span>;
                      }
-                     return <span className="text-[0.6rem] font-bold text-emerald-600 uppercase tracking-widest">✅ Valid Mapping Configuration</span>;
+                     return <span className="text-[0.6rem] font-bold text-accent-600 uppercase tracking-widest">✅ Valid Mapping Configuration</span>;
                    })()}
                  </div>
                </div>
@@ -593,12 +593,12 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                    const mappedField = schemaFields.find(f => f.column === mapping[header]);
                    const isLookup = mappedField?.type === 'lookup';
                    return (
-                     <div key={header} className={`bg-slate-50 dark:bg-slate-900/50 p-4 rounded-2xl border flex items-center justify-between group transition-all ${
-                       isLookup ? 'border-amber-400/60 shadow-sm' : 'border-slate-100 dark:border-slate-800'
+                     <div key={header} className={`bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border flex items-center justify-between group transition-all ${
+                       isLookup ? 'border-accent-400/60 shadow-sm' : 'border-slate-100 dark:border-slate-800'
                      }`}>
                         <div className="flex flex-col gap-1">
                           <span className="text-[0.65rem] font-bold text-slate-900 dark:text-white uppercase tracking-widest">{header}</span>
-                          {isLookup && <span className="text-[0.5rem] font-bold text-amber-600 uppercase tracking-widest">🔗 Resource Link: {mappedField.label}</span>}
+                          {isLookup && <span className="text-[0.5rem] font-bold text-accent-600 uppercase tracking-widest">🔗 Resource Link: {mappedField.label}</span>}
                         </div>
                         <select 
                           className="bg-white dark:bg-slate-950 p-3 rounded-xl text-[0.6rem] font-bold uppercase tracking-widest outline-none border border-slate-200 dark:border-slate-800 focus:border-primary-500 transition-all"
@@ -622,7 +622,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                    const missing = schemaFields.filter(f => f.required && !Object.values(mapping).includes(f.column));
                    const isValid = missing.length === 0 && Object.keys(mapping).length > 0;
                     return (
-                      <button id="btn-run-import" onClick={() => runImport()} disabled={loading || !isValid} className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-xl shadow-primary-600/10">
+                      <button id="btn-run-import" onClick={() => runImport()} disabled={loading || !isValid} className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-premium shadow-primary-600/10">
                         {loading ? 'Processing...' : 'Initialize Synchronization'}
                      </button>
                    );
@@ -654,7 +654,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                    type="text"
                    value={searchTerm}
                    onChange={(e) => setSearchTerm(e.target.value)}
-                   className="block w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all shadow-sm"
+                   className="block w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all shadow-sm"
                    placeholder="Search by ID or Name..."
                  />
               </div>
@@ -729,8 +729,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
           {step === 6 && (
             <div className="animate-in zoom-in duration-700">
                <div className="text-center mb-10">
-                  <div className="w-24 h-24 bg-emerald-50 dark:bg-emerald-900/20 rounded-full mx-auto flex items-center justify-center mb-6 shadow-sm border border-emerald-100">
-                     <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <div className="w-24 h-24 bg-accent-50 dark:bg-accent-900/20 rounded-full mx-auto flex items-center justify-center mb-6 shadow-sm border border-accent-100">
+                     <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-accent-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                      </svg>
                   </div>
@@ -752,8 +752,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                              <span className="text-xl font-bold text-slate-900 dark:text-white italic">{importSummary.totalRows}</span>
                           </div>
                           <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-emerald-600 uppercase tracking-widest shrink-0">{typeLabel} Assigned</span>
-                             <span className="text-xl font-bold text-emerald-600 italic tracking-tighter">+{importSummary.addedToEvent}</span>
+                             <span className="text-[0.65rem] font-bold text-accent-600 uppercase tracking-widest shrink-0">{typeLabel} Assigned</span>
+                             <span className="text-xl font-bold text-accent-600 italic tracking-tighter">+{importSummary.addedToEvent}</span>
                           </div>
                           <div className="flex justify-between items-center group">
                              <span className="text-[0.65rem] font-bold text-red-600 uppercase tracking-widest shrink-0">Capacity Skips</span>
@@ -763,12 +763,12 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                        
                        <div className="space-y-6 md:border-l md:border-slate-200/50 md:pl-8 dark:md:border-slate-800/50">
                           <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-amber-600 uppercase tracking-widest shrink-0">Venue Slots Left</span>
-                             <span className="text-xl font-bold text-amber-600 italic">{importSummary.remainingCapacity}</span>
+                             <span className="text-[0.65rem] font-bold text-accent-600 uppercase tracking-widest shrink-0">Venue Slots Left</span>
+                             <span className="text-xl font-bold text-accent-600 italic">{importSummary.remainingCapacity}</span>
                           </div>
                           <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-indigo-600 uppercase tracking-widest shrink-0">Existing Records</span>
-                             <span className="text-xl font-bold text-indigo-600 italic">{importSummary.alreadyInEvent}</span>
+                             <span className="text-[0.65rem] font-bold text-primary-600 uppercase tracking-widest shrink-0">Existing Records</span>
+                             <span className="text-xl font-bold text-primary-600 italic">{importSummary.alreadyInEvent}</span>
                           </div>
                           {isStudentType() && (
                             <div className="flex justify-between items-center group">
@@ -782,7 +782,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                )}
 
                <p className="text-center text-slate-400 font-bold text-[0.6rem] leading-relaxed mb-10 uppercase tracking-widest px-10">Data integrity has been verified. All relational mappings are stored in the secure system registry.</p>
-               <button onClick={handleFinalSave} className="w-full btn-primary py-6 text-sm uppercase tracking-widest shadow-xl shadow-primary-600/10">Save</button>
+               <button onClick={handleFinalSave} className="w-full btn-primary py-6 text-sm uppercase tracking-widest shadow-premium shadow-primary-600/10">Save</button>
             </div>
           )}
         </div>

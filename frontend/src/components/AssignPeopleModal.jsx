@@ -42,11 +42,11 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm transition-all duration-300">
-      <div className="bg-white dark:bg-slate-900 w-full max-w-3xl rounded-[2.5rem] shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40  transition-all duration-300">
+      <div className="bg-white dark:bg-slate-900 w-full max-w-3xl rounded-xl shadow-premium border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300 overflow-hidden">
         
         {/* Header */}
-        <div className="p-8 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+        <div className="p-8 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 ">
           <div className="flex justify-between items-start mb-6">
             <div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
@@ -72,7 +72,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
               <input
                 type="text"
                 placeholder="Search individuals by name..."
-                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 pl-12 rounded-2xl text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-medium"
+                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 pl-12 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-medium"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -127,7 +127,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
               <div 
                 key={person.id}
                 onClick={() => togglePerson(person.id)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between group ${
+                className={`p-4 rounded-lg border transition-all cursor-pointer flex items-center justify-between group ${
                   selectedPeople.includes(person.id)
                     ? 'bg-primary-50/50 dark:bg-primary-900/10 border-primary-200 dark:border-primary-800'
                     : 'bg-slate-50 dark:bg-slate-800/30 border-slate-100 dark:border-slate-800/50 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-200 shadow-sm'
@@ -164,7 +164,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
             ))}
 
             {filteredPeople.length === 0 && (
-              <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/20 rounded-[2rem] border-2 border-dashed border-slate-100 dark:border-slate-800">
+              <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/20 rounded-xl border-2 border-dashed border-slate-100 dark:border-slate-800">
                  <p className="text-slate-400 font-bold uppercase text-[0.65rem] tracking-widest">Refine search criteria</p>
               </div>
             )}

@@ -65,8 +65,8 @@ const ParticipantViewModal = ({ typeSlug, eventId, participantId, onClose }) => 
     .filter(([, value]) => value !== null && value !== undefined && value !== '');
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-4xl overflow-hidden rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60  px-4">
+      <div className="w-full max-w-4xl overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium">
         <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Participant Details</h2>
@@ -75,7 +75,7 @@ const ParticipantViewModal = ({ typeSlug, eventId, participantId, onClose }) => 
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-rose-600 transition-colors flex items-center justify-center"
+            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
             aria-label="Close participant details"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -90,11 +90,11 @@ const ParticipantViewModal = ({ typeSlug, eventId, participantId, onClose }) => 
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading details</span>
           </div>
         ) : error ? (
-          <div className="py-24 text-center text-sm font-bold text-rose-600">{error}</div>
+          <div className="py-24 text-center text-sm font-bold text-accent-600">{error}</div>
         ) : participant && (
           <div className="p-6 md:p-8">
             <div className="flex items-start gap-5 mb-8">
-              <div className="w-16 h-16 rounded-2xl bg-primary-600 text-white flex items-center justify-center text-xl font-black shadow-lg shadow-primary-600/20">
+              <div className="w-16 h-16 rounded-lg bg-primary-600 text-white flex items-center justify-center text-xl font-black shadow-lg shadow-primary-600/20">
                 {getInitials(participant.full_name)}
               </div>
               <div className="min-w-0">
@@ -108,19 +108,19 @@ const ParticipantViewModal = ({ typeSlug, eventId, participantId, onClose }) => 
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4 mb-8">
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Role</p>
                 <p className="text-sm font-black text-slate-900 dark:text-white">{participant.role}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">GPA</p>
                 <p className="text-sm font-black text-slate-900 dark:text-white">{participant.gpa ?? 'Not stored'}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Event</p>
                 <p className="text-sm font-black text-slate-900 dark:text-white">{participant.event_name}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Event Date</p>
                 <p className="text-sm font-black text-slate-900 dark:text-white">{formatDate(participant.event_date)}</p>
               </div>
@@ -154,8 +154,8 @@ const PasswordModal = ({ credential, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-md rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 md:p-8">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
+      <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium p-6 md:p-8">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Login Credential</h2>
@@ -164,7 +164,7 @@ const PasswordModal = ({ credential, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-rose-600 transition-colors flex items-center justify-center"
+            className="w-10 h-10 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
             aria-label="Close credential"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -177,7 +177,7 @@ const PasswordModal = ({ credential, onClose }) => {
           <button
             type="button"
             onClick={() => copyValue('username', credential.username)}
-            className="w-full text-left p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:ring-4 hover:ring-primary-600/10 transition-all"
+            className="w-full text-left p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:ring-4 hover:ring-primary-600/10 transition-all"
           >
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Username</p>
             <div className="flex items-center justify-between gap-4">
@@ -190,7 +190,7 @@ const PasswordModal = ({ credential, onClose }) => {
           <button
             type="button"
             onClick={() => copyValue('password', credential.password)}
-            className="w-full text-left p-4 rounded-2xl bg-primary-50 dark:bg-primary-950/30 border border-primary-100 dark:border-primary-900/40 hover:ring-4 hover:ring-primary-600/10 transition-all"
+            className="w-full text-left p-4 rounded-lg bg-primary-50 dark:bg-primary-950/30 border border-primary-100 dark:border-primary-900/40 hover:ring-4 hover:ring-primary-600/10 transition-all"
           >
             <p className="text-[10px] font-black uppercase tracking-widest text-primary-600 mb-1">Password</p>
             <div className="flex items-center justify-between gap-4">
@@ -262,8 +262,8 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
   };
 
   return (
-    <div className="fixed inset-0 z-[85] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4">
-      <div className="w-full max-w-2xl rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-[85] flex items-center justify-center bg-slate-950/60  px-4">
+      <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium overflow-hidden">
         <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Edit Participant</h2>
@@ -272,7 +272,7 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-rose-600 transition-colors flex items-center justify-center"
+            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
             aria-label="Close edit form"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -288,7 +288,7 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
           </div>
         ) : (
           <form onSubmit={saveChanges} className="p-6 md:p-8 space-y-5">
-            {error && <div className="rounded-2xl bg-rose-50 border border-rose-100 px-5 py-3 text-sm font-bold text-rose-700">{error}</div>}
+            {error && <div className="rounded-lg bg-accent-50 border border-accent-100 px-5 py-3 text-sm font-bold text-accent-700">{error}</div>}
 
             {fields.map(field => (
               <label key={field.name} className="block">
@@ -298,7 +298,7 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
                     required={Boolean(field.required)}
                     value={formData[field.name] ?? ''}
                     onChange={(event) => setFormData(current => ({ ...current, [field.name]: event.target.value }))}
-                    className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                    className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
                   >
                     <option value="">Select {field.label}</option>
                     {(field.options || []).map(option => (
@@ -314,7 +314,7 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
                     step={field.type === 'number' ? '0.01' : undefined}
                     value={formData[field.name] ?? ''}
                     onChange={(event) => setFormData(current => ({ ...current, [field.name]: event.target.value }))}
-                    className="w-full px-5 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                    className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
                   />
                 )}
               </label>
@@ -324,14 +324,14 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest"
+                className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-3 rounded-2xl bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors disabled:opacity-50"
+                className="px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save Changes'}
               </button>
@@ -477,7 +477,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
         user={user}
       />
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] shadow-premium overflow-hidden mb-8">
+      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden mb-8">
         <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
           <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Select Event</h2>
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Only eligible assigned participants are loaded</p>
@@ -488,7 +488,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -501,19 +501,19 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
       </section>
 
       {error && (
-        <div className="mb-8 rounded-2xl border border-rose-100 bg-rose-50 px-6 py-4 text-sm font-bold text-rose-700">
+        <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">
           {error}
         </div>
       )}
 
       {successMessage && (
-        <div className="mb-8 rounded-2xl border border-emerald-100 bg-emerald-50 px-6 py-4 text-sm font-bold text-emerald-700 shadow-sm">
+        <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700 shadow-sm">
           {successMessage}
         </div>
       )}
 
       {selectedEventId && (
-        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] shadow-premium overflow-hidden">
+        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden">
           <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
             <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{selectedEvent?.event_name || title}</h2>
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">
@@ -536,7 +536,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Name, Student ID / User ID, or email"
-                className="w-full max-w-2xl px-5 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                className="w-full max-w-2xl px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
               />
             </div>
             <div className="overflow-x-auto">
@@ -561,7 +561,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                     <tr key={participant.eventparticipant_id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
                       <td className="px-6 md:px-8 py-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xs font-black">
+                          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xs font-black">
                             {getInitials(participant.full_name)}
                           </div>
                           <span className="text-sm font-black text-slate-900 dark:text-white">{participant.full_name}</span>
@@ -581,28 +581,28 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                           <button
                             type="button"
                             onClick={() => setSelectedParticipantId(participant.eventparticipant_id)}
-                            className="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                            className="px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
                           >
                             View
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditingParticipantId(participant.eventparticipant_id)}
-                            className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest hover:text-primary-600 transition-colors"
+                            className="px-4 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest hover:text-primary-600 transition-colors"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => showCredential(participant)}
-                            className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest hover:text-primary-600 transition-colors"
+                            className="px-4 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest hover:text-primary-600 transition-colors"
                           >
                             Show
                           </button>
                           <button
                             type="button"
                             onClick={() => generatePassword(participant)}
-                            className="px-4 py-2.5 rounded-2xl bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors"
+                            className="px-4 py-2.5 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors"
                           >
                             Generate Password
                           </button>

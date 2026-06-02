@@ -52,10 +52,10 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
               </div>
               <div>
                 <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-                  Ceremony Controller
+                  Ceremony Setup
                 </h2>
                 <p className="text-[0.7rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mt-1">
-                   Mission: {event?.event_name}
+                   Event: {event?.event_name}
                 </p>
               </div>
             </div>
@@ -77,8 +77,8 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
               <div className={`h-full bg-primary-600 transition-all duration-700 ${step === 1 ? 'w-1/2' : 'w-full'}`}></div>
            </div>
            <div className="flex justify-between mt-3">
-              <span className={`text-[0.6rem] font-black uppercase tracking-widest ${step === 1 ? 'text-primary-600' : 'text-slate-400'}`}>01 Seating Intelligence</span>
-              <span className={`text-[0.6rem] font-black uppercase tracking-widest ${step === 2 ? 'text-primary-600' : 'text-slate-400'}`}>02 Invitation Nexus</span>
+              <span className={`text-[0.6rem] font-black uppercase tracking-widest ${step === 1 ? 'text-primary-600' : 'text-slate-400'}`}>01 Seats</span>
+              <span className={`text-[0.6rem] font-black uppercase tracking-widest ${step === 2 ? 'text-primary-600' : 'text-slate-400'}`}>02 Invitations</span>
            </div>
         </div>
 
@@ -91,10 +91,10 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                     <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
-                    GPA Priority Engine
+                    Seat Order
                   </h3>
                   <p className="text-sm text-primary-700 dark:text-primary-300/80 leading-relaxed font-medium">
-                    The algorithm will automatically rank all eligible graduates. Seats are assigned primarily by **Degree Level** (PhD &gt; Masters &gt; Bachelors) and secondary by **Overall GPA**.
+                    The system will order eligible graduates by degree level first, then by overall GPA.
                   </p>
                </div>
                
@@ -113,11 +113,11 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
             <div className="animate-in slide-in-from-right-8 duration-500">
                <div className="space-y-6">
                   <div>
-                    <label className="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest mb-2 block ml-1">Assigment Record (Batch Name)</label>
+                    <label className="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest mb-2 block ml-1">Batch Name</label>
                     <input 
                       type="text"
                       className="w-full bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 p-4 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-600 transition-all font-bold placeholder:text-slate-300"
-                      placeholder="Enter specific batch name..."
+                      placeholder="Enter batch name..."
                       value={batchName}
                       onChange={(e) => setBatchName(e.target.value)}
                     />
@@ -130,8 +130,8 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                         </svg>
                      </div>
                      <div>
-                        <p className="text-sm font-bold text-accent-800 dark:text-accent-200">Seating Finalized</p>
-                        <p className="text-[0.7rem] text-accent-600 dark:text-accent-400/80 font-medium">Successfully locked {seatingStats?.assigned || 'calculated'} records via GPA ranking engine.</p>
+                        <p className="text-sm font-bold text-accent-800 dark:text-accent-200">Seats Ready</p>
+                        <p className="text-[0.7rem] text-accent-600 dark:text-accent-400/80 font-medium">{seatingStats?.assigned || 'Calculated'} people were placed by GPA order.</p>
                      </div>
                   </div>
                </div>
@@ -150,11 +150,11 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
               {isProcessing ? (
                 <>
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  <span>Running Algorithm...</span>
+                  <span>Preparing Seats...</span>
                 </>
               ) : (
                 <>
-                  <span>Initialize Seating Order</span>
+                  <span>Start Seat Order</span>
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
@@ -178,11 +178,11 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                 {isProcessing ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                    <span>Processing Batch...</span>
+                    <span>Creating Invitations...</span>
                   </>
                 ) : (
                   <>
-                    <span>Execute Generation</span>
+                    <span>Create Invitations</span>
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                     </svg>

@@ -65,10 +65,10 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
              <div className="w-1.5 h-8 bg-primary-600 rounded-full animate-pulse"></div>
              <div>
                 <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">
-                  {event ? 'Update Planning' : 'Initialize Event'}
+                  {event ? 'Edit Event' : 'Add Event'}
                 </h2>
                 <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mt-0.5">
-                  Registry Configuration Layer
+                  Event details
                 </p>
              </div>
           </div>
@@ -86,18 +86,18 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto custom-scrollbar p-10 space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-3">
-              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Event Designation</label>
+              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Event Name</label>
               <input
                 type="text"
                 required
                 className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
                 value={formData.event_name}
                 onChange={(e) => setFormData({...formData, event_name: e.target.value})}
-                placeholder="Institutional Ceremony ID"
+                placeholder="Graduation ceremony"
               />
             </div>
             <div className="space-y-3">
-              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Time Dimension</label>
+              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Date and Time</label>
               <input
                 type="datetime-local"
                 required
@@ -110,7 +110,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
           </div>
 
           <div className="space-y-3">
-            <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Physical Venue / Coordinates</label>
+            <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Location</label>
             <div className="relative group">
               <div className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-600 transition-colors">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -124,23 +124,23 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
                 className="w-full pl-14 pr-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
                 value={formData.location}
                 onChange={(e) => setFormData({...formData, location: e.target.value})}
-                placeholder="Central Auditorium Main Terminal"
+                placeholder="Central Auditorium"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-3">
-              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">System Lifecycle Status</label>
+              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Status</label>
               <div className="relative">
                 <select
                   className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white appearance-none cursor-pointer"
                   value={formData.status}
                   onChange={(e) => setFormData({...formData, status: e.target.value})}
                 >
-                  <option value="active">Operational Status</option>
-                  <option value="closed">Encrypted / Locked</option>
-                  <option value="finished">Process Terminated</option>
+                  <option value="active">Active</option>
+                  <option value="closed">Closed</option>
+                  <option value="finished">Finished</option>
                 </select>
                 <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -150,24 +150,24 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
               </div>
             </div>
             <div className="space-y-3">
-              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Presence Threshold</label>
+              <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Maximum Capacity</label>
               <input
                 type="number"
                 className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
                 value={formData.max_capacity}
                 onChange={(e) => setFormData({...formData, max_capacity: e.target.value})}
-                placeholder="Maximum User Registry"
+                placeholder="Maximum number of people"
               />
             </div>
           </div>
 
           <div className="space-y-3">
-            <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Institutional Overview</label>
+            <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Description</label>
             <textarea
               className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white h-32 resize-none placeholder:text-slate-400/50 italic"
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
-              placeholder="Provide a summary of the sequence objectives..."
+              placeholder="Add a short event description..."
             />
           </div>
         </form>
@@ -179,14 +179,14 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
             onClick={onClose}
             className="w-full sm:w-auto px-8 py-4 rounded-xl text-slate-400 dark:text-slate-500 font-black text-[10px] uppercase tracking-[0.2em] hover:text-slate-900 dark:hover:text-slate-200 transition-all order-2 sm:order-1"
           >
-            Abort Process
+            Cancel
           </button>
           <button
             type="button"
             onClick={handleSubmit}
             className="w-full sm:w-auto px-10 py-4 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-black text-[11px] uppercase tracking-[0.2em] shadow-premium shadow-primary-600/20 active:scale-95 transition-all order-1 sm:order-2"
           >
-            {event ? 'Update Data Layer' : 'Commit Registry'}
+            {event ? 'Save Changes' : 'Save Event'}
           </button>
         </div>
       </div>

@@ -45,7 +45,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
       setEvents(data || []);
     } catch (error) {
       console.error('Failed to fetch events:', error);
-      showAlert('error', 'Could not refresh event registry');
+      showAlert('error', 'Could not refresh events');
     } finally {
       setLoading(false);
     }
@@ -121,23 +121,23 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
   };
 
   const stats = [
-    { label: 'Total Registry', value: events.length, icon: (
+    { label: 'Total Events', value: events.length, icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
       </svg>
     )},
-    { label: 'Active Schedule', value: events.filter(e => e.status === 'active').length, color: 'text-accent-600', icon: (
+    { label: 'Active Events', value: events.filter(e => e.status === 'active').length, color: 'text-accent-600', icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
     )},
     
-    { label: 'Concluded', value: events.filter(e => e.status === 'finished').length, color: 'text-primary-600', icon: (
+    { label: 'Finished', value: events.filter(e => e.status === 'finished').length, color: 'text-primary-600', icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
     )},
-    { label: 'System Archived', value: events.filter(e => e.status === 'closed').length, color: 'text-slate-500', icon: (
+    { label: 'Closed', value: events.filter(e => e.status === 'closed').length, color: 'text-slate-500', icon: (
        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
        </svg>
@@ -147,8 +147,8 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
   return (
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-all duration-500">
       <AdminHeader 
-        title="Event Registry" 
-        subtitle="Operational Schedule & Flow" 
+        title="Events" 
+        subtitle="Create and manage graduation events" 
         setIsOpen={setIsSidebarOpen} 
         user={user}
       >
@@ -162,7 +162,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4" />
           </svg>
-          <span>Initiate Event</span>
+          <span>Add Event</span>
         </button>
       </AdminHeader>
 
@@ -192,13 +192,13 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
           <div className="flex items-center space-x-4">
              <div className="w-2 h-8 bg-primary-600 rounded-full animate-pulse"></div>
              <div>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight uppercase">System Records</h3>
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-0.5">Verified Institutional Data</p>
+                <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight uppercase">Event List</h3>
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-0.5">Graduation event records</p>
              </div>
           </div>
           <div className="hidden sm:flex items-center space-x-2 bg-slate-50 dark:bg-slate-800/50 px-5 py-2.5 rounded-lg border border-slate-100 dark:border-slate-800">
             <span className="w-2 h-2 rounded-full bg-accent-500 animate-pulse"></span>
-            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Network Active</span>
+            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Active</span>
           </div>
         </div>
 
@@ -206,10 +206,10 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/30 dark:bg-slate-800/30">
-                <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Specification</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Timeline/Venue</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">State</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">Operations</th>
+                <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Event</th>
+                <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Date / Place</th>
+                <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Status</th>
+                <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
@@ -218,7 +218,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                   <td colSpan="4" className="text-center py-32">
                     <div className="flex flex-col items-center space-y-6">
                       <div className="w-12 h-12 border-[3px] border-primary-600 border-t-transparent rounded-full animate-spin"></div>
-                      <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">Accessing Cryptographic Records</span>
+                      <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">Loading events</span>
                     </div>
                   </td>
                 </tr>
@@ -231,7 +231,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                          </svg>
                        </div>
-                       <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Zero primary entries found</p>
+                       <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">No events found</p>
                     </div>
                   </td>
                 </tr>
@@ -241,7 +241,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                     <div className="flex flex-col space-y-1.5">
                       <span className="font-black text-slate-900 dark:text-white tracking-tight text-base group-hover:text-primary-600 transition-colors uppercase">{event.event_name}</span>
                       <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 line-clamp-1 italic tracking-tight">
-                        {event.description || 'System-indexed graduation sequence'}
+                        {event.description || 'Graduation event'}
                       </span>
                     </div>
                   </td>
@@ -285,7 +285,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                             setIsManageModalOpen(true);
                           }}
                           className="w-11 h-11 flex items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary-600 hover:bg-white dark:hover:bg-slate-700 hover:shadow-premium transition-all duration-300"
-                          title="Seating Architecture"
+                          title="Seat groups"
                         >
                           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -297,7 +297,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                             setIsViewerModalOpen(true);
                           }}
                           className="w-11 h-11 flex items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-accent-600 hover:bg-white dark:hover:bg-slate-700 hover:shadow-premium transition-all duration-300"
-                          title="Intelligence Viewer"
+                          title="View participants"
                         >
                           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -310,7 +310,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                             setIsModalOpen(true);
                           }}
                           className="w-11 h-11 flex items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary-600 hover:bg-white dark:hover:bg-slate-700 hover:shadow-premium transition-all duration-300"
-                          title="Config Tune"
+                          title="Edit event"
                         >
                           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -319,7 +319,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                         <button 
                           onClick={() => handleDelete(event.id)}
                           className="w-11 h-11 flex items-center justify-center rounded-lg bg-accent-50 dark:bg-accent-950/20 text-accent-400 hover:text-accent-600 hover:bg-white dark:hover:bg-accent-900/30 hover:shadow-premium transition-all duration-300"
-                          title="Purge Record"
+                          title="Delete event"
                         >
                           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

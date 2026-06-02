@@ -50,7 +50,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
           <div className="flex justify-between items-start mb-6">
             <div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Delegate Invitations
+                Assign Invitations
               </h2>
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">
                 Event: {event?.event_name || 'General Ceremony'}
@@ -71,7 +71,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search individuals by name..."
+                placeholder="Search people by name..."
                 className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 pl-12 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-medium"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -103,14 +103,14 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
         <div className="flex-1 overflow-y-auto custom-scrollbar p-8 pt-6">
           <div className="flex justify-between items-center mb-6 px-1">
             <p className="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">
-              Available Pool ({filteredPeople.length})
+              Available People ({filteredPeople.length})
             </p>
             <div className="flex space-x-3">
               <button 
                 onClick={selectAll} 
                 className="text-[0.65rem] font-bold text-primary-600 hover:text-primary-700 uppercase tracking-widest transition-colors"
               >
-                Select Global
+                Select All
               </button>
               <button 
                 onClick={deselectAll} 
@@ -165,7 +165,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
 
             {filteredPeople.length === 0 && (
               <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/20 rounded-xl border-2 border-dashed border-slate-100 dark:border-slate-800">
-                 <p className="text-slate-400 font-bold uppercase text-[0.65rem] tracking-widest">Refine search criteria</p>
+                 <p className="text-slate-400 font-bold uppercase text-[0.65rem] tracking-widest">No people found</p>
               </div>
             )}
           </div>
@@ -175,14 +175,14 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
         <div className="px-8 py-6 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex flex-col">
             <span className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-none">{selectedPeople.length}</span>
-            <span className="text-[0.6rem] text-slate-400 font-bold uppercase tracking-widest mt-1">Pending Assignment</span>
+            <span className="text-[0.6rem] text-slate-400 font-bold uppercase tracking-widest mt-1">Selected</span>
           </div>
           <div className="flex space-x-3">
             <button
               onClick={onClose}
               className="px-6 py-3 rounded-xl text-slate-600 dark:text-slate-300 font-bold text-sm bg-white dark:bg-slate-800 hover:bg-slate-100 transition-all border border-slate-200 dark:border-slate-700"
             >
-              Discard
+              Cancel
             </button>
             <button
               onClick={() => onAssign(selectedPeople)}
@@ -193,7 +193,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
                   : 'bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-500 cursor-not-allowed shadow-none'
               }`}
             >
-              Deploy Invitations
+              Send Invitations
             </button>
           </div>
         </div>

@@ -104,14 +104,14 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
         <div className="flex items-center space-x-3">
           <div className={`w-1.5 h-6 rounded-full ${type === 'eligible' ? 'bg-accent-500' : 'bg-accent-500'}`}></div>
           <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-            {type === 'eligible' ? 'Eligible Manifest' : 'Exclusion Registry'}
+            {type === 'eligible' ? 'Eligible People' : 'Excluded People'}
           </h3>
           <span className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 dark:bg-slate-800 px-2 py-1 rounded-md border border-slate-100 dark:border-slate-800">
-            {participants.length} Records
+            {participants.length} People
           </span>
         </div>
         <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest hidden sm:block">
-          {type === 'eligible' ? 'Authorized Access' : 'Criteria Dissonance'}
+          {type === 'eligible' ? 'Can attend' : 'Not included'}
         </p>
       </div>
 
@@ -120,7 +120,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/50 dark:bg-slate-800/50">
-                <th className="px-8 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Identity Details</th>
+                <th className="px-8 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Person</th>
                 <th className="px-8 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">
                   {activeTab === 'graduate' ? 'Academic Background' : 'Contact Details'}
                 </th>
@@ -135,7 +135,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                       <svg className="w-10 h-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                       </svg>
-                      <span className="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">No matching records identified</span>
+                      <span className="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">No matching people found</span>
                     </div>
                   </td>
                 </tr>
@@ -221,10 +221,10 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
              <div className="w-1.5 h-10 bg-primary-600 rounded-full"></div>
              <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-none mb-1.5">
-                  {viewState === 'prompt' ? 'Event Audit Control' : 'Participant Manifest Oversight'}
+                  {viewState === 'prompt' ? 'Review Participants' : 'Participant List'}
                 </h2>
                 <p className="text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em]">
-                  Registry Core: {event.event_name}
+                  Event: {event.event_name}
                 </p>
              </div>
           </div>
@@ -242,7 +242,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
         {viewState === 'prompt' && (
           <div className="p-10 text-center animate-in fade-in zoom-in-95 duration-500">
             <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-10 max-w-md mx-auto leading-relaxed">
-              Initiate a comprehensive audit of the participant registry for this ceremony sequence.
+              Review the people listed for this event.
             </h3>
             
             <button
@@ -254,13 +254,13 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
               </div>
-              <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Engage Audit Engine</h4>
+              <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Review Participants</h4>
               <p className="text-[0.7rem] text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
-                Fetch full participation manifest with criteria verification logs.
+                Load eligible and excluded people for this event.
               </p>
               <div className="mt-8 flex items-center space-x-2 text-primary-600">
                  <div className="w-1 h-1 bg-primary-600 rounded-full animate-ping"></div>
-                 <span className="text-[0.65rem] font-bold uppercase tracking-[0.2em]">Synchronize Grid</span>
+                 <span className="text-[0.65rem] font-bold uppercase tracking-[0.2em]">Load List</span>
               </div>
             </button>
           </div>
@@ -284,7 +284,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
               <button 
                 onClick={() => setViewState('prompt')}
                 className="group w-9 h-9 flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-primary-600 transition-all font-bold"
-                title="Reset Workspace"
+                title="Back"
               >
                 <svg className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -320,7 +320,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
               {loading ? (
                 <div className="h-64 flex flex-col items-center justify-center space-y-4">
                   <div className="w-12 h-12 border-4 border-primary-600 border-t-transparent rounded-full animate-spin"></div>
-                  <span className="text-[0.7rem] font-bold text-slate-400 uppercase tracking-[0.3em] mt-2">Reconciling Manifests...</span>
+                  <span className="text-[0.7rem] font-bold text-slate-400 uppercase tracking-[0.3em] mt-2">Loading people...</span>
                 </div>
               ) : (
                 <div className="max-w-screen-2xl mx-auto">
@@ -333,7 +333,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
             
             {/* Context Footer */}
             <div className="px-8 py-4 bg-slate-50/50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 flex justify-center">
-               <p className="text-[0.6rem] font-bold text-slate-300 dark:text-slate-600 uppercase tracking-[0.4em]">Internal Official Registry • Sensitive Data Protection Active</p>
+               <p className="text-[0.6rem] font-bold text-slate-300 dark:text-slate-600 uppercase tracking-[0.4em]">Official event list - private data</p>
             </div>
           </div>
         )}

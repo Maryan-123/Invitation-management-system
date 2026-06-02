@@ -32,9 +32,9 @@ const Header = () => {
   };
 
   const navLinks = [
-    { name: 'Concept', href: '#about' },
-    { name: 'Protocol', href: '#features' },
-    { name: 'Gateway', href: '#contact' },
+    { name: 'About', href: '#about' },
+    { name: 'Features', href: '#features' },
+    { name: 'Contact', href: '#contact' },
   ];
 
   const handleNavClick = (href) => {
@@ -99,7 +99,7 @@ const Header = () => {
               onClick={() => navigate('/login')}
               className="px-8 py-3.5 bg-primary-600 dark:bg-white text-white dark:text-primary-600 rounded-lg text-[10px] font-black uppercase tracking-[0.18em] shadow-sm hover:bg-accent-300 hover:text-primary-600 dark:hover:bg-accent-300 transition-colors active:scale-[0.99] border border-transparent"
             >
-              Portal Access
+              Login
             </button>
           </div>
         </nav>
@@ -177,9 +177,9 @@ const Header = () => {
                 }}
                 className="w-full bg-primary-600 dark:bg-white text-white dark:text-primary-600 py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.25em] shadow-sm active:scale-[0.99]"
               >
-                Launch Portal Access
+                Open Login
               </button>
-              <p className="mt-8 text-center text-[8px] font-black text-slate-400 uppercase tracking-[0.6em] italic opacity-50">Secure Deployment v9.0</p>
+              <p className="mt-8 text-center text-[8px] font-black text-slate-400 uppercase tracking-[0.6em] italic opacity-50">Secure portal</p>
             </div>
           </div>
         </div>

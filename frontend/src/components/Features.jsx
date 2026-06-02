@@ -4,23 +4,23 @@ const Features = () => {
   const features = [
     {
       id: '01',
-      title: 'Distributed Registry',
-      desc: 'Seamlessly generate and deliver secure digital credentials to thousands of graduates in near-zero latency.',
+      title: 'Invitation Records',
+      desc: 'Create and send digital invitations to graduates and guests.',
     },
     {
       id: '02',
-      title: 'Neural Seating',
-      desc: 'Advanced algorithms automatically organize spatial allocation based on institutional hierarchy and performance.',
+      title: 'Seat Planning',
+      desc: 'Organize seating by group, role, and event needs.',
     },
     {
       id: '03',
-      title: 'QR Gateway',
-      desc: 'High-velocity entry tracking via encrypted authentication for graduates, guests, and distinguished VIPs.',
+      title: 'QR Entry',
+      desc: 'Check invitations quickly for graduates, guests, and VIP guests.',
     },
     {
       id: '04',
-      title: 'Operational Hub',
-      desc: 'Comprehensive gate monitoring with segmented management for maximum institutional peak efficiency.',
+      title: 'Event Tools',
+      desc: 'Manage events, people, attendance, and reports from one place.',
     }
   ];
 
@@ -38,13 +38,12 @@ const Features = () => {
               <span className="text-accent-500 dark:text-accent-300 font-black uppercase tracking-[0.3em] text-[9px]">Capabilities</span>
             </div>
             <h2 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter uppercase leading-[0.9]">
-              Advanced <br /> 
-              <span className="text-accent-500 dark:text-accent-300">Systems.</span>
+              Simple <br /> 
+              <span className="text-accent-500 dark:text-accent-300">Tools.</span>
             </h2>
           </div>
           <p className="text-slate-500 dark:text-slate-400 font-medium text-xl max-w-md leading-relaxed">
-            A comprehensive suite of protocols designed to orchestrate high-stakes 
-            institutional events with absolute precision.
+            Easy tools designed to help university teams run graduation events with confidence.
           </p>
         </div>
 

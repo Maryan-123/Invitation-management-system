@@ -31,7 +31,7 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
       setAlertConfig({
         isOpen: true,
         type: 'error',
-        message: 'Could not synchronize available venues. Please retry.'
+        message: 'Could not load available events. Please try again.'
       });
     } finally {
       setFetching(false);
@@ -45,8 +45,8 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
     
     setConfirmConfig({
       isOpen: true,
-      title: 'Confirm Event Migration',
-      message: `Are you sure you want to transfer ${studentName} to "${targetEvent?.event_name}"? This action will update the official registry.`,
+      title: 'Confirm Event Transfer',
+      message: `Are you sure you want to transfer ${studentName} to "${targetEvent?.event_name}"? This action will update the official record.`,
       onConfirm: executeTransfer
     });
   };
@@ -65,7 +65,7 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
       setAlertConfig({
         isOpen: true,
         type: 'success',
-        message: `Success! ${studentName} has been migrated to "${targetEvent?.event_name}".`
+        message: `Success! ${studentName} has been moved to "${targetEvent?.event_name}".`
       });
 
       // Delay success callback to allow user to see the alert
@@ -78,7 +78,7 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
       setAlertConfig({
         isOpen: true,
         type: 'error',
-        message: error.message || 'Workflow interruption during migration.'
+        message: error.message || 'Transfer failed.'
       });
     } finally {
       setLoading(false);
@@ -95,9 +95,9 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
         <div className="px-10 py-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
           <div>
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight uppercase italic">
-              Event <span className="text-primary-600">Migration</span>
+              Event <span className="text-primary-600">Transfer</span>
             </h2>
-            <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">Registry Redirection Protocol</p>
+            <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">Move participant to another event</p>
           </div>
           <button onClick={onClose} className="p-2.5 bg-white dark:bg-slate-800 rounded-xl text-slate-400 hover:text-accent-500 transition-colors shadow-sm border border-slate-100 dark:border-slate-700">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor font-bold">
@@ -123,7 +123,7 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
           </div>
 
           <div className="space-y-3">
-            <label className="text-[0.65rem] font-bold text-slate-500 uppercase tracking-[0.2em] ml-2">Target Ceremony Sequence</label>
+            <label className="text-[0.65rem] font-bold text-slate-500 uppercase tracking-[0.2em] ml-2">New Event</label>
             <div className="relative group">
               <select 
                 className="w-full bg-slate-50 dark:bg-slate-900/50 p-5 rounded-lg text-slate-900 dark:text-white font-bold outline-none border border-slate-200 dark:border-slate-800 focus:border-primary-500 appearance-none transition-all cursor-pointer"
@@ -131,7 +131,7 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
                 onChange={(e) => setSelectedEventId(e.target.value)}
                 disabled={fetching || loading}
               >
-                <option value="">Select available destination...</option>
+                <option value="">Select available event...</option>
                 {events.map(event => (
                   <option key={event.id} value={event.id}>
                     {event.event_name} ({event.current_count}/{event.max_capacity || '∞'})
@@ -144,7 +144,7 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
                 </svg>
               </div>
             </div>
-            {fetching && <p className="text-[0.6rem] font-bold text-primary-600 animate-pulse ml-2 uppercase tracking-widest">Synchronizing available venues...</p>}
+            {fetching && <p className="text-[0.6rem] font-bold text-primary-600 animate-pulse ml-2 uppercase tracking-widest">Loading available events...</p>}
           </div>
 
           <div className="pt-4 flex space-x-4">
@@ -152,21 +152,21 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
               onClick={onClose}
               className="flex-1 px-8 py-5 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-500 font-bold text-[0.7rem] uppercase tracking-widest hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border border-slate-200 dark:border-slate-800"
             >
-              Abort
+              Cancel
             </button>
             <button 
               onClick={handleTransferClick}
               disabled={!selectedEventId || loading || fetching}
               className="flex-2 px-8 py-5 rounded-lg bg-primary-600 text-white font-bold text-[0.7rem] uppercase tracking-widest hover:bg-primary-500 transition-all shadow-premium shadow-primary-600/20 disabled:opacity-50 disabled:shadow-none active:scale-95"
             >
-              {loading ? 'Migrating...' : 'Authorize Transfer'}
+              {loading ? 'Moving...' : 'Transfer'}
             </button>
           </div>
         </div>
 
         {/* Footer info */}
         <div className="px-10 py-5 bg-slate-50/30 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-800 text-center">
-            <p className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-[0.3em]">Query-Driven Capacity Enforcement Active</p>
+            <p className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-[0.3em]">Event capacity is checked before transfer</p>
         </div>
       </div>
 

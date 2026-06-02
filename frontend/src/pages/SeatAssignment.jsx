@@ -55,7 +55,7 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
       setSelectedGroupLabels([]);
       setSelectedSeatGroupId(null);
     } catch (error) {
-      showAlert('error', 'Failed to synchronize data');
+      showAlert('error', 'Failed to load data');
     } finally {
       setLoading(false);
     }
@@ -129,10 +129,10 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
         });
       }
       
-      showAlert('success', `Successfully synchronized ${totalAffected} assignments to "${seatGroup?.name}".`);
+      showAlert('success', `Successfully assigned ${totalAffected} people to "${seatGroup?.name}".`);
       fetchData();
     } catch (error) {
-      showAlert('error', error.message || 'Bulk assignment transaction failed');
+      showAlert('error', error.message || 'Assignment failed');
     } finally {
       setLoading(false);
     }
@@ -179,7 +179,7 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
             </button>
           </div>
         ) : (
-          <span className="text-[8px] font-black text-slate-300 uppercase tracking-widest italic group-hover/item:text-slate-400 transition-colors">Awaiting Grid</span>
+          <span className="text-[8px] font-black text-slate-300 uppercase tracking-widest italic group-hover/item:text-slate-400 transition-colors">Not Assigned</span>
         )}
       </div>
     </div>
@@ -188,8 +188,8 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
   return (
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-all duration-500">
       <AdminHeader 
-        title="People Distribution" 
-        subtitle="Manage Ceremonial Grid Assignments" 
+        title="Seat Assignment" 
+        subtitle="Assign people to ceremony seat groups" 
         setIsOpen={setIsSidebarOpen} 
         user={user}
       >
@@ -200,7 +200,7 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
               onChange={(e) => setSelectedEventId(e.target.value)}
               className="w-full sm:w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-6 py-3.5 text-[13px] font-black text-slate-700 dark:text-slate-200 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all cursor-pointer appearance-none uppercase tracking-tight"
             >
-              <option value="" disabled>Select Core Sequence</option>
+              <option value="" disabled>Select Event</option>
               {events.map(e => (
                 <option key={e.id} value={e.id}>{e.event_name.toUpperCase()}</option>
               ))}
@@ -224,7 +224,7 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
-            <span>Assign Logic</span>
+            <span>Assign Seats</span>
           </button>
         </div>
       </AdminHeader>
@@ -253,9 +253,9 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
                 <div className="w-1.5 h-8 bg-primary-600 rounded-full animate-pulse"></div>
                 <div>
                    <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">
-                     {activeTab === 'Students' ? 'Graduation Taxonomy' : 'Guest Protocol Registry'}
+                     {activeTab === 'Students' ? 'Graduate Groups' : 'Guest List'}
                    </h3>
-                   <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mt-0.5">Source Registry Selection</p>
+                   <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mt-0.5">Choose people to assign</p>
                 </div>
              </div>
           </div>
@@ -267,8 +267,8 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-3 uppercase tracking-tighter text-center">Protocol Standby</h3>
-              <p className="text-slate-500 dark:text-slate-400 font-bold text-[11px] uppercase tracking-widest text-center max-w-xs leading-relaxed opacity-60 italic">Please initialize a ceremony sequence to access distribution tools.</p>
+              <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-3 uppercase tracking-tighter text-center">Select an Event</h3>
+              <p className="text-slate-500 dark:text-slate-400 font-bold text-[11px] uppercase tracking-widest text-center max-w-xs leading-relaxed opacity-60 italic">Please select an event to assign seats.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -293,7 +293,7 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
                         {label}
                       </div>
                       <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-700/50">
-                        {studentGroups[label].length} Entities
+                        {studentGroups[label].length} People
                       </span>
                     </div>
                     
@@ -304,7 +304,7 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
                         onClick={(e) => { e.stopPropagation(); toggleExpand(label); }}
                         className="text-[9px] font-black text-primary-600 uppercase tracking-[0.2em] flex items-center space-x-2 group/btn"
                       >
-                        <span className="group-hover/btn:mr-1 transition-all">{expandedGroups.includes(label) ? 'Contract' : 'Expand'} Registry</span>
+                        <span className="group-hover/btn:mr-1 transition-all">{expandedGroups.includes(label) ? 'Hide' : 'Show'} List</span>
                         <svg className={`w-3.5 h-3.5 transition-transform duration-500 ${expandedGroups.includes(label) ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M19 9l-7 7-7-7" />
                         </svg>
@@ -338,12 +338,12 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
                           </svg>
                        </div>
                        <div>
-                          <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">Protocol Guest Registry</h4>
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-1">Consolidated Personnel Map</p>
+                          <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">Guest List</h4>
+                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-1">All guests for this event</p>
                        </div>
                     </div>
                     <span className="text-[10px] font-black text-slate-400 bg-slate-50 dark:bg-slate-800/50 px-5 py-2.5 rounded-lg border border-slate-100 dark:border-slate-700/50">
-                      {guests.length} Validated
+                      {guests.length} Guests
                     </span>
                   </div>
                   
@@ -363,15 +363,15 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
           <div className="flex items-center space-x-4 mb-2">
              <div className="w-1.5 h-8 bg-accent-600 rounded-full animate-pulse"></div>
              <div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">Target Grid Zones</h3>
-                <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mt-0.5">Physical Destination Mapping</p>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">Seat Groups</h3>
+                <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mt-0.5">Choose where people will sit</p>
              </div>
           </div>
 
           <div className="space-y-5">
             {!selectedEventId ? (
               <div className="p-12 text-center bg-slate-50 dark:bg-slate-900/30 rounded-xl border-2 border-dashed border-slate-100 dark:border-slate-800/50">
-                <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] italic">Zonal Maps Encrypted</p>
+                <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] italic">Select an event first</p>
               </div>
             ) : (
               seatGroups.filter(sg => 
@@ -398,7 +398,7 @@ const SeatAssignment = ({ user, setIsSidebarOpen }) => {
                     </div>
                     <div>
                       <h5 className="font-black text-[15px] text-slate-900 dark:text-white tracking-tight uppercase group-hover/zone:text-accent-600 transition-colors">{sg.name}</h5>
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mt-1 italic">{sg.target_type} Operational</p>
+                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mt-1 italic">{sg.target_type}</p>
                     </div>
                   </div>
 

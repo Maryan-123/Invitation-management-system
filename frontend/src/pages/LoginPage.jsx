@@ -30,7 +30,7 @@ const LoginPage = () => {
         err.response?.data?.message ||
         err.response?.data?.error ||
         err.message ||
-        (typeof err === 'string' ? err : 'Authentication failed. Please check your credentials.');
+        (typeof err === 'string' ? err : 'Login failed. Please check your username and password.');
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -47,10 +47,10 @@ const LoginPage = () => {
           <Link to="/" className="inline-flex items-center justify-center w-16 h-16 bg-primary-600 dark:bg-white border border-slate-200 dark:border-slate-800 rounded-xl shadow-premium mb-8 group transition-colors duration-300">
             <span className="text-accent-300 dark:text-primary-600 text-3xl font-black">D</span>
           </Link>
-          <h1 className="text-4xl font-black text-primary-600 dark:text-white mb-2 uppercase leading-none">Authentication</h1>
+          <h1 className="text-4xl font-black text-primary-600 dark:text-white mb-2 uppercase leading-none">Login</h1>
           <div className="flex items-center justify-center space-x-3 mt-2">
             <div className="h-px w-6 bg-slate-200 dark:bg-slate-800"></div>
-            <p className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-[0.25em]">Ceremony Secure Gateway</p>
+            <p className="text-[10px] font-black text-slate-500 dark:text-slate-300 uppercase tracking-[0.25em]">Graduation Portal</p>
             <div className="h-px w-6 bg-slate-200 dark:bg-slate-800"></div>
           </div>
         </div>
@@ -115,10 +115,10 @@ const LoginPage = () => {
               {loading ? (
                 <div className="flex items-center space-x-4">
                   <div className="w-5 h-5 border-[3px] border-white/30 border-t-white rounded-full animate-spin"></div>
-                  <span className="animate-pulse">Authorizing...</span>
+                  <span className="animate-pulse">Logging in...</span>
                 </div>
               ) : (
-                'Initialize Session'
+                'Login'
               )}
             </button>
           </form>
@@ -133,11 +133,11 @@ const LoginPage = () => {
              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
              </svg>
-             <span>Return to Registry</span>
+             <span>Back to Home</span>
            </button>
            
            <p className="mt-8 text-[9px] font-black text-slate-300 dark:text-slate-700 uppercase tracking-[0.45em]">
-             Secure Uplink v9.2.1
+             Secure access
            </p>
         </div>
       </div>

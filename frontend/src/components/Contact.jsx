@@ -3,7 +3,7 @@ import React from 'react';
 const Contact = () => {
   const contactInfo = [
     {
-      label: 'Technical Uplink',
+      label: 'Support Email',
       value: 'support@ceremony.digital',
       icon: (
         <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -12,7 +12,7 @@ const Contact = () => {
       )
     },
     {
-      label: 'Direct Protocol Line',
+      label: 'Support Phone',
       value: '+252 61 393 658 88',
       icon: (
         <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -28,15 +28,15 @@ const Contact = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 lg:gap-32 items-center">
           <div className="space-y-10">
             <div className="inline-flex items-center space-x-3 px-4 py-2 rounded-lg bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 shadow-sm">
-              <span className="text-accent-500 dark:text-accent-300 font-black uppercase tracking-[0.3em] text-[9px]">Uplink</span>
+              <span className="text-accent-500 dark:text-accent-300 font-black uppercase tracking-[0.3em] text-[9px]">Support</span>
             </div>
             <h2 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter uppercase leading-[0.9]">
               Secure <br/> 
               <span className="text-accent-500 dark:text-accent-300">Support.</span>
             </h2>
             <p className="text-slate-500 dark:text-slate-400 font-medium text-xl leading-relaxed max-w-lg">
-              Have questions regarding system integration or institutional onboarding? 
-              Our specialists are ready to maintain your operational continuity.
+              Have questions about setup or daily use? 
+              Our support team is ready to help.
             </p>
           </div>
 

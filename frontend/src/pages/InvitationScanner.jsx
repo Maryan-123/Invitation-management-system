@@ -37,11 +37,11 @@ const InvitationScanner = () => {
 
       <div className="w-full max-w-2xl text-center mb-16 relative z-10 animate-in fade-in slide-in-from-top-8 duration-1000">
         <h1 className="text-5xl sm:text-7xl font-black tracking-tighter mb-4 bg-gradient-to-b from-white to-slate-500 bg-clip-text text-transparent uppercase leading-none">
-          Entry Terminal
+          Entry Check
         </h1>
         <div className="flex items-center justify-center space-x-4">
            <div className="h-px w-12 bg-gradient-to-r from-transparent to-slate-700"></div>
-           <p className="text-slate-400 font-black uppercase tracking-[0.4em] text-[10px] sm:text-xs">Access Validation Protocol</p>
+           <p className="text-slate-400 font-black uppercase tracking-[0.4em] text-[10px] sm:text-xs">Invitation Check</p>
            <div className="h-px w-12 bg-gradient-to-l from-transparent to-slate-700"></div>
         </div>
       </div>
@@ -54,7 +54,7 @@ const InvitationScanner = () => {
             <input 
               autoFocus
               type="text" 
-              placeholder="SCAN AUTHENTICATION TOKEN"
+              placeholder="SCAN INVITATION CODE"
               value={token}
               onChange={(e) => setToken(e.target.value)}
               disabled={loading}
@@ -66,7 +66,7 @@ const InvitationScanner = () => {
                 disabled={loading || !token}
                 className="h-full px-10 bg-primary-600 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-primary-500 active:scale-95 transition-all disabled:opacity-0 shadow-lg shadow-primary-600/20"
               >
-                Execute
+                Check
               </button>
             </div>
           </div>
@@ -80,7 +80,7 @@ const InvitationScanner = () => {
                 <div className="w-24 h-24 border-[6px] border-primary-900/30 border-t-primary-600 rounded-full animate-spin"></div>
                 <div className="absolute inset-4 border-[6px] border-primary-900/30 border-b-primary-600 rounded-full animate-spin-slow"></div>
               </div>
-              <span className="mt-10 text-[10px] font-black uppercase tracking-[0.5em] text-primary-500 animate-pulse italic">Decrypting Registry...</span>
+              <span className="mt-10 text-[10px] font-black uppercase tracking-[0.5em] text-primary-500 animate-pulse italic">Checking invitation...</span>
             </div>
           )}
 
@@ -100,21 +100,21 @@ const InvitationScanner = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.5" d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
-                  <h2 className="text-4xl font-black uppercase tracking-tighter mb-2 text-accent-400">Validated</h2>
-                  <p className="text-accent-500/40 font-black text-[9px] uppercase tracking-[0.4em] mb-10 italic">Access Clearance Confirmed</p>
+                  <h2 className="text-4xl font-black uppercase tracking-tighter mb-2 text-accent-400">Valid</h2>
+                  <p className="text-accent-500/40 font-black text-[9px] uppercase tracking-[0.4em] mb-10 italic">Entry confirmed</p>
                   
                   <div className="space-y-4 text-left">
                     <div className="bg-white/5  p-8 rounded-xl border border-white/5">
-                      <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Subject Identity</p>
+                      <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Name</p>
                       <p className="text-2xl font-black truncate tracking-tight">{result.invitation?.full_name?.toUpperCase()}</p>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="bg-primary-600/10  p-8 rounded-xl border border-primary-500/20">
-                        <p className="text-[9px] font-black text-primary-500/60 uppercase tracking-widest mb-2">Operational Zone</p>
+                        <p className="text-[9px] font-black text-primary-500/60 uppercase tracking-widest mb-2">Seat Group</p>
                         <p className="text-2xl font-black tracking-tight">{result.invitation?.group_name?.toUpperCase()}</p>
                       </div>
                       <div className="bg-white/5  p-8 rounded-xl border border-white/5">
-                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Subject Class</p>
+                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Type</p>
                         <p className="text-2xl font-black text-primary-400 tracking-tight">{result.invitation?.type_name?.toUpperCase()}</p>
                       </div>
                     </div>
@@ -133,8 +133,8 @@ const InvitationScanner = () => {
                   <div className="bg-accent-500/5  p-10 rounded-xl border border-accent-500/20 text-center">
                      <p className="text-accent-400 text-xs font-black uppercase tracking-[0.2em] leading-relaxed">
                        {result.error === 'ALREADY_USED' 
-                         ? 'Security Violation: Credential Already Committed to Registry.' 
-                         : 'Protocol Breach: Unauthorized or Invalid Security Token.'}
+                         ? 'This invitation has already been used.' 
+                         : 'This invitation is not valid.'}
                      </p>
                   </div>
                 </div>
@@ -144,7 +144,7 @@ const InvitationScanner = () => {
                 onClick={() => setResult(null)}
                 className="mt-10 w-full py-5 rounded-[1.5rem] bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-[10px] font-black uppercase tracking-[0.4em] active:scale-95"
               >
-                Flush Terminal
+                Clear
               </button>
             </div>
           )}
@@ -157,7 +157,7 @@ const InvitationScanner = () => {
                   </svg>
                   <div className="absolute inset-0 bg-primary-500/20 blur-[60px] rounded-full"></div>
                 </div>
-                <p className="font-black uppercase tracking-[1em] text-center text-[10px] pl-4">Awaiting Signal</p>
+                <p className="font-black uppercase tracking-[1em] text-center text-[10px] pl-4">Waiting for Scan</p>
              </div>
           )}
         </div>
@@ -165,7 +165,7 @@ const InvitationScanner = () => {
 
       <div className="mt-auto pt-16 text-[9px] font-black text-slate-800 uppercase tracking-[0.5em] flex items-center space-x-4 relative z-10">
          <span className="w-2 h-2 rounded-full bg-accent-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,1)]"></span>
-         <span className="opacity-50 italic">Encrypted Secure Uplink Active</span>
+         <span className="opacity-50 italic">Ready to scan</span>
       </div>
     </div>
   );

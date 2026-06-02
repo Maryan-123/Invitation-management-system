@@ -19,7 +19,7 @@ const Hero = () => {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-accent-300"></span>
             </span>
             <span className="text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">
-              The Graduation Excellence Protocol
+              Graduation Made Simple
             </span>
           </div>
           
@@ -38,9 +38,8 @@ const Hero = () => {
           
           {/* Narrative */}
           <p className="text-lg md:text-xl text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed font-medium mb-16 animate-in fade-in duration-1000" style={{ animationDelay: '0.4s' }}>
-            The definitive architecture for high-stakes institutional ceremonies. 
-            Seamlessly coordinate thousands with cryptographically secure 
-            authentication and real-time operational oversight.
+            A clear system for managing graduation events, invitations,
+            seating, and attendance in one place.
           </p>
 
           {/* Primary Actions */}
@@ -49,7 +48,7 @@ const Hero = () => {
               onClick={() => navigate('/login')}
               className="group w-full sm:w-auto bg-primary-600 dark:bg-white text-white dark:text-primary-600 px-10 py-4 rounded-lg text-xs font-black uppercase tracking-[0.2em] shadow-sm hover:bg-accent-300 hover:text-primary-600 transition-colors active:scale-[0.99] flex items-center justify-center space-x-4"
             >
-              <span>Initialize Portal</span>
+              <span>Open Portal</span>
               <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
@@ -58,7 +57,7 @@ const Hero = () => {
               onClick={() => document.querySelector('#about').scrollIntoView({ behavior: 'smooth' })}
               className="w-full sm:w-auto px-10 py-4 rounded-lg text-xs font-black uppercase tracking-[0.2em] text-primary-600 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-accent-300 transition-colors flex items-center justify-center group"
             >
-              Explore Protocol
+              Learn More
               <span className="ml-3 w-1.5 h-1.5 rounded-full bg-accent-300 transition-colors"></span>
             </button>
           </div>
@@ -67,7 +66,7 @@ const Hero = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-14 opacity-80 dark:opacity-70">
              <div className="flex flex-col items-center">
                 <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">10K+</span>
-                <span className="text-[9px] uppercase font-black tracking-[0.3em] text-slate-500 mt-2">Validated</span>
+                <span className="text-[9px] uppercase font-black tracking-[0.3em] text-slate-500 mt-2">Checked</span>
              </div>
              <div className="flex flex-col items-center">
                 <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">99.9%</span>
@@ -75,11 +74,11 @@ const Hero = () => {
              </div>
              <div className="flex flex-col items-center">
                 <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">0.4s</span>
-                <span className="text-[9px] uppercase font-black tracking-[0.3em] text-slate-500 mt-2">Latency</span>
+                <span className="text-[9px] uppercase font-black tracking-[0.3em] text-slate-500 mt-2">Response</span>
              </div>
              <div className="flex flex-col items-center">
                 <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">SSL+</span>
-                <span className="text-[9px] uppercase font-black tracking-[0.3em] text-slate-500 mt-2">Encrypted</span>
+                <span className="text-[9px] uppercase font-black tracking-[0.3em] text-slate-500 mt-2">Secure</span>
              </div>
           </div>
         </div>
@@ -87,7 +86,7 @@ const Hero = () => {
       
       {/* Decorative side text */}
       <div className="absolute right-10 bottom-20 vertical-text hidden lg:block opacity-10 pointer-events-none">
-        <span className="text-[10px] font-black uppercase tracking-[1em] text-slate-900 dark:text-white leading-none whitespace-nowrap">MISSION CRITICAL SYSTEMS / CORE 9.2</span>
+        <span className="text-[10px] font-black uppercase tracking-[1em] text-slate-900 dark:text-white leading-none whitespace-nowrap">GRADUATION MANAGEMENT SYSTEM</span>
       </div>
     </section>
   );

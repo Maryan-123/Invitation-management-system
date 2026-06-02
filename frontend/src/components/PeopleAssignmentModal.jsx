@@ -231,7 +231,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
       setMapping(initialMapping);
       setStep(4); // Step 4 = Column Mapping (upload path only)
     } catch (err) {
-      showAlert('error', 'Manifest parsing failed. Invalid format.');
+      showAlert('error', 'File could not be read. Please check the format.');
     } finally {
       setLoading(false);
     }
@@ -257,8 +257,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         setConfirmConfig({
           isOpen: true,
           type: 'primary',
-          title: 'Capacity Threshold Exceeded',
-          message: `The manifest exceeds available venue slots. Only ${result.remainingCapacity} participants can be added. Proceed with partial synchronize?`,
+          title: 'Capacity Limit Reached',
+          message: `This file has more people than the event can hold. Only ${result.remainingCapacity} participants can be added. Continue with a partial import?`,
           onConfirm: () => runImport(true)
         });
         return;
@@ -300,7 +300,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
       }
     } catch (err) {
       console.error('Import Error Details:', err);
-      showAlert('error', err.message || 'Synchronization failed.');
+      showAlert('error', err.message || 'Import failed.');
     } finally {
       setLoading(false);
     }
@@ -313,8 +313,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
     setConfirmConfig({
       isOpen: true,
       type: 'primary',
-      title: 'Authorize Registry Entry',
-      message: `Finalizing manifest will authorize ${includedCount} participants and record ${excludedCount} exclusions. Are you sure you want to proceed?`,
+      title: 'Save Participant List',
+      message: `This will add ${includedCount} participants and record ${excludedCount} exclusions. Do you want to continue?`,
       onConfirm: async () => {
         setConfirmConfig(prev => ({ ...prev, isOpen: false }));
         setLoading(true);
@@ -327,10 +327,10 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
             typeId: selectedTypeId,
             typeName: type?.type_name
           });
-          showAlert('success', 'Success! Registry manifest has been successfully authorized and synchronized.');
+          showAlert('success', 'Success! Participant list has been saved.');
           setStep(6); // Step 6 = Success
         } catch (err) {
-          showAlert('error', err.message || 'Communication failure during finalization.');
+          showAlert('error', err.message || 'Could not save participant list.');
         } finally {
           setLoading(false);
         }

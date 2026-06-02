@@ -16,17 +16,16 @@ const Footer = () => {
               </div>
             </div>
             <p className="max-w-sm text-lg leading-relaxed font-medium text-slate-500 dark:text-slate-400 italic">
-              Elevating institutional milestones through digital orchestration. 
-              Built for precision, security, and the future of management.
+              Helping universities manage graduation events with clear digital tools.
             </p>
           </div>
 
-          {/* Links Protocol */}
+          {/* Resource Links */}
           <div className="space-y-8">
              <h4 className="text-slate-900 dark:text-white font-black uppercase tracking-[0.4em] text-[10px]">Resources</h4>
              <ul className="space-y-4">
-                <li><a href="#" className="text-slate-500 dark:text-slate-400 hover:text-accent-500 dark:hover:text-accent-300 text-xs font-black uppercase tracking-widest transition-all">Documentation</a></li>
-                <li><a href="#" className="text-slate-500 dark:text-slate-400 hover:text-accent-500 dark:hover:text-accent-300 text-xs font-black uppercase tracking-widest transition-all">API Gateway</a></li>
+                <li><a href="#" className="text-slate-500 dark:text-slate-400 hover:text-accent-500 dark:hover:text-accent-300 text-xs font-black uppercase tracking-widest transition-all">Help Docs</a></li>
+                <li><a href="#" className="text-slate-500 dark:text-slate-400 hover:text-accent-500 dark:hover:text-accent-300 text-xs font-black uppercase tracking-widest transition-all">API Help</a></li>
                 <li><a href="#" className="text-slate-500 dark:text-slate-400 hover:text-accent-500 dark:hover:text-accent-300 text-xs font-black uppercase tracking-widest transition-all">System Status</a></li>
              </ul>
           </div>
@@ -37,7 +36,7 @@ const Footer = () => {
              <ul className="space-y-4">
                 <li><a href="#about" className="text-slate-500 dark:text-slate-400 hover:text-accent-500 dark:hover:text-accent-300 text-xs font-black uppercase tracking-widest transition-all">Our Vision</a></li>
                 <li><a href="#contact" className="text-slate-500 dark:text-slate-400 hover:text-accent-500 dark:hover:text-accent-300 text-xs font-black uppercase tracking-widest transition-all">Direct Support</a></li>
-                <li><a href="#" className="text-slate-500 dark:text-slate-400 hover:text-accent-500 dark:hover:text-accent-300 text-xs font-black uppercase tracking-widest transition-all">Legal Protocol</a></li>
+                <li><a href="#" className="text-slate-500 dark:text-slate-400 hover:text-accent-500 dark:hover:text-accent-300 text-xs font-black uppercase tracking-widest transition-all">Legal</a></li>
              </ul>
           </div>
 
@@ -48,7 +47,7 @@ const Footer = () => {
             &copy; {new Date().getFullYear()} CEREMONY DIGITAL ARCHIVE
           </div>
           <div className="flex items-center space-x-8">
-            <span className="text-[9px] font-black uppercase tracking-[0.4em] text-slate-400 dark:text-slate-600">SECURE ENCRYPTION ENABLED</span>
+            <span className="text-[9px] font-black uppercase tracking-[0.4em] text-slate-400 dark:text-slate-600">SECURE ACCESS ENABLED</span>
             <div className="w-1.5 h-1.5 rounded-full bg-accent-300"></div>
           </div>
         </div>

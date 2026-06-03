@@ -261,7 +261,7 @@ const AssignEventsModal = ({ user, onClose, onSaved }) => {
         fullname: user.fullname || user.full_name || user.username,
         email: user.email,
         phone: user.phone,
-        role_id: user.role_id,
+        role_id: user.role_id || user.role,
         username: user.username,
         is_active: user.is_active,
         event_ids: selectedEventIds

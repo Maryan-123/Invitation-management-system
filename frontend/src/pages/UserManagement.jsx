@@ -31,6 +31,9 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
   const [selectedEventIds, setSelectedEventIds] = useState([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
 
+  const selectedRole = roles.find(r => String(r.id) === String(form.role_id) || r.name === form.role_id);
+  const isAttendanceStaff = selectedRole?.name === 'Attendance Staff';
+
   useEffect(() => {
     setForm(user ? { 
       ...initialForm, 
@@ -43,7 +46,7 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
 
   useEffect(() => {
     let isMounted = true;
-    if (form.role_id === 'Attendance Staff') {
+    if (isAttendanceStaff) {
       const loadData = async () => {
         try {
           setLoadingEvents(true);
@@ -65,7 +68,7 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
       loadData();
     }
     return () => { isMounted = false; };
-  }, [form.role_id, form.id, mode]);
+  }, [isAttendanceStaff, form.id, mode]);
 
   const toggleEventSelection = (eventId) => {
     setSelectedEventIds(prev => 
@@ -88,7 +91,7 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
           role_id: form.role_id,
           username: form.username,
           password: form.password,
-          event_ids: form.role_id === 'Attendance Staff' ? selectedEventIds : undefined
+          event_ids: isAttendanceStaff ? selectedEventIds : undefined
         });
         onSaved?.('User saved successfully.');
       } else {
@@ -99,7 +102,7 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
           role_id: form.role_id,
           username: form.username,
           is_active: form.is_active,
-          event_ids: form.role_id === 'Attendance Staff' ? selectedEventIds : undefined
+          event_ids: isAttendanceStaff ? selectedEventIds : undefined
         });
         onSaved?.('User saved successfully.');
         onClose();
@@ -161,7 +164,7 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
             )}
           </div>
 
-          {form.role_id === 'Attendance Staff' && (
+          {isAttendanceStaff && (
             <div className="border-t border-slate-100 dark:border-slate-800 pt-5 mt-5">
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">Event Assignments</span>
               {loadingEvents ? (

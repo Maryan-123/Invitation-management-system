@@ -332,6 +332,60 @@ const UserModel = {
     return result.rows[0]?.name || roleIdOrName;
   },
 
+  async getAssignments(userId) {
+    const query = `
+      SELECT event_id
+      FROM event_staff_assignments
+      WHERE user_id = $1 AND is_active = TRUE
+    `;
+    const result = await db.query(query, [userId]);
+    return result.rows.map(row => row.event_id);
+  },
+
+  async syncAssignments(userId, eventIds = []) {
+    // 1. Deactivate assignments not in eventIds
+    if (eventIds.length === 0) {
+      const query = `
+        UPDATE event_staff_assignments
+        SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP
+        WHERE user_id = $1 AND is_active = TRUE
+      `;
+      await db.query(query, [userId]);
+    } else {
+      const deactivateQuery = `
+        UPDATE event_staff_assignments
+        SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP
+        WHERE user_id = $1 AND event_id NOT IN (${eventIds.map((_, i) => `$${i + 2}`).join(', ')}) AND is_active = TRUE
+      `;
+      await db.query(deactivateQuery, [userId, ...eventIds]);
+
+      // 2. Insert or reactivate assignments in eventIds
+      for (const eventId of eventIds) {
+        const checkQuery = `
+          SELECT id, is_active FROM event_staff_assignments
+          WHERE user_id = $1 AND event_id = $2
+        `;
+        const checkResult = await db.query(checkQuery, [userId, eventId]);
+        if (checkResult.rowCount > 0) {
+          if (!checkResult.rows[0].is_active) {
+            const reactivateQuery = `
+              UPDATE event_staff_assignments
+              SET is_active = TRUE, updated_at = CURRENT_TIMESTAMP
+              WHERE user_id = $1 AND event_id = $2
+            `;
+            await db.query(reactivateQuery, [userId, eventId]);
+          }
+        } else {
+          const insertQuery = `
+            INSERT INTO event_staff_assignments (user_id, event_id, is_active)
+            VALUES ($1, $2, TRUE)
+          `;
+          await db.query(insertQuery, [userId, eventId]);
+        }
+      }
+    }
+  },
+
   async delete(id) {
     const query = `DELETE FROM users WHERE id = $1`;
     await db.query(query, [id]);

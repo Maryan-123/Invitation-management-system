@@ -3,7 +3,7 @@ const AttendanceService = require('../services/attendanceService');
 const AttendanceController = {
   async listEvents(req, res) {
     try {
-      const events = await AttendanceService.listActiveEvents();
+      const events = await AttendanceService.listActiveEvents(req.user.id, req.user.role);
       res.json({ status: 'success', data: events });
     } catch (error) {
       res.status(500).json({ error: error.message });

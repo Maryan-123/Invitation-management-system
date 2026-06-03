@@ -82,14 +82,31 @@ const AttendanceService = {
     `);
   },
 
-  async listActiveEvents() {
+  async listActiveEvents(userId, role) {
     const endSql = await activeEventEndSql();
-    const result = await db.query(`
-      SELECT e.*
-      FROM events e
-      WHERE (${endSql})::date >= CURRENT_DATE
-      ORDER BY e.event_date ASC
-    `);
+    let queryText;
+    let params;
+
+    if (role === 'Attendance Staff') {
+      queryText = `
+        SELECT e.*
+        FROM events e
+        JOIN event_staff_assignments esa ON esa.event_id = e.id
+        WHERE esa.user_id = $1 AND esa.is_active = TRUE AND (${endSql})::date >= CURRENT_DATE
+        ORDER BY e.event_date ASC
+      `;
+      params = [userId];
+    } else {
+      queryText = `
+        SELECT e.*
+        FROM events e
+        WHERE (${endSql})::date >= CURRENT_DATE
+        ORDER BY e.event_date ASC
+      `;
+      params = [];
+    }
+
+    const result = await db.query(queryText, params);
     return result.rows;
   },
 

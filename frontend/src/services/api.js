@@ -101,6 +101,30 @@ export const eventModelService = {
     } catch (error) {
       throw error.response?.data || error.message;
     }
+  },
+  getStaffAssignments: async (eventId, search = '') => {
+    try {
+      const response = await api.get(`/events/${eventId}/staff`, { params: { search } });
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+  assignStaff: async (eventId, userIds) => {
+    try {
+      const response = await api.post(`/events/${eventId}/staff`, { user_ids: userIds });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+  removeStaffAssignment: async (eventId, userId) => {
+    try {
+      const response = await api.delete(`/events/${eventId}/staff/${userId}`);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
   }
 };
 
@@ -345,6 +369,14 @@ export const userManagementService = {
   deleteUser: async (userId) => {
     try {
       const response = await api.delete(`/users/${userId}`);
+      return response.data.data ?? response.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+  getUserAssignments: async (userId) => {
+    try {
+      const response = await api.get(`/users/${userId}/assignments`);
       return response.data.data ?? response.data;
     } catch (error) {
       throw error.response?.data || error.message;

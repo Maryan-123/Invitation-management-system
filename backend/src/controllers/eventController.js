@@ -84,6 +84,38 @@ const EventController = {
       const statusCode = error.message === 'Event not found' ? 404 : 500;
       return sendError(res, error.message, statusCode);
     }
+  },
+
+  async getStaffAssignments(req, res) {
+    try {
+      const { id: eventId } = req.params;
+      const { search } = req.query;
+      const staff = await EventService.getStaffAssignments(eventId, search);
+      return sendSuccess(res, staff, 'Event staff assignments retrieved successfully');
+    } catch (error) {
+      return sendError(res, error.message);
+    }
+  },
+
+  async assignStaff(req, res) {
+    try {
+      const { id: eventId } = req.params;
+      const { user_ids } = req.body;
+      await EventService.assignStaff(eventId, user_ids, req.user.id);
+      return sendSuccess(res, null, 'Staff assigned successfully');
+    } catch (error) {
+      return sendError(res, error.message, 400);
+    }
+  },
+
+  async removeStaffAssignment(req, res) {
+    try {
+      const { id: eventId, userId } = req.params;
+      await EventService.removeStaffAssignment(eventId, userId, req.user.id);
+      return sendSuccess(res, null, 'Staff assignment removed successfully');
+    } catch (error) {
+      return sendError(res, error.message, 400);
+    }
   }
 };
 

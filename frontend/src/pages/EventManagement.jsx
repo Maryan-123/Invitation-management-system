@@ -7,6 +7,7 @@ import AlertModal from '../components/AlertModal';
 import ConfirmModal from '../components/ConfirmModal';
 import ParticipantViewerModal from '../components/ParticipantViewerModal';
 import ManagementModal from '../components/ManagementModal';
+import AssignedStaffModal from '../components/AssignedStaffModal';
 import { eventModelService } from '../services/api';
 
 
@@ -16,9 +17,11 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [isViewerModalOpen, setIsViewerModalOpen] = useState(false);
+  const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [assigningEvent, setAssigningEvent] = useState(null);
   const [viewingEvent, setViewingEvent] = useState(null);
+  const [staffModalEvent, setStaffModalEvent] = useState(null);
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
   const [managingEvent, setManagingEvent] = useState(null);
   const [alertConfig, setAlertConfig] = useState({ isOpen: false, type: 'success', message: '' });
@@ -318,6 +321,18 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                           </svg>
                         </button>
                         <button 
+                          onClick={() => {
+                            setStaffModalEvent(event);
+                            setIsStaffModalOpen(true);
+                          }}
+                          className="w-11 h-11 flex items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary-600 hover:bg-white dark:hover:bg-slate-700 hover:shadow-premium transition-all duration-300"
+                          title="Assigned staff"
+                        >
+                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                        </button>
+                        <button 
                           onClick={() => handleDelete(event.id)}
                           className="w-11 h-11 flex items-center justify-center rounded-lg bg-accent-50 dark:bg-accent-950/20 text-accent-400 hover:text-accent-600 hover:bg-white dark:hover:bg-accent-900/30 hover:shadow-premium transition-all duration-300"
                           title="Delete event"
@@ -372,6 +387,15 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
         }}
         event={managingEvent}
         onActionComplete={showAlert}
+      />
+
+      <AssignedStaffModal
+        isOpen={isStaffModalOpen}
+        onClose={() => {
+          setIsStaffModalOpen(false);
+          setStaffModalEvent(null);
+        }}
+        event={staffModalEvent}
       />
 
       <AlertModal

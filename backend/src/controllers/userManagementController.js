@@ -26,9 +26,20 @@ const UserManagementController = {
     }
   },
 
+  async getUserAssignments(req, res) {
+    try {
+      const { id } = req.params;
+      const assignments = await UserModel.getAssignments(id);
+      return sendSuccess(res, assignments, 'User assignments retrieved successfully');
+    } catch (error) {
+      console.error('Error fetching user assignments:', error);
+      return sendError(res, error.message || 'Internal server error');
+    }
+  },
+
   async createUser(req, res) {
     try {
-      const { fullname, phone, email, username, password, role_id } = req.body;
+      const { fullname, phone, email, username, password, role_id, event_ids } = req.body;
       
       if (!fullname || !username || !password || !role_id) {
         return res.status(400).json({ error: 'Missing required fields' });
@@ -50,6 +61,11 @@ const UserManagementController = {
         fullname, phone, email, username, password: hashedPassword, role_id
       });
 
+      const resolvedRole = await UserModel.resolveRoleValue(role_id);
+      if (resolvedRole === 'Attendance Staff' && Array.isArray(event_ids)) {
+        await UserModel.syncAssignments(newUser.id, event_ids);
+      }
+
       return sendSuccess(res, newUser, 'User created successfully', 201);
     } catch (error) {
       console.error('Error creating user:', error);
@@ -60,11 +76,21 @@ const UserManagementController = {
   async updateUser(req, res) {
     try {
       const { id } = req.params;
-      const { fullname, phone, email, username, role_id, is_active } = req.body;
+      const { fullname, phone, email, username, role_id, is_active, event_ids } = req.body;
       
       const updatedUser = await UserModel.update(id, {
         fullname, phone, email, username, role_id, is_active
       });
+
+      const resolvedRole = await UserModel.resolveRoleValue(role_id);
+      if (resolvedRole === 'Attendance Staff') {
+        if (Array.isArray(event_ids)) {
+          await UserModel.syncAssignments(id, event_ids);
+        }
+      } else {
+        // If changed to another role, deactivate assignments
+        await UserModel.syncAssignments(id, []);
+      }
 
       return sendSuccess(res, updatedUser, 'User updated successfully');
     } catch (error) {

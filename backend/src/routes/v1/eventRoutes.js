@@ -15,4 +15,9 @@ router.post('/', authMiddleware, roleMiddleware(['Admin']), EventController.crea
 router.put('/:id', authMiddleware, roleMiddleware(['Admin']), EventController.update);
 router.delete('/:id', authMiddleware, roleMiddleware(['Admin']), EventController.delete);
 
+// Event staff assignment management routes
+router.get('/:id/staff', authMiddleware, roleMiddleware(['Admin']), EventController.getStaffAssignments);
+router.post('/:id/staff', authMiddleware, roleMiddleware(['Admin']), EventController.assignStaff);
+router.delete('/:id/staff/:userId', authMiddleware, roleMiddleware(['Admin']), EventController.removeStaffAssignment);
+
 module.exports = router;

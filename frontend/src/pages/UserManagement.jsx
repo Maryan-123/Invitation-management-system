@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import AdminHeader from '../components/AdminHeader';
 import AlertModal from '../components/modals/AlertModal';
-import { userManagementService } from '../services/api';
+import { userManagementService, eventModelService } from '../services/api';
 
 const formatDate = (value) => value ? new Date(value).toLocaleDateString() : 'Not available';
 
@@ -26,6 +26,11 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
   const [error, setError] = useState('');
   const [generatedPassword, setGeneratedPassword] = useState('');
 
+  // Assignments State
+  const [events, setEvents] = useState([]);
+  const [selectedEventIds, setSelectedEventIds] = useState([]);
+  const [loadingEvents, setLoadingEvents] = useState(false);
+
   useEffect(() => {
     setForm(user ? { 
       ...initialForm, 
@@ -33,7 +38,42 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
       role_id: user.role_id || roles.find(r => r.name === user.role)?.id || ''
     } : initialForm);
     setGeneratedPassword('');
+    setSelectedEventIds([]);
   }, [user, roles]);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (form.role_id === 'Attendance Staff') {
+      const loadData = async () => {
+        try {
+          setLoadingEvents(true);
+          const allEvents = await eventModelService.getAll();
+          if (!isMounted) return;
+          setEvents(allEvents || []);
+
+          if (mode === 'edit' && form.id) {
+            const assignedIds = await userManagementService.getUserAssignments(form.id);
+            if (!isMounted) return;
+            setSelectedEventIds(assignedIds || []);
+          }
+        } catch (err) {
+          console.error('Failed to load assignments:', err);
+        } finally {
+          if (isMounted) setLoadingEvents(false);
+        }
+      };
+      loadData();
+    }
+    return () => { isMounted = false; };
+  }, [form.role_id, form.id, mode]);
+
+  const toggleEventSelection = (eventId) => {
+    setSelectedEventIds(prev => 
+      prev.includes(eventId) 
+        ? prev.filter(id => id !== eventId) 
+        : [...prev, eventId]
+    );
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -47,10 +87,9 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
           phone: form.phone,
           role_id: form.role_id,
           username: form.username,
-          password: form.password
+          password: form.password,
+          event_ids: form.role_id === 'Attendance Staff' ? selectedEventIds : undefined
         });
-        // We're handling auto-generate logic via the component or backend
-        // Assume user provided password directly for now
         onSaved?.('User saved successfully.');
       } else {
         await userManagementService.updateUser(form.id, {
@@ -59,7 +98,8 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
           phone: form.phone,
           role_id: form.role_id,
           username: form.username,
-          is_active: form.is_active
+          is_active: form.is_active,
+          event_ids: form.role_id === 'Attendance Staff' ? selectedEventIds : undefined
         });
         onSaved?.('User saved successfully.');
         onClose();
@@ -120,6 +160,39 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
               </label>
             )}
           </div>
+
+          {form.role_id === 'Attendance Staff' && (
+            <div className="border-t border-slate-100 dark:border-slate-800 pt-5 mt-5">
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">Event Assignments</span>
+              {loadingEvents ? (
+                <div className="text-xs text-slate-400 font-bold animate-pulse">Loading events and assignments...</div>
+              ) : events.length === 0 ? (
+                <div className="text-xs text-slate-400 font-bold">No events available in the system.</div>
+              ) : (
+                <div className="grid sm:grid-cols-2 gap-3 max-h-48 overflow-y-auto p-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-800 custom-scrollbar">
+                  {events.map(event => {
+                    const isChecked = selectedEventIds.includes(event.id);
+                    return (
+                      <label key={event.id} className="flex items-start gap-3 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 hover:border-primary-500/50 cursor-pointer select-none transition-all duration-300">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => toggleEventSelection(event.id)}
+                          className="w-4 h-4 mt-0.5 rounded text-primary-600 focus:ring-primary-500 border-slate-300"
+                        />
+                        <div className="flex flex-col">
+                          <span className="text-xs font-black text-slate-900 dark:text-white uppercase leading-none">{event.event_name}</span>
+                          <span className="text-[10px] text-slate-400 font-bold mt-1">
+                            {new Date(event.event_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                          </span>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           <label className="flex items-center gap-3 mt-4">
             <input type="checkbox" checked={Boolean(form.is_active)} onChange={e => setForm(current => ({ ...current, is_active: e.target.checked }))} className="w-5 h-5 rounded text-primary-600 focus:ring-primary-500" />

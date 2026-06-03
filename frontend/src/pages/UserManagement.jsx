@@ -212,11 +212,145 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
   );
 };
 
+const AssignEventsModal = ({ user, onClose, onSaved }) => {
+  const [events, setEvents] = useState([]);
+  const [selectedEventIds, setSelectedEventIds] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let isMounted = true;
+    if (user?.id) {
+      const loadData = async () => {
+        try {
+          setLoading(true);
+          const allEvents = await eventModelService.getAll();
+          if (!isMounted) return;
+          setEvents(allEvents || []);
+
+          const assignedIds = await userManagementService.getUserAssignments(user.id);
+          if (!isMounted) return;
+          setSelectedEventIds(assignedIds || []);
+        } catch (err) {
+          console.error('Failed to load assignments:', err);
+          setError(err.message || 'Failed to load assignments');
+        } finally {
+          if (isMounted) setLoading(false);
+        }
+      };
+      loadData();
+    }
+    return () => { isMounted = false; };
+  }, [user]);
+
+  const toggleEventSelection = (eventId) => {
+    setSelectedEventIds(prev => 
+      prev.includes(eventId) 
+        ? prev.filter(id => id !== eventId) 
+        : [...prev, eventId]
+    );
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    try {
+      setSaving(true);
+      setError('');
+      await userManagementService.updateUser(user.id, {
+        fullname: user.fullname || user.full_name || user.username,
+        email: user.email,
+        phone: user.phone,
+        role_id: user.role_id,
+        username: user.username,
+        is_active: user.is_active,
+        event_ids: selectedEventIds
+      });
+      onSaved?.('Event assignments updated successfully.');
+      onClose();
+    } catch (err) {
+      setError(err.message || err.error || 'Could not save assignments');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!user) return null;
+
+  return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 px-4">
+      <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium overflow-hidden animate-in zoom-in-95 duration-300">
+        <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center space-x-3">
+            <div className="w-1.5 h-8 bg-primary-600 rounded-full"></div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Assign Events</h2>
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                Assign ceremonies to <span className="font-bold text-primary-600 dark:text-primary-450 uppercase">{user.fullname || user.full_name || user.username}</span>
+              </p>
+            </div>
+          </div>
+          <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">X</button>
+        </div>
+        <form onSubmit={submit} className="p-6 md:p-8 space-y-5">
+          {error && <div className="rounded-lg bg-accent-50 border border-accent-100 px-5 py-3 text-sm font-bold text-accent-700">{error}</div>}
+          
+          <div className="pt-2">
+            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">Event Assignments</span>
+            {loading ? (
+              <div className="py-10 flex flex-col items-center justify-center space-y-3">
+                <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin"></div>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest animate-pulse">Loading events & assignments...</span>
+              </div>
+            ) : events.length === 0 ? (
+              <div className="text-xs text-slate-400 font-bold p-4 bg-slate-50 dark:bg-slate-800/30 rounded-lg text-center border border-slate-150 dark:border-slate-800">
+                No events available in the system.
+              </div>
+            ) : (
+              <div className="grid sm:grid-cols-2 gap-3 max-h-64 overflow-y-auto p-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-800 custom-scrollbar">
+                {events.map(event => {
+                  const isChecked = selectedEventIds.includes(event.id);
+                  return (
+                    <label key={event.id} className="flex items-start gap-3 p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 hover:border-primary-500/50 cursor-pointer select-none transition-all duration-300">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleEventSelection(event.id)}
+                        className="w-4 h-4 mt-0.5 rounded text-primary-600 focus:ring-primary-500 border-slate-300"
+                      />
+                      <div className="flex flex-col">
+                        <span className="text-xs font-black text-slate-900 dark:text-white uppercase leading-none">{event.event_name}</span>
+                        <span className="text-[10px] text-slate-400 font-bold mt-1.5">
+                          {new Date(event.event_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </span>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <button type="submit" disabled={saving || loading} className="px-6 py-3 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors">
+              {saving ? 'Saving...' : 'Save Assignments'}
+            </button>
+            <button type="button" onClick={onClose} className="px-6 py-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 const UserManagement = ({ user, setIsSidebarOpen }) => {
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
   const [filters, setFilters] = useState({ search: '', role_id: '', status: '' });
   const [modal, setModal] = useState(null);
+  const [assignModalUser, setAssignModalUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -279,6 +413,7 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
 
   const saveDone = (message) => {
     setModal(null);
+    setAssignModalUser(null);
     showAlert({ type: 'Success', title: 'Success', message });
     setRefreshKey(current => current + 1);
   };
@@ -400,6 +535,9 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
                   </td>
                   <td className="px-6 py-5">
                     <div className="flex flex-wrap gap-2">
+                      {item.role === 'Attendance Staff' && (
+                        <button onClick={() => setAssignModalUser(item)} className="px-3 py-2 rounded-xl bg-primary-50 hover:bg-primary-100 dark:bg-primary-500/10 dark:hover:bg-primary-500/20 text-primary-600 dark:text-primary-400 text-[10px] font-black uppercase tracking-widest transition-colors">Events</button>
+                      )}
                       <button onClick={() => setModal({ mode: 'edit', user: item })} className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-black uppercase tracking-widest transition-colors">Edit</button>
                       <button onClick={() => handleChangePassword(item)} className="px-3 py-2 rounded-xl bg-accent-50 hover:bg-accent-100 dark:bg-accent-500/10 dark:hover:bg-accent-500/20 text-accent-600 dark:text-accent-400 text-[10px] font-black uppercase tracking-widest transition-colors">Password</button>
                       <button onClick={() => confirmDelete(item)} className="px-3 py-2 rounded-xl bg-accent-50 hover:bg-accent-100 dark:bg-accent-500/10 dark:hover:bg-accent-500/20 text-accent-600 dark:text-accent-400 text-[10px] font-black uppercase tracking-widest transition-colors">Delete</button>
@@ -418,6 +556,14 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
           roles={roles}
           user={modal.user}
           onClose={() => setModal(null)}
+          onSaved={saveDone}
+        />
+      )}
+
+      {assignModalUser && (
+        <AssignEventsModal
+          user={assignModalUser}
+          onClose={() => setAssignModalUser(null)}
           onSaved={saveDone}
         />
       )}

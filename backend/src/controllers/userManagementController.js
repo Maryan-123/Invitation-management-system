@@ -78,11 +78,18 @@ const UserManagementController = {
       const { id } = req.params;
       const { fullname, phone, email, username, role_id, is_active, event_ids } = req.body;
       
+      const existingUser = await UserModel.findById(id);
+      if (!existingUser) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      const activeRoleId = role_id || existingUser.role_id || existingUser.role;
+
       const updatedUser = await UserModel.update(id, {
-        fullname, phone, email, username, role_id, is_active
+        fullname, phone, email, username, role_id: activeRoleId, is_active
       });
 
-      const resolvedRole = await UserModel.resolveRoleValue(role_id);
+      const resolvedRole = await UserModel.resolveRoleValue(activeRoleId);
       if (resolvedRole === 'Attendance Staff') {
         if (Array.isArray(event_ids)) {
           await UserModel.syncAssignments(id, event_ids);

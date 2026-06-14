@@ -126,6 +126,7 @@ const AttendancePortal = () => {
         if (isMounted) setLoadingReports(false);
       }
     };
+    
     loadReports();
     return () => { isMounted = false; };
   }, [selectedEventId, refreshKey]);

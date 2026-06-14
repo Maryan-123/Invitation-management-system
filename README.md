@@ -13,7 +13,9 @@ The system is designed for graduation ceremonies and formal events where guests,
 Built by:
 
 **Eng Abdihakiin Gedi Mohamed**
-
+**Eng Yahye Ali Ga al**
+**Eng Maryan Husein Culusow**
+**Eng Said**
 ## Main Purpose
 
 This project replaces manual invitation and attendance work with a digital process. Administrators can create events, manage participants, send invitations, assign seats, scan QR codes, and review reports. Participants can access their own portal and view invitation-related information based on their role.
@@ -94,4 +96,9 @@ The Digital Invitation Management System is a complete event invitation and atte
 
 Live system: https://digitalinvitationmanagementsystem.it.com/
 
-Engineer: **Eng Abdihakiin Gedi Mohamed**
+Engineer:
+     **Eng Abdihakiin Gedi Mohamed**
+     **Eng Yahye ali Ga al**
+     **Eng Maryan Husein Culusow**
+     **Eng Said**
+

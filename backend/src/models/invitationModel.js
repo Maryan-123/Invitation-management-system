@@ -188,6 +188,7 @@ const InvitationModel = {
         se.category_type,
         jsonb_strip_nulls(jsonb_build_object(
           'participant_status', ep.status,
+          'status_reason', ep.reason,
           'seat_group', se.zone,
           'section', se.section,
           'row_number', se.row_number,
@@ -209,7 +210,6 @@ const InvitationModel = {
       LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
       WHERE u.id = $1
         AND u.username = (${loginUsernameSql})
-        AND ep.status = 'eligible'
         ${activeEventFilterSql}
       ORDER BY e.event_date ASC, i.created_at DESC NULLS LAST
     `;
@@ -250,6 +250,7 @@ const InvitationModel = {
           se.category_type,
           jsonb_strip_nulls(jsonb_build_object(
             'participant_status', ep.status,
+            'status_reason', ep.reason,
             'seat_group', se.zone,
             'section', se.section,
             'row_number', se.row_number,
@@ -271,7 +272,6 @@ const InvitationModel = {
         LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
         WHERE u.id = $1
           AND u.username = (${loginUsernameSql})
-          AND ep.status = 'eligible'
           ${activeEventFilterSql}
       ) my_invitations
       WHERE id = $2
@@ -290,6 +290,8 @@ const InvitationModel = {
         e.event_date,
         e.location,
         pt.type_name AS participant_role,
+        ep.status AS participant_status,
+        ep.reason AS status_reason,
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name
       FROM users u
       JOIN event_participants ep ON TRUE
@@ -299,7 +301,6 @@ const InvitationModel = {
       LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
       WHERE u.id = $1
         AND u.username = (${loginUsernameSql})
-        AND ep.status = 'eligible'
         ${activeEventFilterSql}
       ORDER BY e.event_date ASC
     `;
@@ -339,6 +340,7 @@ const InvitationModel = {
         se.category_type,
         jsonb_strip_nulls(jsonb_build_object(
           'participant_status', ep.status,
+          'status_reason', ep.reason,
           'seat_group', se.zone,
           'section', se.section,
           'row_number', se.row_number,
@@ -361,7 +363,6 @@ const InvitationModel = {
       WHERE u.id = $1
         AND u.username = (${loginUsernameSql})
         AND ep.event_id = $2
-        AND ep.status = 'eligible'
         ${activeEventFilterSql}
       ORDER BY i.created_at DESC NULLS LAST
       LIMIT 1

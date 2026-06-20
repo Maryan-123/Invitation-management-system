@@ -192,6 +192,10 @@ const ParticipantPortal = () => {
     navigate('/login');
   };
 
+  const participantStatus = invitation?.metadata?.participant_status || invitation?.participant_status;
+  const isEligible = participantStatus === 'eligible';
+  const statusReason = invitation?.metadata?.status_reason || invitation?.status_reason;
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <header className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
@@ -225,7 +229,7 @@ const ParticipantPortal = () => {
               <option value="">{loadingEvents ? 'Loading your events...' : 'Choose an event'}</option>
               {events.map(event => (
                 <option key={event.id} value={event.id}>
-                  {event.event_name} - {formatDateTime(event.event_date)}
+                  {event.event_name} - {formatDateTime(event.event_date)}{event.participant_status === 'rejected' ? ' - Non-eligible' : ''}
                 </option>
               ))}
             </select>
@@ -259,25 +263,47 @@ const ParticipantPortal = () => {
                 <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-2">{invitation.event_name}</h2>
                 <p className="text-sm font-bold text-slate-500 dark:text-slate-400 mb-8">{invitation.location || 'Location pending'}</p>
 
+                {!isEligible && (
+                  <div className="mb-6 rounded-lg border border-accent-100 bg-accent-50 px-5 py-4">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-accent-600 mb-1">Not eligible for this event</p>
+                    <p className="text-sm font-bold text-accent-700">
+                      {statusReason || 'No reason has been recorded yet. Please contact the administration office for clarification.'}
+                    </p>
+                  </div>
+                )}
+
                 <div className="grid sm:grid-cols-2 gap-4">
                   <Detail label="Date and Time" value={formatDateTime(invitation.event_date)} />
                   <Detail label="Participant Role" value={invitation.invitation_type} />
+                  <Detail label="Eligibility Status" value={isEligible ? 'Eligible' : 'Non-eligible'} />
+                  {!isEligible && <Detail label="Reason" value={statusReason || 'Not specified'} />}
                   <Detail label="Seat Group" value={invitation.seat_group || 'Not assigned yet'} />
                   <Detail label="Seat Number" value={invitation.seat_number || 'Not assigned yet'} />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setRequestModalOpen(true)}
-                  className="mt-8 px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors"
-                >
-                  Request More Invitation
-                </button>
+                {isEligible && (
+                  <button
+                    type="button"
+                    onClick={() => setRequestModalOpen(true)}
+                    className="mt-8 px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors"
+                  >
+                    Request More Invitation
+                  </button>
+                )}
               </div>
 
               <aside className="p-6 sm:p-8 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950/40">
-                <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-5">Entrance QR Code</h3>
-                {invitation.qr_code ? (
+                <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-5">
+                  {isEligible ? 'Entrance QR Code' : 'Invitation Status'}
+                </h3>
+                {!isEligible ? (
+                  <div className="w-60 min-h-60 rounded-xl border border-dashed border-accent-200 bg-accent-50 flex flex-col items-center justify-center text-center px-8 py-8">
+                    <span className="text-xs font-black text-accent-600 uppercase tracking-widest">No invitation issued</span>
+                    <span className="mt-3 text-xs font-bold text-accent-700 leading-relaxed">
+                      Your account is active, but this event is currently marked as non-eligible for you.
+                    </span>
+                  </div>
+                ) : invitation.qr_code ? (
                   <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
                     <img src={invitation.qr_code} alt="Invitation QR code" className="w-60 h-60 object-contain" />
                   </div>

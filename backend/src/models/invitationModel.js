@@ -301,32 +301,45 @@ const InvitationModel = {
     await InvitationManagementService.ensureSchema();
     const activeEventFilterSql = await getActiveEventFilterSql();
     const query = `
-      SELECT DISTINCT
-        e.id,
-        e.event_name,
-        e.event_date,
-        e.location,
-        pt.type_name AS participant_role,
-        ep.status AS participant_status,
-        ep.reason AS status_reason,
-        COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name
-      FROM users u
-      JOIN event_participants ep ON TRUE
-      JOIN people_types pt ON pt.id = ep.type_id
-      JOIN events e ON e.id = ep.event_id
-      LEFT JOIN students s ON pt.table_name = 'students' AND s.student_id = ep.user_id
-      LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
-      LEFT JOIN invitation_requests approved_req
-        ON approved_req.approved_eventparticipant_id = ep.eventparticipant_id
-       AND approved_req.requester_user_id = u.id
-       AND approved_req.status = 'APPROVED'
-      WHERE u.id = $1
-        AND (
-          u.username = (${loginUsernameSql})
-          OR approved_req.id IS NOT NULL
-        )
-        ${activeEventFilterSql}
-      ORDER BY e.event_date ASC
+      SELECT
+        id,
+        event_name,
+        event_date,
+        location,
+        participant_role,
+        participant_status,
+        status_reason,
+        full_name
+      FROM (
+        SELECT DISTINCT ON (e.id)
+          e.id,
+          e.event_name,
+          e.event_date,
+          e.location,
+          pt.type_name AS participant_role,
+          ep.status AS participant_status,
+          ep.reason AS status_reason,
+          COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
+          CASE WHEN u.username = (${loginUsernameSql}) THEN 0 ELSE 1 END AS portal_owner_rank
+        FROM users u
+        JOIN event_participants ep ON TRUE
+        JOIN people_types pt ON pt.id = ep.type_id
+        JOIN events e ON e.id = ep.event_id
+        LEFT JOIN students s ON pt.table_name = 'students' AND s.student_id = ep.user_id
+        LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
+        LEFT JOIN invitation_requests approved_req
+          ON approved_req.approved_eventparticipant_id = ep.eventparticipant_id
+         AND approved_req.requester_user_id = u.id
+         AND approved_req.status = 'APPROVED'
+        WHERE u.id = $1
+          AND (
+            u.username = (${loginUsernameSql})
+            OR approved_req.id IS NOT NULL
+          )
+          ${activeEventFilterSql}
+        ORDER BY e.id, portal_owner_rank, e.event_date ASC
+      ) event_choices
+      ORDER BY event_date ASC
     `;
     const result = await db.query(query, [userId]);
     return result.rows;

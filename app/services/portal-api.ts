@@ -25,6 +25,16 @@ export function eventIdOf(event: ApiRecord) {
   return valueText(event.id || event.event_id, '');
 }
 
+export function uniqueEvents(events: ApiRecord[]) {
+  const seen = new Set<string>();
+  return events.filter((event) => {
+    const id = eventIdOf(event);
+    if (!id || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
 export function titleOf(record: ApiRecord) {
   return valueText(record.event_name || record.name || record.title, 'Event');
 }
@@ -42,7 +52,7 @@ export async function loadMyPortalData() {
   const eventsRecord = asRecord(eventsResponse);
   return {
     fullName: valueText(eventsRecord.full_name, ''),
-    events: asArray(eventsResponse),
+    events: uniqueEvents(asArray(eventsResponse)),
     invitations: asArray(invitationsResponse),
   };
 }

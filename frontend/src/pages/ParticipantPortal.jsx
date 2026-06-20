@@ -13,6 +13,16 @@ const formatDateTime = (value) => {
   });
 };
 
+const uniqueEvents = (events = []) => {
+  const seen = new Set();
+  return events.filter((event) => {
+    const id = event?.id || event?.event_id;
+    if (!id || seen.has(String(id))) return false;
+    seen.add(String(id));
+    return true;
+  });
+};
+
 const Detail = ({ label, value }) => (
   <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 p-4">
     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{label}</p>
@@ -142,8 +152,10 @@ const ParticipantPortal = () => {
         setError('');
         const data = await invitationService.getMyEvents();
         if (!isMounted) return;
+        const nextEvents = uniqueEvents(data.events || []);
         setFullName(data.full_name || JSON.parse(storedUser).username);
-        setEvents(data.events || []);
+        setEvents(nextEvents);
+        setSelectedEventId(current => current || nextEvents[0]?.id || '');
       } catch (err) {
         if (isMounted) setError(err.message || 'Could not load your events');
       } finally {
@@ -202,6 +214,7 @@ const ParticipantPortal = () => {
     const role = String(item.invitation_type || item.role || '').toLowerCase();
     return role.includes('guest') || String(item.username || '').startsWith('GUEST-');
   });
+  const hasEvents = events.length > 0;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
@@ -227,19 +240,33 @@ const ParticipantPortal = () => {
             <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 mt-2">Only events assigned to your account are shown here.</p>
           </div>
           <div className="p-6 sm:p-8">
-            <select
-              value={selectedEventId}
-              onChange={(event) => setSelectedEventId(event.target.value)}
-              disabled={loadingEvents}
-              className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
-            >
-              <option value="">{loadingEvents ? 'Loading your events...' : 'Choose an event'}</option>
-              {events.map(event => (
-                <option key={event.id} value={event.id}>
-                  {event.event_name} - {formatDateTime(event.event_date)}{event.participant_status === 'rejected' ? ' - Non-eligible' : ''}
-                </option>
-              ))}
-            </select>
+            {hasEvents || loadingEvents ? (
+              <select
+                value={selectedEventId}
+                onChange={(event) => setSelectedEventId(event.target.value)}
+                disabled={loadingEvents}
+                className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+              >
+                <option value="">{loadingEvents ? 'Loading your events...' : 'Choose an event'}</option>
+                {events.map(event => (
+                  <option key={event.id} value={event.id}>
+                    {event.event_name} - {formatDateTime(event.event_date)}{event.participant_status === 'rejected' ? ' - Non-eligible' : ''}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className="grid md:grid-cols-[56px_1fr] gap-5 items-start rounded-lg border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 p-6">
+                <div className="w-14 h-14 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-primary-600">
+                  <span className="text-2xl font-black">QR</span>
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white">No invitations assigned yet</h3>
+                  <p className="mt-2 text-sm font-semibold leading-6 text-slate-500 dark:text-slate-400">
+                    Your account is ready, but there is no active event invitation linked to it right now. Once an administrator sends an invitation, it will appear here with the event details and QR code.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 

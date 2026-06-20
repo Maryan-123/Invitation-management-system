@@ -103,6 +103,7 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
   const participantStatus = participantStatusOf(selectedInvitation) || participantStatusOf(selectedEvent) || 'eligible';
   const isEligible = participantStatus === 'eligible';
   const statusReason = statusReasonOf(selectedInvitation) || statusReasonOf(selectedEvent);
+  const hasEvents = events.length > 0;
 
   useEffect(() => {
     const allowedRoles = kind === 'graduate' ? ['Graduate'] : kind === 'guest' ? ['Guest'] : ['Special Guest'];
@@ -221,75 +222,88 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Assigned Events</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.eventRow}>
-          {events.map((event) => {
-            const id = eventIdOf(event);
-            const active = id === selectedEventId;
-            const eventStatus = participantStatusOf(event);
-            return (
-              <Pressable key={id} style={[styles.eventCard, active && styles.eventCardActive]} onPress={() => selectEvent(event)}>
-                <Text style={[styles.eventName, active && styles.activeText]}>{titleOf(event)}</Text>
-                <Text style={styles.muted}>{formatDate(event.event_date)}</Text>
-                <Text style={styles.muted}>{valueText(event.location, 'Location not set')}</Text>
-                {eventStatus ? (
-                  <Text style={[styles.statusText, eventStatus === 'eligible' ? styles.eligibleText : styles.notEligibleText]}>
-                    {eventStatus === 'eligible' ? 'Eligible' : 'Non-eligible'}
-                  </Text>
-                ) : null}
-              </Pressable>
-            );
-          })}
-          {events.length === 0 ? <Text style={styles.muted}>No assigned events found.</Text> : null}
-        </ScrollView>
+        {hasEvents ? (
+          <>
+            <Text style={styles.sectionTitle}>Assigned Events</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.eventRow}>
+              {events.map((event) => {
+                const id = eventIdOf(event);
+                const active = id === selectedEventId;
+                const eventStatus = participantStatusOf(event);
+                return (
+                  <Pressable key={id} style={[styles.eventCard, active && styles.eventCardActive]} onPress={() => selectEvent(event)}>
+                    <Text style={[styles.eventName, active && styles.activeText]}>{titleOf(event)}</Text>
+                    <Text style={styles.muted}>{formatDate(event.event_date)}</Text>
+                    <Text style={styles.muted}>{valueText(event.location, 'Location not set')}</Text>
+                    {eventStatus ? (
+                      <Text style={[styles.statusText, eventStatus === 'eligible' ? styles.eligibleText : styles.notEligibleText]}>
+                        {eventStatus === 'eligible' ? 'Eligible' : 'Non-eligible'}
+                      </Text>
+                    ) : null}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
 
-        <View style={styles.invitationCard}>
-          <View style={styles.cardHeader}>
-            <View>
-              <Text style={styles.cardLabel}>Invitation</Text>
-              <Text style={styles.cardTitle}>{titleOf(asRecord(selectedEvent || selectedInvitation || {}))}</Text>
-            </View>
-            <MaterialCommunityIcons name="ticket-confirmation-outline" size={24} color={accent} />
-          </View>
-          <View style={styles.detailGrid}>
-            <Detail label="Date" value={formatDate(selectedInvitation?.event_date || selectedEvent?.event_date)} styles={styles} />
-            <Detail label="Venue" value={valueText(selectedInvitation?.location || selectedEvent?.location, 'Location not set')} styles={styles} />
-            <Detail label="Eligibility" value={isEligible ? 'Eligible' : 'Non-eligible'} styles={styles} />
-            {!isEligible ? <Detail label="Reason" value={statusReason || 'Not specified'} styles={styles} /> : null}
-            <Detail label="Seat" value={valueText(selectedInvitation?.seat_number || selectedInvitation?.seat_group, 'Not assigned')} styles={styles} />
-            <Detail label="Quantity" value={valueText(selectedInvitation?.quantity, '1')} styles={styles} />
-          </View>
-          {!isEligible ? (
-            <View style={styles.warningCard}>
-              <Text style={styles.warningTitle}>Not eligible for this event</Text>
-              <Text style={styles.warningText}>
-                {statusReason || 'No reason has been recorded yet. Please contact the administration office for clarification.'}
-              </Text>
-            </View>
-          ) : null}
-          <View style={styles.qrPanel}>
-            {!isEligible ? (
-              <View style={styles.qrPlaceholder}>
-                <MaterialCommunityIcons name="ticket-outline" size={44} color={palette.danger} />
-                <Text style={styles.warningTitle}>No invitation issued</Text>
-                <Text style={styles.warningText}>Your account is active, but this event is currently marked as non-eligible for you.</Text>
+            <View style={styles.invitationCard}>
+              <View style={styles.cardHeader}>
+                <View>
+                  <Text style={styles.cardLabel}>Invitation</Text>
+                  <Text style={styles.cardTitle}>{titleOf(asRecord(selectedEvent || selectedInvitation || {}))}</Text>
+                </View>
+                <MaterialCommunityIcons name="ticket-confirmation-outline" size={24} color={accent} />
               </View>
-            ) : qrImage ? (
-              <Image source={{ uri: qrImage }} style={styles.qrImage} resizeMode="contain" />
-            ) : (
-              <View style={styles.qrPlaceholder}>
-                <MaterialCommunityIcons name="qrcode" size={44} color={palette.muted} />
-                <Text style={styles.muted}>QR code is not available yet.</Text>
+              <View style={styles.detailGrid}>
+                <Detail label="Date" value={formatDate(selectedInvitation?.event_date || selectedEvent?.event_date)} styles={styles} />
+                <Detail label="Venue" value={valueText(selectedInvitation?.location || selectedEvent?.location, 'Location not set')} styles={styles} />
+                <Detail label="Eligibility" value={isEligible ? 'Eligible' : 'Non-eligible'} styles={styles} />
+                {!isEligible ? <Detail label="Reason" value={statusReason || 'Not specified'} styles={styles} /> : null}
+                <Detail label="Seat" value={valueText(selectedInvitation?.seat_number || selectedInvitation?.seat_group, 'Not assigned')} styles={styles} />
+                <Detail label="Quantity" value={valueText(selectedInvitation?.quantity, '1')} styles={styles} />
               </View>
-            )}
+              {!isEligible ? (
+                <View style={styles.warningCard}>
+                  <Text style={styles.warningTitle}>Not eligible for this event</Text>
+                  <Text style={styles.warningText}>
+                    {statusReason || 'No reason has been recorded yet. Please contact the administration office for clarification.'}
+                  </Text>
+                </View>
+              ) : null}
+              <View style={styles.qrPanel}>
+                {!isEligible ? (
+                  <View style={styles.qrPlaceholder}>
+                    <MaterialCommunityIcons name="ticket-outline" size={44} color={palette.danger} />
+                    <Text style={styles.warningTitle}>No invitation issued</Text>
+                    <Text style={styles.warningText}>Your account is active, but this event is currently marked as non-eligible for you.</Text>
+                  </View>
+                ) : qrImage ? (
+                  <Image source={{ uri: qrImage }} style={styles.qrImage} resizeMode="contain" />
+                ) : (
+                  <View style={styles.qrPlaceholder}>
+                    <MaterialCommunityIcons name="qrcode" size={44} color={palette.muted} />
+                    <Text style={styles.muted}>QR code is not available yet.</Text>
+                  </View>
+                )}
+              </View>
+              {canRequestMore && isEligible ? (
+                <Pressable style={styles.primaryButton} onPress={() => setRequestOpen(true)}>
+                  <MaterialCommunityIcons name="account-plus-outline" size={19} color="#ffffff" />
+                  <Text style={styles.primaryButtonText}>Request More Invitation</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          </>
+        ) : (
+          <View style={styles.emptyState}>
+            <View style={styles.emptyIcon}>
+              <MaterialCommunityIcons name="ticket-outline" size={30} color={accent} />
+            </View>
+            <Text style={styles.emptyTitle}>No invitations assigned yet</Text>
+            <Text style={styles.emptyText}>
+              Your account is ready. When an administrator sends an active event invitation, the event details and QR code will appear here.
+            </Text>
           </View>
-          {canRequestMore && isEligible ? (
-            <Pressable style={styles.primaryButton} onPress={() => setRequestOpen(true)}>
-              <MaterialCommunityIcons name="account-plus-outline" size={19} color="#ffffff" />
-              <Text style={styles.primaryButtonText}>Request More Invitation</Text>
-            </Pressable>
-          ) : null}
-        </View>
+        )}
       </ScrollView>
 
       <Modal visible={requestOpen} transparent animationType="fade" onRequestClose={() => setRequestOpen(false)}>
@@ -404,6 +418,10 @@ function createStyles(palette: ReturnType<typeof getPalette>) {
     secondaryButtonText: { color: palette.text, fontSize: 15, fontWeight: '800' },
     error: { borderRadius: 8, backgroundColor: palette.dangerBg, color: palette.danger, fontWeight: '800', padding: 12, textAlign: 'center' },
     notice: { borderRadius: 8, backgroundColor: palette.cardAlt, color: palette.text, fontWeight: '800', padding: 12, textAlign: 'center' },
+    emptyState: { gap: 10, alignItems: 'center', borderRadius: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: palette.border, backgroundColor: palette.card, padding: 20 },
+    emptyIcon: { width: 58, height: 58, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.cardAlt },
+    emptyTitle: { color: palette.text, fontSize: 18, fontWeight: '800', textAlign: 'center' },
+    emptyText: { color: palette.muted, fontSize: 14, lineHeight: 21, textAlign: 'center' },
     modalShade: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15, 23, 42, 0.58)', padding: 18 },
     modalCard: { width: '100%', maxWidth: 420, gap: 12, borderRadius: 8, backgroundColor: palette.card, padding: 16 },
     input: { minHeight: 52, borderRadius: 8, borderWidth: 1, borderColor: palette.border, color: palette.text, paddingHorizontal: 14, backgroundColor: palette.screen },

@@ -158,6 +158,7 @@ const InvitationModel = {
   },
 
   async getForUser(userId) {
+    await InvitationManagementService.ensureSchema();
     await AttendanceService.ensureSchema();
     const activeEventFilterSql = await getActiveEventFilterSql();
     const query = `
@@ -208,8 +209,15 @@ const InvitationModel = {
       LEFT JOIN invitations i ON i.eventparticipant_id = ep.eventparticipant_id
       LEFT JOIN seats se ON se.id = i.seat_id
       LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
+      LEFT JOIN invitation_requests approved_req
+        ON approved_req.approved_eventparticipant_id = ep.eventparticipant_id
+       AND approved_req.requester_user_id = u.id
+       AND approved_req.status = 'APPROVED'
       WHERE u.id = $1
-        AND u.username = (${loginUsernameSql})
+        AND (
+          u.username = (${loginUsernameSql})
+          OR approved_req.id IS NOT NULL
+        )
         ${activeEventFilterSql}
       ORDER BY e.event_date ASC, i.created_at DESC NULLS LAST
     `;
@@ -218,6 +226,7 @@ const InvitationModel = {
   },
 
   async getForUserById(userId, invitationId) {
+    await InvitationManagementService.ensureSchema();
     await AttendanceService.ensureSchema();
     const activeEventFilterSql = await getActiveEventFilterSql();
     const query = `
@@ -270,8 +279,15 @@ const InvitationModel = {
         LEFT JOIN invitations i ON i.eventparticipant_id = ep.eventparticipant_id
         LEFT JOIN seats se ON se.id = i.seat_id
         LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
+        LEFT JOIN invitation_requests approved_req
+          ON approved_req.approved_eventparticipant_id = ep.eventparticipant_id
+         AND approved_req.requester_user_id = u.id
+         AND approved_req.status = 'APPROVED'
         WHERE u.id = $1
-          AND u.username = (${loginUsernameSql})
+          AND (
+            u.username = (${loginUsernameSql})
+            OR approved_req.id IS NOT NULL
+          )
           ${activeEventFilterSql}
       ) my_invitations
       WHERE id = $2
@@ -282,6 +298,7 @@ const InvitationModel = {
   },
 
   async getEventsForUser(userId) {
+    await InvitationManagementService.ensureSchema();
     const activeEventFilterSql = await getActiveEventFilterSql();
     const query = `
       SELECT DISTINCT
@@ -299,8 +316,15 @@ const InvitationModel = {
       JOIN events e ON e.id = ep.event_id
       LEFT JOIN students s ON pt.table_name = 'students' AND s.student_id = ep.user_id
       LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
+      LEFT JOIN invitation_requests approved_req
+        ON approved_req.approved_eventparticipant_id = ep.eventparticipant_id
+       AND approved_req.requester_user_id = u.id
+       AND approved_req.status = 'APPROVED'
       WHERE u.id = $1
-        AND u.username = (${loginUsernameSql})
+        AND (
+          u.username = (${loginUsernameSql})
+          OR approved_req.id IS NOT NULL
+        )
         ${activeEventFilterSql}
       ORDER BY e.event_date ASC
     `;
@@ -309,6 +333,7 @@ const InvitationModel = {
   },
 
   async getForUserByEvent(userId, eventId) {
+    await InvitationManagementService.ensureSchema();
     await AttendanceService.ensureSchema();
     await this.ensurePortalInvitationForUserEvent(userId, eventId);
     const activeEventFilterSql = await getActiveEventFilterSql();
@@ -360,8 +385,15 @@ const InvitationModel = {
       LEFT JOIN invitations i ON i.eventparticipant_id = ep.eventparticipant_id
       LEFT JOIN seats se ON se.id = i.seat_id
       LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
+      LEFT JOIN invitation_requests approved_req
+        ON approved_req.approved_eventparticipant_id = ep.eventparticipant_id
+       AND approved_req.requester_user_id = u.id
+       AND approved_req.status = 'APPROVED'
       WHERE u.id = $1
-        AND u.username = (${loginUsernameSql})
+        AND (
+          u.username = (${loginUsernameSql})
+          OR approved_req.id IS NOT NULL
+        )
         AND ep.event_id = $2
         ${activeEventFilterSql}
       ORDER BY i.created_at DESC NULLS LAST

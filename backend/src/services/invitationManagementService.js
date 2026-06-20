@@ -97,6 +97,106 @@ const InvitationManagementService = {
     return capacity;
   },
 
+  async getGuestInvitationFairnessStats(eventId, requesterEventParticipantId = null, client = db) {
+    await this.ensureSchema(client);
+    const result = await client.query(`
+      WITH student_participants AS (
+        SELECT ep.eventparticipant_id
+        FROM event_participants ep
+        JOIN people_types pt ON pt.id = ep.type_id
+        WHERE ep.event_id = $1
+          AND pt.table_name = 'students'
+      ),
+      approved_guest_requests AS (
+        SELECT
+          r.requester_eventparticipant_id,
+          r.approved_invitation_id,
+          COALESCE(i.quantity, 1)::int AS invitation_quantity
+        FROM invitation_requests r
+        LEFT JOIN invitations i ON i.id = r.approved_invitation_id
+        WHERE r.event_id = $1
+          AND r.status = 'APPROVED'
+          AND r.approved_invitation_id IS NOT NULL
+          AND r.requester_eventparticipant_id IS NOT NULL
+      ),
+      generated AS (
+        SELECT COALESCE(SUM(quantity), 0)::int AS total_generated_invitations
+        FROM invitations
+        WHERE event_id = $1
+      )
+      SELECT
+        e.max_capacity,
+        COALESCE(g.total_generated_invitations, 0)::int AS total_generated_invitations,
+        COUNT(DISTINCT sp.eventparticipant_id)::int AS total_assigned_students,
+        COALESCE(SUM(agr.invitation_quantity), 0)::int AS total_approved_guest_invitations,
+        COUNT(DISTINCT agr.requester_eventparticipant_id)::int AS students_with_guest_invitation,
+        (
+          COUNT(DISTINCT sp.eventparticipant_id)
+          - COUNT(DISTINCT agr.requester_eventparticipant_id)
+        )::int AS students_without_guest_invitation,
+        EXISTS (
+          SELECT 1
+          FROM approved_guest_requests requester_agr
+          WHERE requester_agr.requester_eventparticipant_id = $2
+        ) AS requester_has_guest_invitation
+      FROM events e
+      CROSS JOIN generated g
+      LEFT JOIN student_participants sp ON TRUE
+      LEFT JOIN approved_guest_requests agr
+        ON agr.requester_eventparticipant_id = sp.eventparticipant_id
+      WHERE e.id = $1
+      GROUP BY e.id, g.total_generated_invitations
+      LIMIT 1
+    `, [eventId, requesterEventParticipantId]);
+
+    const stats = result.rows[0];
+    if (!stats) throw new Error('Event not found');
+    const maxCapacity = stats.max_capacity == null ? null : Number(stats.max_capacity);
+    const generated = Number(stats.total_generated_invitations || 0);
+
+    return {
+      max_capacity: maxCapacity,
+      total_assigned_students: Number(stats.total_assigned_students || 0),
+      total_generated_invitations: generated,
+      total_approved_guest_invitations: Number(stats.total_approved_guest_invitations || 0),
+      remaining_invitations: maxCapacity == null ? null : Math.max(maxCapacity - generated, 0),
+      students_with_guest_invitation: Number(stats.students_with_guest_invitation || 0),
+      students_without_guest_invitation: Number(stats.students_without_guest_invitation || 0),
+      requester_has_guest_invitation: Boolean(stats.requester_has_guest_invitation)
+    };
+  },
+
+  async assertFairGuestInvitationCapacity(eventId, requesterEventParticipantId, client = db) {
+    const stats = await this.getGuestInvitationFairnessStats(eventId, requesterEventParticipantId, client);
+
+    if (stats.requester_has_guest_invitation) {
+      const error = new Error('You already have an approved guest or parent invitation for this event.');
+      error.statusCode = 409;
+      error.capacity = stats;
+      throw error;
+    }
+
+    if (stats.remaining_invitations !== null) {
+      if (stats.remaining_invitations < 1) {
+        const error = new Error('Event capacity is full. No more invitations are available for this event.');
+        error.statusCode = 409;
+        error.capacity = stats;
+        throw error;
+      }
+
+      const studentsStillNeedingGuestAfterApproval = Math.max(stats.students_without_guest_invitation - 1, 0);
+      const remainingAfterApproval = stats.remaining_invitations - 1;
+      if (remainingAfterApproval < studentsStillNeedingGuestAfterApproval) {
+        const error = new Error('This request cannot be approved because the remaining invitation capacity must be protected for students who do not yet have a guest or parent invitation.');
+        error.statusCode = 409;
+        error.capacity = stats;
+        throw error;
+      }
+    }
+
+    return stats;
+  },
+
   async listEvents() {
     await this.ensureSchema();
     const result = await db.query(`
@@ -204,14 +304,13 @@ const InvitationManagementService = {
       error.statusCode = 400;
       throw error;
     }
-    await this.assertCapacity(event_id, 1);
-
     const requester = await this.findRequesterParticipant(userId, event_id);
     if (!requester) {
       const error = new Error('Participant record not found for this event.');
       error.statusCode = 404;
       throw error;
     }
+    await this.assertFairGuestInvitationCapacity(event_id, requester.eventparticipant_id);
 
     const result = await db.query(`
       INSERT INTO invitation_requests (
@@ -319,17 +418,15 @@ const InvitationManagementService = {
         error.statusCode = 400;
         throw error;
       }
+      await client.query('SELECT id FROM events WHERE id = $1 FOR UPDATE', [request.event_id]);
 
-      try {
-        await this.assertCapacity(request.event_id, 1, client);
-      } catch (error) {
+      const rejectRequest = async (message, capacity = null) => {
         const requester = await this.findRequesterParticipant(request.requester_user_id, request.event_id, client);
-        const rejectionMessage = 'Sorry, this event is currently full. Your invitation request could not be approved.';
         if (requester?.email) {
           await CommunicationService.sendNotification(
             requester.email,
             'Additional Invitation Request Update',
-            rejectionMessage
+            message
           );
         }
         await client.query(`
@@ -338,16 +435,28 @@ const InvitationManagementService = {
               admin_message = $2,
               updated_at = CURRENT_TIMESTAMP
           WHERE id = $1
-        `, [requestId, rejectionMessage]);
+        `, [requestId, message]);
         await client.query('COMMIT');
         return {
           approved: false,
-          message: rejectionMessage,
-          capacity: error.capacity
+          message,
+          capacity
         };
-      }
+      };
 
       const requester = await this.findRequesterParticipant(request.requester_user_id, request.event_id, client);
+      if (!requester) {
+        const error = new Error('Participant record not found for this event.');
+        error.statusCode = 404;
+        throw error;
+      }
+
+      try {
+        await this.assertFairGuestInvitationCapacity(request.event_id, requester.eventparticipant_id, client);
+      } catch (error) {
+        return await rejectRequest(error.message, error.capacity);
+      }
+
       if (!requester?.email) {
         const error = new Error('Requester email is required to send the additional invitation');
         error.statusCode = 400;
@@ -383,7 +492,11 @@ const InvitationManagementService = {
       ]);
       const eventParticipantId = participantResult.rows[0].eventparticipant_id;
 
-      await this.assertCapacity(request.event_id, 1, client);
+      try {
+        await this.assertFairGuestInvitationCapacity(request.event_id, requester.eventparticipant_id, client);
+      } catch (error) {
+        return await rejectRequest(error.message, error.capacity);
+      }
       const token = crypto.randomBytes(32).toString('hex');
       const invitationResult = await client.query(`
         INSERT INTO invitations (id, event_id, eventparticipant_id, qr_token, quantity, status, comm_status)

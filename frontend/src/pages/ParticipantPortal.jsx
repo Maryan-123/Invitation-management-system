@@ -195,6 +195,13 @@ const ParticipantPortal = () => {
   const participantStatus = invitation?.metadata?.participant_status || invitation?.participant_status;
   const isEligible = participantStatus === 'eligible';
   const statusReason = invitation?.metadata?.status_reason || invitation?.status_reason;
+  const relatedInvitations = Array.isArray(invitation?.related_invitations) && invitation.related_invitations.length > 0
+    ? invitation.related_invitations
+    : (invitation ? [invitation] : []);
+  const hasApprovedGuestInvitation = relatedInvitations.some(item => {
+    const role = String(item.invitation_type || item.role || '').toLowerCase();
+    return role.includes('guest') || String(item.username || '').startsWith('GUEST-');
+  });
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
@@ -281,7 +288,25 @@ const ParticipantPortal = () => {
                   <Detail label="Seat Number" value={invitation.seat_number || 'Not assigned yet'} />
                 </div>
 
-                {isEligible && (
+                {relatedInvitations.length > 1 && (
+                  <div className="mt-8">
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Approved Invitations</h3>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      {relatedInvitations.map(item => (
+                        <div key={item.id || item.eventparticipant_id} className="rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4">
+                          <p className="text-sm font-black text-slate-900 dark:text-white">{item.full_name || item.invitation_type || 'Invitation'}</p>
+                          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">{item.invitation_type || 'Participant'}</p>
+                          <p className="text-xs font-bold text-slate-500 mt-2">Seat: {item.seat_number || item.seat_group || 'Not assigned yet'}</p>
+                          {item.qr_code && (
+                            <img src={item.qr_code} alt={`${item.full_name || 'Invitation'} QR code`} className="mt-4 w-28 h-28 object-contain bg-white rounded-lg border border-slate-200 p-2" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {isEligible && !hasApprovedGuestInvitation && (
                   <button
                     type="button"
                     onClick={() => setRequestModalOpen(true)}

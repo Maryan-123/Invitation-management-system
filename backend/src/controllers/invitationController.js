@@ -182,12 +182,22 @@ const InvitationController = {
       if (!invitation) {
         return res.status(404).json({ error: 'Invitation not found for this event' });
       }
+      const allInvitations = await InvitationModel.getForUser(req.user.id);
+      const relatedInvitations = await Promise.all(
+        allInvitations
+          .filter((item) => String(item.event_id) === String(req.params.eventId))
+          .map(async (item) => ({
+            ...item,
+            qr_code: item.qr_token ? await QRCodeService.generateQRCode(item.qr_token) : null
+          }))
+      );
 
       res.json({
         status: 'success',
         data: {
           ...invitation,
-          qr_code: invitation.qr_token ? await QRCodeService.generateQRCode(invitation.qr_token) : null
+          qr_code: invitation.qr_token ? await QRCodeService.generateQRCode(invitation.qr_token) : null,
+          related_invitations: relatedInvitations
         }
       });
     } catch (error) {

@@ -27,7 +27,7 @@ const About = () => {
                 </h3>
                 
                 <p className="text-slate-500 dark:text-slate-400 leading-relaxed font-medium text-lg">
-                  We believe institutional milestones deserve a flawless digital canvas. 
+                  fgdgdfdf institutional milestones deserve a flawless digital canvas. 
                   Our architecture neutralizes operational risk, ensuring every 
                   moment is preserved with absolute integrity.
                 </p>

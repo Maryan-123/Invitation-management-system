@@ -208,6 +208,38 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         payment_issue: 'has_finance_issue'
       };
 
+      const getFieldMappingCandidates = (field) => {
+        const columnName = normalizeMappingText(field.column);
+        const labelName = normalizeMappingText(field.label);
+        const candidates = new Set([
+          columnName,
+          labelName,
+          'has_' + columnName,
+          columnName.replace(/^has_/, ''),
+          labelName.replace(/^has_/, '')
+        ]);
+
+        if (columnName.endsWith('_id')) {
+          const baseName = columnName.replace(/_id$/, '');
+          candidates.add(baseName);
+          candidates.add(baseName + '_id');
+          candidates.add(baseName + 'id');
+        }
+
+        if (field.lookupTable) {
+          const lookupTable = normalizeMappingText(field.lookupTable);
+          const singularLookup = lookupTable.endsWith('ies')
+            ? lookupTable.replace(/ies$/, 'y')
+            : lookupTable.replace(/s$/, '');
+          candidates.add(lookupTable);
+          candidates.add(singularLookup);
+          candidates.add(singularLookup + '_id');
+          candidates.add(singularLookup + 'id');
+        }
+
+        return candidates;
+      };
+
       const initialMapping = {};
       data.headers.forEach(h => {
         const normalised = normalizeMappingText(h);
@@ -218,13 +250,10 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         }
 
         const schemaMatch = schemaFields.find(f => {
-          const colName = normalizeMappingText(f.column);
-          const labelName = normalizeMappingText(f.label);
-          return colName === normalised || 
-                 colName === 'has_' + normalised || 
-                 normalised === 'has_' + colName ||
-                 labelName === normalised ||
-                 labelName === normalised.replace(/^has_/, '');
+          const candidates = getFieldMappingCandidates(f);
+          return candidates.has(normalised) ||
+                 candidates.has('has_' + normalised) ||
+                 normalised === 'has_' + normalizeMappingText(f.column);
         });
         if (schemaMatch) initialMapping[h] = schemaMatch.column;
       });

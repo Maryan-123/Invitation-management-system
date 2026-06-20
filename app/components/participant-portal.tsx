@@ -63,6 +63,16 @@ function attendanceLabel(invitation: PortalInvitation | null) {
   return status === 'ATTENDED' ? 'Attended' : 'Not attended';
 }
 
+function participantStatusOf(record: PortalInvitation | PortalEvent | null | undefined) {
+  const metadata = asRecord(record?.metadata);
+  return valueText(metadata.participant_status || record?.participant_status, '');
+}
+
+function statusReasonOf(record: PortalInvitation | PortalEvent | null | undefined) {
+  const metadata = asRecord(record?.metadata);
+  return valueText(metadata.status_reason || record?.status_reason, '');
+}
+
 export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = false }: ParticipantPortalProps) {
   const scheme = useColorScheme();
   const dark = scheme === 'dark';
@@ -90,6 +100,9 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
 
   const profileInvitation = selectedInvitation || invitations[0] || null;
   const qrImage = getQrImage(selectedInvitation);
+  const participantStatus = participantStatusOf(selectedInvitation) || participantStatusOf(selectedEvent) || 'eligible';
+  const isEligible = participantStatus === 'eligible';
+  const statusReason = statusReasonOf(selectedInvitation) || statusReasonOf(selectedEvent);
 
   useEffect(() => {
     const allowedRoles = kind === 'graduate' ? ['Graduate'] : kind === 'guest' ? ['Guest'] : ['Special Guest'];
@@ -213,11 +226,17 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
           {events.map((event) => {
             const id = eventIdOf(event);
             const active = id === selectedEventId;
+            const eventStatus = participantStatusOf(event);
             return (
               <Pressable key={id} style={[styles.eventCard, active && styles.eventCardActive]} onPress={() => selectEvent(event)}>
                 <Text style={[styles.eventName, active && styles.activeText]}>{titleOf(event)}</Text>
                 <Text style={styles.muted}>{formatDate(event.event_date)}</Text>
                 <Text style={styles.muted}>{valueText(event.location, 'Location not set')}</Text>
+                {eventStatus ? (
+                  <Text style={[styles.statusText, eventStatus === 'eligible' ? styles.eligibleText : styles.notEligibleText]}>
+                    {eventStatus === 'eligible' ? 'Eligible' : 'Non-eligible'}
+                  </Text>
+                ) : null}
               </Pressable>
             );
           })}
@@ -235,11 +254,27 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
           <View style={styles.detailGrid}>
             <Detail label="Date" value={formatDate(selectedInvitation?.event_date || selectedEvent?.event_date)} styles={styles} />
             <Detail label="Venue" value={valueText(selectedInvitation?.location || selectedEvent?.location, 'Location not set')} styles={styles} />
+            <Detail label="Eligibility" value={isEligible ? 'Eligible' : 'Non-eligible'} styles={styles} />
+            {!isEligible ? <Detail label="Reason" value={statusReason || 'Not specified'} styles={styles} /> : null}
             <Detail label="Seat" value={valueText(selectedInvitation?.seat_number || selectedInvitation?.seat_group, 'Not assigned')} styles={styles} />
             <Detail label="Quantity" value={valueText(selectedInvitation?.quantity, '1')} styles={styles} />
           </View>
+          {!isEligible ? (
+            <View style={styles.warningCard}>
+              <Text style={styles.warningTitle}>Not eligible for this event</Text>
+              <Text style={styles.warningText}>
+                {statusReason || 'No reason has been recorded yet. Please contact the administration office for clarification.'}
+              </Text>
+            </View>
+          ) : null}
           <View style={styles.qrPanel}>
-            {qrImage ? (
+            {!isEligible ? (
+              <View style={styles.qrPlaceholder}>
+                <MaterialCommunityIcons name="ticket-outline" size={44} color={palette.danger} />
+                <Text style={styles.warningTitle}>No invitation issued</Text>
+                <Text style={styles.warningText}>Your account is active, but this event is currently marked as non-eligible for you.</Text>
+              </View>
+            ) : qrImage ? (
               <Image source={{ uri: qrImage }} style={styles.qrImage} resizeMode="contain" />
             ) : (
               <View style={styles.qrPlaceholder}>
@@ -248,7 +283,7 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
               </View>
             )}
           </View>
-          {canRequestMore ? (
+          {canRequestMore && isEligible ? (
             <Pressable style={styles.primaryButton} onPress={() => setRequestOpen(true)}>
               <MaterialCommunityIcons name="account-plus-outline" size={19} color="#ffffff" />
               <Text style={styles.primaryButtonText}>Request More Invitation</Text>
@@ -347,6 +382,9 @@ function createStyles(palette: ReturnType<typeof getPalette>) {
     eventCardActive: { borderColor: palette.accent, backgroundColor: palette.cardAlt },
     activeText: { color: palette.accent },
     eventName: { color: palette.text, fontSize: 16, fontWeight: '800' },
+    statusText: { fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
+    eligibleText: { color: palette.accent },
+    notEligibleText: { color: palette.danger },
     invitationCard: { gap: 14, padding: 16, borderRadius: 8, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.card },
     cardHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
     cardTitle: { color: palette.text, fontSize: 20, fontWeight: '800' },
@@ -356,6 +394,9 @@ function createStyles(palette: ReturnType<typeof getPalette>) {
     qrPanel: { minHeight: 230, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.screen, padding: 14 },
     qrImage: { width: 210, height: 210, borderRadius: 8 },
     qrPlaceholder: { alignItems: 'center', gap: 10 },
+    warningCard: { gap: 6, borderRadius: 8, backgroundColor: palette.dangerBg, padding: 12 },
+    warningTitle: { color: palette.danger, fontSize: 13, fontWeight: '800', textTransform: 'uppercase', textAlign: 'center' },
+    warningText: { color: palette.danger, fontSize: 13, lineHeight: 19, fontWeight: '700', textAlign: 'center' },
     primaryButton: { minHeight: 52, borderRadius: 8, backgroundColor: palette.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 14 },
     primaryButtonSmall: { minHeight: 48, borderRadius: 8, backgroundColor: palette.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
     primaryButtonText: { color: '#ffffff', fontSize: 15, fontWeight: '800' },

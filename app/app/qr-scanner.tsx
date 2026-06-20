@@ -98,6 +98,16 @@ export default function QrScannerScreen() {
     () => events.find((event) => pickId(event) === eventId),
     [eventId, events],
   );
+  const validatedDetails = useMemo(
+    () =>
+      [
+        ['Name', validated?.full_name || validated?.username],
+        ['Participant Type', validated?.participant_type],
+        ['Event', validated?.event_name],
+        ['Seat Group', validated?.seat_group],
+      ].filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== ''),
+    [validated],
+  );
 
   const attendedCount = useMemo(
     () =>
@@ -488,34 +498,12 @@ export default function QrScannerScreen() {
             <Text style={styles.muted}>Review this participant before recording attendance.</Text>
 
             <ScrollView style={styles.detailScroll} contentContainerStyle={styles.detailGrid} showsVerticalScrollIndicator={false}>
-              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Name</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.full_name || validated?.username, 'Participant')}</Text>
-              </View>
-              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Participant Type</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.participant_type)}</Text>
-              </View>
-              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Event</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.event_name)}</Text>
-              </View>
-              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Seat Group</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.seat_group, 'Not assigned')}</Text>
-              </View>
-              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Login ID</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.username)}</Text>
-              </View>
-              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Email</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.email)}</Text>
-              </View>
-              <View style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
-                <Text style={styles.detailLabel}>Phone</Text>
-                <Text style={[styles.detailValue, { color: theme.text }]}>{text(validated?.phone)}</Text>
-              </View>
+              {validatedDetails.map(([label, value]) => (
+                <View key={String(label)} style={[styles.detailTile, { backgroundColor: theme.screen, borderColor: theme.border }]}>
+                  <Text style={styles.detailLabel}>{String(label)}</Text>
+                  <Text style={[styles.detailValue, { color: theme.text }]}>{text(value)}</Text>
+                </View>
+              ))}
             </ScrollView>
 
             <Pressable disabled={isLoading} style={[styles.primaryButton, isLoading && styles.disabledButton]} onPress={() => confirmAttendance()}>

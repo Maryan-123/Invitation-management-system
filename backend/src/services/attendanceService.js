@@ -128,7 +128,7 @@ const AttendanceService = {
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
         COALESCE(s.email, g.email) AS email,
         COALESCE(s.phone, g.phone) AS phone,
-        COALESCE(se.zone, sg.name) AS seat_group,
+        COALESCE(se.zone, invitation_sg.name, assigned_sg.name) AS seat_group,
         se.seat_number,
         ar.id AS attendance_id,
         ar.scanned_at,
@@ -140,7 +140,16 @@ const AttendanceService = {
       LEFT JOIN students s ON pt.table_name = 'students' AND s.student_id = ep.user_id
       LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
       LEFT JOIN seats se ON se.id = i.seat_id
-      LEFT JOIN seat_groups sg ON sg.id = i.seat_group_id
+      LEFT JOIN LATERAL (
+        SELECT sa.seat_group_id
+        FROM seat_assignments sa
+        WHERE sa.event_id = ep.event_id
+          AND sa.eventparticipant_id = ep.eventparticipant_id
+        ORDER BY sa.created_at DESC NULLS LAST
+        LIMIT 1
+      ) assigned_seat ON TRUE
+      LEFT JOIN seat_groups invitation_sg ON invitation_sg.id = i.seat_group_id
+      LEFT JOIN seat_groups assigned_sg ON assigned_sg.id = assigned_seat.seat_group_id
       LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
       WHERE i.qr_token = $1
       LIMIT 1
@@ -275,7 +284,7 @@ const AttendanceService = {
         pt.type_name AS participant_type,
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
         COALESCE(s.email, g.email) AS email,
-        COALESCE(se.zone, sg.name) AS seat_group
+        COALESCE(se.zone, invitation_sg.name, assigned_sg.name) AS seat_group
       FROM attendance_records ar
       JOIN event_participants ep ON ep.eventparticipant_id = ar.participant_id
       JOIN people_types pt ON pt.id = ep.type_id
@@ -283,7 +292,16 @@ const AttendanceService = {
       LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
       LEFT JOIN invitations i ON i.id = ar.invitation_id
       LEFT JOIN seats se ON se.id = i.seat_id
-      LEFT JOIN seat_groups sg ON sg.id = i.seat_group_id
+      LEFT JOIN LATERAL (
+        SELECT sa.seat_group_id
+        FROM seat_assignments sa
+        WHERE sa.event_id = ep.event_id
+          AND sa.eventparticipant_id = ep.eventparticipant_id
+        ORDER BY sa.created_at DESC NULLS LAST
+        LIMIT 1
+      ) assigned_seat ON TRUE
+      LEFT JOIN seat_groups invitation_sg ON invitation_sg.id = i.seat_group_id
+      LEFT JOIN seat_groups assigned_sg ON assigned_sg.id = assigned_seat.seat_group_id
       WHERE ar.event_id = $1
       ORDER BY ar.scanned_at DESC
     `, [eventId]);
@@ -301,7 +319,7 @@ const AttendanceService = {
         i.id AS invitation_id,
         i.status AS invitation_status,
         i.comm_status,
-        COALESCE(se.zone, sg.name) AS seat_group,
+        COALESCE(se.zone, invitation_sg.name, assigned_sg.name) AS seat_group,
         ar.scanned_at,
         COALESCE(ar.attendance_status, 'NOT_ATTENDED') AS attendance_status
       FROM event_participants ep
@@ -310,7 +328,16 @@ const AttendanceService = {
       LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
       LEFT JOIN invitations i ON i.eventparticipant_id = ep.eventparticipant_id
       LEFT JOIN seats se ON se.id = i.seat_id
-      LEFT JOIN seat_groups sg ON sg.id = i.seat_group_id
+      LEFT JOIN LATERAL (
+        SELECT sa.seat_group_id
+        FROM seat_assignments sa
+        WHERE sa.event_id = ep.event_id
+          AND sa.eventparticipant_id = ep.eventparticipant_id
+        ORDER BY sa.created_at DESC NULLS LAST
+        LIMIT 1
+      ) assigned_seat ON TRUE
+      LEFT JOIN seat_groups invitation_sg ON invitation_sg.id = i.seat_group_id
+      LEFT JOIN seat_groups assigned_sg ON assigned_sg.id = assigned_seat.seat_group_id
       LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
       WHERE ep.event_id = $1
         AND ep.status = 'eligible'

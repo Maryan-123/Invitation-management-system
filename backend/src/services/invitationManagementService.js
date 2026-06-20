@@ -492,6 +492,41 @@ const InvitationManagementService = {
       ]);
       const eventParticipantId = participantResult.rows[0].eventparticipant_id;
 
+      const seatGroupName = `${guestType.type_name || 'Guest'} Registry`;
+      const existingSeatGroup = await client.query(`
+        SELECT id
+        FROM seat_groups
+        WHERE event_id = $1
+          AND LOWER(name) = LOWER($2)
+        ORDER BY created_at DESC NULLS LAST
+        LIMIT 1
+      `, [request.event_id, seatGroupName]);
+      let seatGroupId = existingSeatGroup.rows[0]?.id;
+
+      if (!seatGroupId) {
+        const seatGroupResult = await client.query(`
+          INSERT INTO seat_groups (event_id, name, target_type, description)
+          VALUES ($1, $2, 'Guest', $3)
+          RETURNING id
+        `, [
+          request.event_id,
+          seatGroupName,
+          `Auto-managed seat group for approved ${guestType.type_name || 'guest'} invitations.`
+        ]);
+        seatGroupId = seatGroupResult.rows[0]?.id;
+      }
+
+      if (seatGroupId) {
+        await client.query(
+          'DELETE FROM seat_assignments WHERE event_id = $1 AND eventparticipant_id = $2',
+          [request.event_id, eventParticipantId]
+        );
+        await client.query(`
+          INSERT INTO seat_assignments (event_id, seat_group_id, eventparticipant_id)
+          VALUES ($1, $2, $3)
+        `, [request.event_id, seatGroupId, eventParticipantId]);
+      }
+
       try {
         await this.assertFairGuestInvitationCapacity(request.event_id, requester.eventparticipant_id, client);
       } catch (error) {
@@ -499,10 +534,10 @@ const InvitationManagementService = {
       }
       const token = crypto.randomBytes(32).toString('hex');
       const invitationResult = await client.query(`
-        INSERT INTO invitations (id, event_id, eventparticipant_id, qr_token, quantity, status, comm_status)
-        VALUES (gen_random_uuid(), $1, $2, $3, 1, 'ACTIVE', 'PENDING')
+        INSERT INTO invitations (id, event_id, eventparticipant_id, seat_group_id, qr_token, quantity, status, comm_status)
+        VALUES (gen_random_uuid(), $1, $2, $3, $4, 1, 'ACTIVE', 'PENDING')
         RETURNING id
-      `, [request.event_id, eventParticipantId, token]);
+      `, [request.event_id, eventParticipantId, seatGroupId || null, token]);
       const invitationId = invitationResult.rows[0].id;
 
       const username = `GUEST-${guest.guest_id}`;

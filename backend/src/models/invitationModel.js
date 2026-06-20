@@ -105,12 +105,29 @@ const InvitationModel = {
 
   async getByToken(token) {
     const query = `
-      SELECT i.*, ep.user_id, ep.type_id, pt.type_name, e.event_name, s.zone as group_name, s.seat_number
+      SELECT
+        i.*,
+        ep.user_id,
+        ep.type_id,
+        pt.type_name,
+        e.event_name,
+        COALESCE(s.zone, invitation_sg.name, assigned_sg.name) AS group_name,
+        s.seat_number
       FROM invitations i
       JOIN event_participants ep ON i.eventparticipant_id = ep.eventparticipant_id
       JOIN people_types pt ON ep.type_id = pt.id
       JOIN events e ON i.event_id = e.id
-      JOIN seats s ON i.seat_id = s.id
+      LEFT JOIN seats s ON i.seat_id = s.id
+      LEFT JOIN LATERAL (
+        SELECT sa.seat_group_id
+        FROM seat_assignments sa
+        WHERE sa.event_id = ep.event_id
+          AND sa.eventparticipant_id = ep.eventparticipant_id
+        ORDER BY sa.created_at DESC NULLS LAST
+        LIMIT 1
+      ) assigned_seat ON TRUE
+      LEFT JOIN seat_groups invitation_sg ON invitation_sg.id = i.seat_group_id
+      LEFT JOIN seat_groups assigned_sg ON assigned_sg.id = assigned_seat.seat_group_id
       WHERE i.qr_token = $1
     `;
     const res = await db.query(query, [token]);
@@ -182,19 +199,19 @@ const InvitationModel = {
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
         COALESCE(s.email, g.email) AS email,
         COALESCE(s.phone, g.phone) AS phone,
-        se.zone AS seat_group,
+        COALESCE(se.zone, invitation_sg.name, assigned_sg.name) AS seat_group,
         se.section,
         se.row_number,
         se.seat_number,
-        se.category_type,
+        COALESCE(se.category_type, invitation_sg.target_type, assigned_sg.target_type) AS category_type,
         jsonb_strip_nulls(jsonb_build_object(
           'participant_status', ep.status,
           'status_reason', ep.reason,
-          'seat_group', se.zone,
+          'seat_group', COALESCE(se.zone, invitation_sg.name, assigned_sg.name),
           'section', se.section,
           'row_number', se.row_number,
           'seat_number', se.seat_number,
-          'category_type', se.category_type,
+          'category_type', COALESCE(se.category_type, invitation_sg.target_type, assigned_sg.target_type),
           'communication_status', i.comm_status,
           'attendance_status', COALESCE(ar.attendance_status, 'NOT_ATTENDED'),
           'attended_at', ar.scanned_at,
@@ -208,6 +225,16 @@ const InvitationModel = {
       LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
       LEFT JOIN invitations i ON i.eventparticipant_id = ep.eventparticipant_id
       LEFT JOIN seats se ON se.id = i.seat_id
+      LEFT JOIN LATERAL (
+        SELECT sa.seat_group_id
+        FROM seat_assignments sa
+        WHERE sa.event_id = ep.event_id
+          AND sa.eventparticipant_id = ep.eventparticipant_id
+        ORDER BY sa.created_at DESC NULLS LAST
+        LIMIT 1
+      ) assigned_seat ON TRUE
+      LEFT JOIN seat_groups invitation_sg ON invitation_sg.id = i.seat_group_id
+      LEFT JOIN seat_groups assigned_sg ON assigned_sg.id = assigned_seat.seat_group_id
       LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
       LEFT JOIN invitation_requests approved_req
         ON approved_req.approved_eventparticipant_id = ep.eventparticipant_id
@@ -252,19 +279,19 @@ const InvitationModel = {
           COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
           COALESCE(s.email, g.email) AS email,
           COALESCE(s.phone, g.phone) AS phone,
-          se.zone AS seat_group,
+          COALESCE(se.zone, invitation_sg.name, assigned_sg.name) AS seat_group,
           se.section,
           se.row_number,
           se.seat_number,
-          se.category_type,
+          COALESCE(se.category_type, invitation_sg.target_type, assigned_sg.target_type) AS category_type,
           jsonb_strip_nulls(jsonb_build_object(
             'participant_status', ep.status,
             'status_reason', ep.reason,
-            'seat_group', se.zone,
+            'seat_group', COALESCE(se.zone, invitation_sg.name, assigned_sg.name),
             'section', se.section,
             'row_number', se.row_number,
             'seat_number', se.seat_number,
-            'category_type', se.category_type,
+            'category_type', COALESCE(se.category_type, invitation_sg.target_type, assigned_sg.target_type),
             'communication_status', i.comm_status,
             'attendance_status', COALESCE(ar.attendance_status, 'NOT_ATTENDED'),
             'attended_at', ar.scanned_at,
@@ -278,6 +305,16 @@ const InvitationModel = {
         LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
         LEFT JOIN invitations i ON i.eventparticipant_id = ep.eventparticipant_id
         LEFT JOIN seats se ON se.id = i.seat_id
+        LEFT JOIN LATERAL (
+          SELECT sa.seat_group_id
+          FROM seat_assignments sa
+          WHERE sa.event_id = ep.event_id
+            AND sa.eventparticipant_id = ep.eventparticipant_id
+          ORDER BY sa.created_at DESC NULLS LAST
+          LIMIT 1
+        ) assigned_seat ON TRUE
+        LEFT JOIN seat_groups invitation_sg ON invitation_sg.id = i.seat_group_id
+        LEFT JOIN seat_groups assigned_sg ON assigned_sg.id = assigned_seat.seat_group_id
         LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
         LEFT JOIN invitation_requests approved_req
           ON approved_req.approved_eventparticipant_id = ep.eventparticipant_id
@@ -371,19 +408,19 @@ const InvitationModel = {
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
         COALESCE(s.email, g.email) AS email,
         COALESCE(s.phone, g.phone) AS phone,
-        se.zone AS seat_group,
+        COALESCE(se.zone, invitation_sg.name, assigned_sg.name) AS seat_group,
         se.section,
         se.row_number,
         se.seat_number,
-        se.category_type,
+        COALESCE(se.category_type, invitation_sg.target_type, assigned_sg.target_type) AS category_type,
         jsonb_strip_nulls(jsonb_build_object(
           'participant_status', ep.status,
           'status_reason', ep.reason,
-          'seat_group', se.zone,
+          'seat_group', COALESCE(se.zone, invitation_sg.name, assigned_sg.name),
           'section', se.section,
           'row_number', se.row_number,
           'seat_number', se.seat_number,
-          'category_type', se.category_type,
+          'category_type', COALESCE(se.category_type, invitation_sg.target_type, assigned_sg.target_type),
           'communication_status', i.comm_status,
           'attendance_status', COALESCE(ar.attendance_status, 'NOT_ATTENDED'),
           'attended_at', ar.scanned_at,
@@ -397,6 +434,16 @@ const InvitationModel = {
       LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
       LEFT JOIN invitations i ON i.eventparticipant_id = ep.eventparticipant_id
       LEFT JOIN seats se ON se.id = i.seat_id
+      LEFT JOIN LATERAL (
+        SELECT sa.seat_group_id
+        FROM seat_assignments sa
+        WHERE sa.event_id = ep.event_id
+          AND sa.eventparticipant_id = ep.eventparticipant_id
+        ORDER BY sa.created_at DESC NULLS LAST
+        LIMIT 1
+      ) assigned_seat ON TRUE
+      LEFT JOIN seat_groups invitation_sg ON invitation_sg.id = i.seat_group_id
+      LEFT JOIN seat_groups assigned_sg ON assigned_sg.id = assigned_seat.seat_group_id
       LEFT JOIN attendance_records ar ON ar.invitation_id = i.id
       LEFT JOIN invitation_requests approved_req
         ON approved_req.approved_eventparticipant_id = ep.eventparticipant_id

@@ -259,7 +259,6 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                 <Detail label="Eligibility" value={isEligible ? 'Eligible' : 'Non-eligible'} styles={styles} />
                 {!isEligible ? <Detail label="Reason" value={statusReason || 'Not specified'} styles={styles} /> : null}
                 <Detail label="Seat" value={valueText(selectedInvitation?.seat_number || selectedInvitation?.seat_group, 'Not assigned')} styles={styles} />
-                <Detail label="Quantity" value={valueText(selectedInvitation?.quantity, '1')} styles={styles} />
               </View>
               {!isEligible ? (
                 <View style={styles.warningCard}>
@@ -274,7 +273,9 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                   <View style={styles.qrPlaceholder}>
                     <MaterialCommunityIcons name="ticket-outline" size={44} color={palette.danger} />
                     <Text style={styles.warningTitle}>No invitation issued</Text>
-                    <Text style={styles.warningText}>Your account is active, but this event is currently marked as non-eligible for you.</Text>
+                    <Text style={styles.warningText}>
+                      {statusReason || 'This event is currently marked as non-eligible for you.'}
+                    </Text>
                   </View>
                 ) : qrImage ? (
                   <Image source={{ uri: qrImage }} style={styles.qrImage} resizeMode="contain" />

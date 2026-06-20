@@ -177,6 +177,13 @@ const AttendancePortal = () => {
 
   const lists = dashboard?.lists || {};
   const reportRows = lists[activeList] || [];
+  const pendingDetails = pendingScan ? [
+    ['Full Name', pendingScan.full_name],
+    ['Participant Type', pendingScan.participant_type],
+    ['Event Name', pendingScan.event_name],
+    ['Seat Group', pendingScan.seat_group],
+    ['Seat Number', pendingScan.seat_number]
+  ].filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== '') : [];
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
@@ -315,12 +322,9 @@ const AttendancePortal = () => {
             </div>
             <div className="p-6 sm:p-8 space-y-6">
               <div className="grid sm:grid-cols-2 gap-4">
-                <Detail label="Full Name" value={pendingScan.full_name} />
-                <Detail label="Participant Type" value={pendingScan.participant_type} />
-                <Detail label="Seat Group" value={pendingScan.seat_group || 'Not assigned'} />
-                <Detail label="Event Name" value={pendingScan.event_name} />
-                <Detail label="Invitation Status" value={pendingScan.invitation_status} />
-                <Detail label="Seat Number" value={pendingScan.seat_number || 'Not assigned'} />
+                {pendingDetails.map(([label, value]) => (
+                  <Detail key={label} label={label} value={value} />
+                ))}
               </div>
               <div className="flex justify-end gap-3">
                 <button 

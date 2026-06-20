@@ -208,22 +208,61 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         payment_issue: 'has_finance_issue'
       };
 
+      const addMappingCandidate = (candidates, value) => {
+        const normalised = normalizeMappingText(value);
+        if (!normalised) return;
+
+        candidates.add(normalised);
+
+        const tokens = normalised.split('_').filter(Boolean);
+        if (tokens.length > 1) {
+          candidates.add([...tokens].reverse().join('_'));
+          candidates.add([...tokens].sort().join('_'));
+          candidates.add(tokens.join(''));
+          candidates.add([...tokens].reverse().join(''));
+          candidates.add([...tokens].sort().join(''));
+
+          const qualifierTokens = new Set(['name', 'number', 'no', 'num', 'address', 'code']);
+          const coreTokens = tokens.filter(token => !qualifierTokens.has(token));
+          if (coreTokens.length > 0 && coreTokens.length < tokens.length) {
+            candidates.add(coreTokens.join('_'));
+            candidates.add([...coreTokens].reverse().join('_'));
+            candidates.add([...coreTokens].sort().join('_'));
+            candidates.add(coreTokens.join(''));
+            candidates.add([...coreTokens].reverse().join(''));
+            candidates.add([...coreTokens].sort().join(''));
+          }
+        }
+      };
+
+      const getHeaderMappingCandidates = (header) => {
+        const candidates = new Set();
+        addMappingCandidate(candidates, header);
+        return candidates;
+      };
+
       const getFieldMappingCandidates = (field) => {
         const columnName = normalizeMappingText(field.column);
         const labelName = normalizeMappingText(field.label);
-        const candidates = new Set([
+        const candidates = new Set();
+
+        [
           columnName,
           labelName,
           'has_' + columnName,
           columnName.replace(/^has_/, ''),
           labelName.replace(/^has_/, '')
-        ]);
+        ].forEach(value => addMappingCandidate(candidates, value));
 
         if (columnName.endsWith('_id')) {
           const baseName = columnName.replace(/_id$/, '');
-          candidates.add(baseName);
-          candidates.add(baseName + '_id');
-          candidates.add(baseName + 'id');
+          [
+            baseName,
+            baseName + '_id',
+            baseName + 'id',
+            baseName + '_name',
+            baseName + 'name'
+          ].forEach(value => addMappingCandidate(candidates, value));
         }
 
         if (field.lookupTable) {
@@ -231,10 +270,18 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
           const singularLookup = lookupTable.endsWith('ies')
             ? lookupTable.replace(/ies$/, 'y')
             : lookupTable.replace(/s$/, '');
-          candidates.add(lookupTable);
-          candidates.add(singularLookup);
-          candidates.add(singularLookup + '_id');
-          candidates.add(singularLookup + 'id');
+          [
+            lookupTable,
+            singularLookup,
+            singularLookup + '_id',
+            singularLookup + 'id',
+            singularLookup + '_name',
+            singularLookup + 'name'
+          ].forEach(value => addMappingCandidate(candidates, value));
+        }
+
+        if (field.lookupKey) {
+          addMappingCandidate(candidates, field.lookupKey);
         }
 
         return candidates;
@@ -249,11 +296,14 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
           return;
         }
 
+        const headerCandidates = getHeaderMappingCandidates(h);
         const schemaMatch = schemaFields.find(f => {
-          const candidates = getFieldMappingCandidates(f);
-          return candidates.has(normalised) ||
-                 candidates.has('has_' + normalised) ||
-                 normalised === 'has_' + normalizeMappingText(f.column);
+          const fieldCandidates = getFieldMappingCandidates(f);
+          return [...headerCandidates].some(candidate =>
+            fieldCandidates.has(candidate) ||
+            fieldCandidates.has('has_' + candidate) ||
+            candidate === 'has_' + normalizeMappingText(f.column)
+          );
         });
         if (schemaMatch) initialMapping[h] = schemaMatch.column;
       });

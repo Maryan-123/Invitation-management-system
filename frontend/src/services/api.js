@@ -255,11 +255,12 @@ export const attendanceService = {
       throw error.response?.data || error.message;
     }
   },
-  confirmAttendance: async (eventId, qrToken) => {
+  confirmAttendance: async (eventId, qrToken, scannedAt = new Date().toISOString()) => {
     try {
       const response = await api.post('/attendance/scan/confirm', {
         event_id: eventId,
-        qr_token: qrToken
+        qr_token: qrToken,
+        scanned_at: scannedAt
       });
       return response.data;
     } catch (error) {

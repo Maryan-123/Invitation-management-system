@@ -181,6 +181,7 @@ export default function QrScannerScreen() {
           body: {
             event_id: eventId,
             qr_token: token,
+            scanned_at: new Date().toISOString(),
           },
         });
         const successMessage = text(result.message, 'Eligible attended successfully.');

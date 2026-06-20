@@ -1,33 +1,140 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
-  PieChart, Pie, Cell, AreaChart, Area
-} from 'recharts';
-import { 
-  Calendar, Users, Mail, CheckCircle, Clock, Award, Star, 
-  TrendingUp, ArrowLeft, Download, Printer, Filter, Search,
-  ChevronDown, UserCheck, UserMinus, Percent
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Award,
+  Calendar,
+  CheckCircle,
+  Clock,
+  Eye,
+  Mail,
+  Search,
+  Send,
+  Ticket,
+  UserCheck,
+  Users
 } from 'lucide-react';
 import AdminHeader from '../components/AdminHeader';
 import { reportService } from '../services/api';
 
-const COLORS = ['#0F172A', '#D4AF37', '#334155', '#92731C', '#64748B'];
+const formatDateTime = (value) => {
+  if (!value) return 'Not available';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+};
 
-const ReportStat = ({ label, value, icon, color = 'primary' }) => {
-  const colors = {
-    primary: 'bg-primary-50 text-primary-600 dark:bg-primary-950/30',
-    accent: 'bg-accent-50 text-accent-600 dark:bg-accent-950/30',
-    muted: 'bg-slate-100 text-slate-600 dark:bg-slate-800',
-    dark: 'bg-primary-600 text-accent-300 dark:bg-slate-800',
+const displayValue = (value) => {
+  if (value === null || value === undefined || value === '') return 'Not available';
+  if (value instanceof Date) return formatDateTime(value);
+  return String(value);
+};
+
+const StatCard = ({ label, value, icon: Icon, tone = 'primary' }) => {
+  const toneClass = {
+    primary: 'bg-primary-50 text-primary-700 border-primary-100 dark:bg-primary-950/20 dark:text-primary-300 dark:border-primary-900/40',
+    success: 'bg-accent-50 text-accent-700 border-accent-100 dark:bg-accent-950/20 dark:text-accent-300 dark:border-accent-900/40',
+    neutral: 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800/50 dark:text-slate-200 dark:border-slate-700'
   };
+
   return (
-    <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm flex items-center space-x-5">
-      <div className={`p-4 rounded-lg ${colors[color]}`}>
-        {React.createElement(icon, { size: 20, strokeWidth: 2.5 })}
+    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</p>
+          <p className="mt-3 text-2xl font-black text-slate-900 dark:text-white">{Number(value || 0).toLocaleString()}</p>
+        </div>
+        <div className={`h-11 w-11 rounded-lg border flex items-center justify-center ${toneClass[tone]}`}>
+          <Icon size={20} strokeWidth={2.4} />
+        </div>
       </div>
+    </div>
+  );
+};
+
+const Table = ({ title, rows, columns, onView }) => (
+  <section className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+    <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
       <div>
-        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-0.5">{label}</p>
-        <h4 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">{value}</h4>
+        <h3 className="text-lg font-black text-slate-900 dark:text-white">{title}</h3>
+        <p className="mt-1 text-xs font-bold text-slate-400">{rows.length.toLocaleString()} records</p>
+      </div>
+    </div>
+    <div className="overflow-x-auto">
+      <table className="w-full text-left">
+        <thead className="bg-slate-50 dark:bg-slate-800/40">
+          <tr>
+            {columns.map((column) => (
+              <th key={column.key} className="px-5 py-4 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                {column.label}
+              </th>
+            ))}
+            <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">View</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={columns.length + 1} className="px-5 py-14 text-center text-sm font-bold text-slate-400">
+                No records found for this table.
+              </td>
+            </tr>
+          ) : rows.map((row, index) => (
+            <tr key={`${row.id || row.eventparticipant_id || row.attendance_id || index}`} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+              {columns.map((column) => (
+                <td key={column.key} className="px-5 py-4 text-sm font-bold text-slate-600 dark:text-slate-300">
+                  {column.render ? column.render(row) : displayValue(row[column.key])}
+                </td>
+              ))}
+              <td className="px-5 py-4 text-right">
+                <button
+                  type="button"
+                  onClick={() => onView(row)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-primary-600 hover:border-primary-200"
+                  aria-label="View details"
+                >
+                  <Eye size={16} />
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+);
+
+const DetailsModal = ({ record, onClose }) => {
+  if (!record) return null;
+  const entries = Object.entries(record).filter(([, value]) => value !== null && value !== undefined && value !== '');
+
+  return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 px-4">
+      <div className="w-full max-w-3xl max-h-[86vh] overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl">
+        <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-600">Record Details</p>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white">{record.full_name || record.name || record.id || 'Details'}</h3>
+          </div>
+          <button type="button" onClick={onClose} className="h-10 w-10 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500">X</button>
+        </div>
+        <div className="p-6 overflow-y-auto max-h-[68vh] grid sm:grid-cols-2 gap-4">
+          {entries.map(([key, value]) => (
+            <div key={key} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 p-4">
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">{key.replaceAll('_', ' ')}</p>
+              <p className="mt-2 text-sm font-black text-slate-900 dark:text-white break-words">
+                {key.includes('date') || key.includes('time') || key.includes('scanned_at') || key.includes('created_at')
+                  ? formatDateTime(value)
+                  : displayValue(value)}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -35,411 +142,210 @@ const ReportStat = ({ label, value, icon, color = 'primary' }) => {
 
 const EventReports = ({ user, setIsSidebarOpen }) => {
   const [events, setEvents] = useState([]);
-  const [selectedEventId, setSelectedEventId] = useState(null);
+  const [selectedEventId, setSelectedEventId] = useState('');
   const [report, setReport] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [loadingList, setLoadingList] = useState(true);
+  const [loadingEvents, setLoadingEvents] = useState(true);
+  const [loadingReport, setLoadingReport] = useState(false);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState('summary');
+  const [activeTable, setActiveTable] = useState('participants');
+  const [details, setDetails] = useState(null);
 
   useEffect(() => {
     const loadEvents = async () => {
       try {
-        setLoadingList(true);
+        setLoadingEvents(true);
+        setError('');
         const data = await reportService.getEvents();
-        setEvents(data);
+        setEvents(data || []);
       } catch (err) {
-        setError('Failed to load events list');
+        setError(err.message || err.error || 'Failed to load events list');
       } finally {
-        setLoadingList(false);
+        setLoadingEvents(false);
       }
     };
     loadEvents();
   }, []);
 
-  const handleSelectEvent = async (eventId) => {
+  const loadReport = async (eventId) => {
+    if (!eventId) return;
     try {
-      setLoading(true);
+      setLoadingReport(true);
       setError('');
       setSelectedEventId(eventId);
       const data = await reportService.getEventReport(eventId);
       setReport(data);
+      setActiveTable('participants');
     } catch (err) {
-      setError('Failed to generate report for this event');
+      setError(err.message || err.error || 'Failed to generate report for this event');
     } finally {
-      setLoading(false);
+      setLoadingReport(false);
     }
   };
 
-  const participantData = useMemo(() => 
-    (report?.participant_breakdown || []).map(item => ({
-      name: item.type_name,
-      value: parseInt(item.count)
-    })), [report?.participant_breakdown]);
+  const summary = report?.summary || {};
+  const lists = report?.lists || {};
+  const selectedEvent = useMemo(
+    () => events.find((event) => event.id === selectedEventId),
+    [events, selectedEventId]
+  );
 
-  if (loadingList) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-950">
-        <div className="w-12 h-12 border-4 border-primary-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-        <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Loading Report Engine</p>
-      </div>
-    );
-  }
+  const tableConfig = {
+    participants: {
+      title: 'All Participants',
+      rows: lists.participants || [],
+      columns: [
+        { key: 'full_name', label: 'Name' },
+        { key: 'participant_type', label: 'Type' },
+        { key: 'participant_status', label: 'Eligibility' },
+        { key: 'seat_group', label: 'Seat Group' },
+        { key: 'attendance_status', label: 'Attendance' }
+      ]
+    },
+    invitations: {
+      title: 'Invitations',
+      rows: lists.invitations || [],
+      columns: [
+        { key: 'full_name', label: 'Name' },
+        { key: 'participant_type', label: 'Type' },
+        { key: 'quantity', label: 'Qty' },
+        { key: 'comm_status', label: 'Send Status' },
+        { key: 'seat_group', label: 'Seat Group' }
+      ]
+    },
+    attended: {
+      title: 'Attended Participants',
+      rows: lists.attended || [],
+      columns: [
+        { key: 'full_name', label: 'Name' },
+        { key: 'participant_type', label: 'Type' },
+        { key: 'seat_group', label: 'Seat Group' },
+        { key: 'scanned_at', label: 'Scan Time', render: (row) => formatDateTime(row.scanned_at) }
+      ]
+    },
+    absent: {
+      title: 'Not Yet Attended',
+      rows: lists.absent || [],
+      columns: [
+        { key: 'full_name', label: 'Name' },
+        { key: 'participant_type', label: 'Type' },
+        { key: 'comm_status', label: 'Invitation Sent' },
+        { key: 'seat_group', label: 'Seat Group' }
+      ]
+    }
+  };
+  const currentTable = tableConfig[activeTable];
 
-  if (!selectedEventId || !report) {
-    return (
-      <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
-        <AdminHeader title="Event Reports" subtitle="Detailed analytics and attendance insights." setIsOpen={setIsSidebarOpen} user={user} />
-        
-        <div className="max-w-4xl mx-auto mt-12">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
-            <div className="p-8 border-b border-slate-50 dark:border-slate-800/50 flex items-center justify-between">
-              <h2 className="text-xl font-black tracking-tight">Select an Event</h2>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400">
-                <Search size={18} />
-              </div>
+  return (
+    <div className="p-6 md:p-10 min-h-screen bg-slate-100 dark:bg-slate-950">
+      <AdminHeader title="Event Reports" subtitle="Event totals, invitation delivery, and attendance details." setIsOpen={setIsSidebarOpen} user={user} />
+
+      {error && (
+        <div className="mt-6 rounded-lg border border-accent-200 bg-accent-50 px-5 py-4 text-sm font-bold text-accent-700">
+          {error}
+        </div>
+      )}
+
+      <section className="mt-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+        <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">Select Event</h2>
+            <p className="mt-1 text-sm font-bold text-slate-400">Choose an event to load its report.</p>
+          </div>
+          <Search size={18} className="text-slate-400" />
+        </div>
+        <div className="p-6">
+          <select
+            value={selectedEventId}
+            onChange={(event) => loadReport(event.target.value)}
+            disabled={loadingEvents}
+            className="w-full max-w-3xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+          >
+            <option value="">{loadingEvents ? 'Loading events...' : 'Choose an event'}</option>
+            {events.map((event) => (
+              <option key={event.id} value={event.id}>
+                {event.event_name} - {formatDateTime(event.event_date)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </section>
+
+      {loadingReport && (
+        <div className="py-16 text-center text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
+          Loading report
+        </div>
+      )}
+
+      {report && !loadingReport && (
+        <div className="mt-8 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedEventId('');
+                  setReport(null);
+                }}
+                className="mb-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-primary-600"
+              >
+                <ArrowLeft size={16} />
+                Back to event list
+              </button>
+              <h1 className="text-3xl font-black text-slate-900 dark:text-white">{summary.name || selectedEvent?.event_name}</h1>
+              <p className="mt-2 text-sm font-bold text-slate-500 dark:text-slate-400">
+                <Calendar size={14} className="inline mr-2" />
+                {formatDateTime(summary.date || selectedEvent?.event_date)} · {summary.location || selectedEvent?.location || 'Location not available'}
+              </p>
             </div>
-            <div className="p-4 max-h-[600px] overflow-y-auto custom-scrollbar">
-               {events.length === 0 ? (
-                 <div className="py-20 text-center text-slate-400">
-                   <div className="w-16 h-16 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-4 mx-auto">
-                     <Calendar className="text-slate-300" size={32} />
-                   </div>
-                   <p className="font-semibold text-base mb-1">No events found.</p>
-                   <p className="text-xs opacity-80">There are no graduation events recorded in the system.</p>
-                 </div>
-              ) : events.map(event => (
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4">
+              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Attendance Rate</p>
+              <p className="mt-1 text-2xl font-black text-primary-600">{summary.attendance_percentage || 0}%</p>
+            </div>
+          </div>
+
+          <section className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <StatCard label="Total Participants" value={summary.total_participants} icon={Users} />
+            <StatCard label="Total Invitations" value={summary.total_invitations} icon={Ticket} />
+            <StatCard label="Generated Invitations" value={summary.total_invitations_generated} icon={Mail} />
+            <StatCard label="Sent Invitations" value={summary.total_invitations_sent} icon={Send} tone="success" />
+            <StatCard label="Not Yet Sent" value={summary.total_invitations_not_sent} icon={Clock} tone="neutral" />
+            <StatCard label="Total Attended" value={summary.total_attended} icon={UserCheck} tone="success" />
+            <StatCard label="Graduates Attended" value={summary.total_graduates_attended} icon={Award} tone="success" />
+            <StatCard label="Guests Attended" value={summary.total_guests_attended} icon={CheckCircle} tone="success" />
+            <StatCard label="VIP Guests Attended" value={summary.total_vip_guests_attended} icon={CheckCircle} tone="success" />
+            <StatCard label="Not Yet Attended" value={summary.total_not_attended} icon={Clock} tone="neutral" />
+          </section>
+
+          <section className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5">
+            <div className="flex flex-wrap gap-3">
+              {Object.entries(tableConfig).map(([key, config]) => (
                 <button
-                  key={event.id}
-                  onClick={() => handleSelectEvent(event.id)}
-                  className="w-full flex items-center justify-between p-6 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-left group"
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveTable(key)}
+                  className={`px-4 py-2.5 rounded-lg text-[11px] font-black uppercase tracking-widest border ${
+                    activeTable === key
+                      ? 'bg-primary-600 border-primary-600 text-white'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500'
+                  }`}
                 >
-                  <div className="flex items-center space-x-5">
-                    <div className={`w-14 h-14 rounded-lg flex items-center justify-center ${
-                      event.status === 'active' ? 'bg-accent-50 text-accent-600 dark:bg-accent-950/30' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'
-                    }`}>
-                      <Calendar size={24} />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-black text-slate-900 dark:text-white group-hover:text-primary-600 transition-colors">{event.event_name}</h3>
-                      <p className="text-xs font-bold text-slate-400 mt-0.5">{new Date(event.event_date).toLocaleDateString(undefined, { dateStyle: 'full' })}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-4">
-                    <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                      event.status === 'active' ? 'bg-accent-100 text-accent-700 dark:bg-accent-900/40 dark:text-accent-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'
-                    }`}>
-                      {event.status}
-                    </span>
-                    <ChevronDown size={20} className="text-slate-300 group-hover:text-primary-600 transition-all -rotate-90" />
-                  </div>
+                  {config.title}
                 </button>
               ))}
             </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+          </section>
 
-  return (
-    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-        <div className="flex items-center space-x-6">
-          <button 
-            onClick={() => { setSelectedEventId(null); setReport(null); }}
-            className="p-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500 hover:text-primary-600 shadow-sm transition-all hover:scale-105 active:scale-95"
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{report.summary.name}</h1>
-            <p className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest flex items-center">
-               <Calendar size={14} className="mr-2" />
-               {new Date(report.summary.date).toLocaleString()}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center space-x-3">
-          <button className="flex items-center space-x-2 px-6 py-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">
-            <Printer size={16} />
-            <span>Print Report</span>
-          </button>
-          <button className="flex items-center space-x-2 px-6 py-4 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-lg">
-            <Download size={16} />
-            <span>Export Data</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex space-x-2 mb-10 p-1.5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl w-fit shadow-sm">
-        {['summary', 'attendance', 'invitations', 'lists'].map(tab => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-8 py-3 rounded-lg text-xs font-black uppercase tracking-widest transition-all ${
-              activeTab === tab 
-                ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/20' 
-                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      {activeTab === 'summary' && (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-           <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-             <ReportStat label="Max Capacity" value={report.summary.capacity || 'Unlimited'} icon={Users} color="primary" />
-             <ReportStat label="Total Invitations" value={report.summary.total_invitations} icon={Mail} color="accent" />
-             <ReportStat label="Attended Count" value={report.summary.total_attended} icon={UserCheck} color="accent" />
-             <ReportStat label="Remaining Space" value={report.summary.remaining_capacity} icon={Users} color="accent" />
-           </section>
-
-           <div className="grid lg:grid-cols-2 gap-8">
-             <div className="p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium">
-               <h3 className="text-lg font-black mb-8">Participant Breakdown</h3>
-               <div className="h-[300px]">
-                 <ResponsiveContainer width="100%" height="100%">
-                   <PieChart>
-                     <Pie
-                       data={participantData}
-                       innerRadius={60}
-                       outerRadius={90}
-                       paddingAngle={5}
-                       dataKey="value"
-                     >
-                       {participantData.map((entry, index) => (
-                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} cornerRadius={8} />
-                       ))}
-                     </Pie>
-                     <Tooltip />
-                   </PieChart>
-                 </ResponsiveContainer>
-               </div>
-               <div className="grid grid-cols-2 gap-4 mt-4">
-                 {participantData.map((item, index) => (
-                   <div key={item.name} className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 flex justify-between items-center">
-                     <div className="flex items-center space-x-2">
-                       <div className="w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }}></div>
-                       <span className="text-[10px] font-black uppercase text-slate-400 tracking-tighter">{item.name}</span>
-                     </div>
-                     <span className="text-sm font-black">{item.value}</span>
-                   </div>
-                 ))}
-               </div>
-             </div>
-
-             <div className="p-8 rounded-xl bg-primary-600 text-white shadow-premium flex flex-col justify-between">
-                <div>
-                  <h3 className="text-xl font-black mb-2">Overall Performance</h3>
-                  <p className="text-xs font-bold text-primary-100 uppercase tracking-widest">Attendance vs Invitations</p>
-                </div>
-                <div className="py-12 flex flex-col items-center">
-                   <div className="relative w-40 h-40">
-                      <svg className="w-full h-full" viewBox="0 0 100 100">
-                        <circle className="text-primary-800 stroke-current" strokeWidth="8" fill="transparent" r="40" cx="50" cy="50" />
-                        <circle className="text-white stroke-current" strokeWidth="8" strokeDasharray={`${report.attendance_analysis.percentage * 2.51} 251`} strokeLinecap="round" fill="transparent" r="40" cx="50" cy="50" transform="rotate(-90 50 50)" />
-                      </svg>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-4xl font-black">{report.attendance_analysis.percentage}%</span>
-                      </div>
-                   </div>
-                </div>
-                <div className="p-6 rounded-xl bg-white/10  border border-white/10 flex justify-between">
-                  <div>
-                    <p className="text-[10px] font-black uppercase text-primary-200">Expected</p>
-                    <p className="text-lg font-black">{report.attendance_analysis.attended + report.attendance_analysis.absent}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[10px] font-black uppercase text-primary-200">Actual</p>
-                    <p className="text-lg font-black">{report.attendance_analysis.attended}</p>
-                  </div>
-                </div>
-             </div>
-           </div>
+          <Table title={currentTable.title} rows={currentTable.rows} columns={currentTable.columns} onView={setDetails} />
         </div>
       )}
 
-      {activeTab === 'attendance' && (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-           <div className="grid lg:grid-cols-3 gap-8">
-             <div className="lg:col-span-1 p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium">
-               <h3 className="text-lg font-black mb-8">Status Distribution</h3>
-               <div className="h-[300px]">
-                 <ResponsiveContainer width="100%" height="100%">
-                   <PieChart>
-                     <Pie
-                       data={[
-                         { name: 'Attended', value: report.attendance_analysis.attended },
-                         { name: 'Absent', value: report.attendance_analysis.absent }
-                       ]}
-                       innerRadius={60}
-                       outerRadius={80}
-                       paddingAngle={10}
-                       dataKey="value"
-                     >
-                       <Cell fill="#10b981" cornerRadius={10} />
-                       <Cell fill="#ef4444" cornerRadius={10} />
-                     </Pie>
-                     <Tooltip />
-                   </PieChart>
-                 </ResponsiveContainer>
-               </div>
-               <div className="space-y-4">
-                 <div className="flex items-center justify-between p-4 rounded-lg bg-accent-50 dark:bg-accent-950/20">
-                   <div className="flex items-center space-x-3">
-                     <UserCheck size={16} className="text-accent-600" />
-                     <span className="text-xs font-black uppercase tracking-tighter text-accent-700">Attended</span>
-                   </div>
-                   <span className="text-sm font-black text-accent-800 dark:text-accent-300">{report.attendance_analysis.attended}</span>
-                 </div>
-                 <div className="flex items-center justify-between p-4 rounded-lg bg-accent-50 dark:bg-accent-950/20">
-                   <div className="flex items-center space-x-3">
-                     <UserMinus size={16} className="text-accent-600" />
-                     <span className="text-xs font-black uppercase tracking-tighter text-accent-700">Absent</span>
-                   </div>
-                   <span className="text-sm font-black text-accent-800 dark:text-accent-300">{report.attendance_analysis.absent}</span>
-                 </div>
-               </div>
-             </div>
-
-             <div className="lg:col-span-2 p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium flex flex-col">
-                <h3 className="text-lg font-black mb-8 text-center uppercase tracking-widest text-slate-400">Section 3: Attendance Analysis</h3>
-                <div className="flex-1 flex flex-col items-center justify-center">
-                   <div className="w-full max-w-lg space-y-12">
-                      <div>
-                        <div className="flex justify-between mb-4">
-                          <span className="text-sm font-black uppercase tracking-widest">Attended</span>
-                          <span className="text-sm font-black">{report.attendance_analysis.percentage}%</span>
-                        </div>
-                        <div className="h-6 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-1">
-                          <div className="h-full bg-accent-500 rounded-full transition-all duration-1000" style={{ width: `${report.attendance_analysis.percentage}%` }}></div>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-12 text-center">
-                        <div>
-                          <p className="text-[10px] font-black uppercase text-slate-400 mb-2">Total Expected</p>
-                          <p className="text-4xl font-black text-slate-900 dark:text-white">{report.attendance_analysis.attended + report.attendance_analysis.absent}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-black uppercase text-slate-400 mb-2">Total Attended</p>
-                          <p className="text-4xl font-black text-accent-500">{report.attendance_analysis.attended}</p>
-                        </div>
-                      </div>
-                   </div>
-                </div>
-             </div>
-           </div>
+      {!report && !loadingReport && !loadingEvents && (
+        <div className="mt-8 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-16 text-center">
+          <p className="text-sm font-black text-slate-500">Select an event to view report cards and tables.</p>
         </div>
       )}
 
-      {activeTab === 'invitations' && (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-           <div className="grid lg:grid-cols-2 gap-8">
-             <div className="p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium">
-               <h3 className="text-lg font-black mb-8">Invitation Funnel</h3>
-               <div className="space-y-6">
-                 <div className="relative pt-6">
-                   <div className="flex justify-between mb-2">
-                     <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Sent</span>
-                     <span className="text-sm font-black">{report.invitation_analysis.sent}</span>
-                   </div>
-                   <div className="h-10 bg-primary-500 rounded-lg w-full"></div>
-                 </div>
-                 <div className="relative px-8">
-                   <div className="flex justify-between mb-2">
-                     <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pending Requests</span>
-                     <span className="text-sm font-black">{report.invitation_analysis.pending}</span>
-                   </div>
-                   <div className="h-10 bg-accent-400 rounded-lg w-full opacity-60"></div>
-                 </div>
-                 <div className="relative px-16">
-                   <div className="flex justify-between mb-2">
-                     <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Rejected</span>
-                     <span className="text-sm font-black">{report.invitation_analysis.rejected}</span>
-                   </div>
-                   <div className="h-10 bg-accent-400 rounded-lg w-full opacity-40"></div>
-                 </div>
-               </div>
-             </div>
-
-             <div className="p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium flex items-center justify-center">
-                <div className="text-center">
-                   <div className="w-32 h-32 rounded-full bg-primary-50 dark:bg-primary-950/30 flex items-center justify-center text-primary-600 mb-6 mx-auto">
-                      <Mail size={48} />
-                   </div>
-                   <h3 className="text-2xl font-black mb-2">{report.invitation_analysis.sent}</h3>
-                   <p className="text-xs font-black uppercase tracking-widest text-slate-400">Total Invitations Issued</p>
-                </div>
-             </div>
-           </div>
-        </div>
-      )}
-
-      {activeTab === 'lists' && (
-        <div className="grid lg:grid-cols-2 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
-             <div className="p-8 border-b border-slate-50 dark:border-slate-800/50 flex items-center justify-between">
-               <div className="flex items-center space-x-3 text-accent-500">
-                 <UserCheck size={20} />
-                 <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Attended List</h3>
-               </div>
-               <span className="text-xs font-black px-3 py-1 rounded-full bg-accent-50 text-accent-600 dark:bg-accent-950/30">{report.lists.attended.length}</span>
-             </div>
-             <div className="max-h-[600px] overflow-y-auto custom-scrollbar">
-               <table className="w-full text-left">
-                  <thead className="bg-slate-50 dark:bg-slate-800/30 sticky top-0">
-                    <tr>
-                      <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Name</th>
-                      <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Type</th>
-                      <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Time</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
-                    {report.lists.attended.map((item, i) => (
-                      <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/20">
-                        <td className="px-8 py-4 text-xs font-black text-slate-900 dark:text-white">{item.name}</td>
-                        <td className="px-8 py-4"><span className="text-[10px] font-black uppercase text-slate-400">{item.type}</span></td>
-                        <td className="px-8 py-4 text-xs font-bold text-slate-500">{new Date(item.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-               </table>
-             </div>
-           </div>
-
-           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
-             <div className="p-8 border-b border-slate-50 dark:border-slate-800/50 flex items-center justify-between">
-               <div className="flex items-center space-x-3 text-accent-500">
-                 <UserMinus size={20} />
-                 <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Absent List</h3>
-               </div>
-               <span className="text-xs font-black px-3 py-1 rounded-full bg-accent-50 text-accent-600 dark:bg-accent-950/30">{report.lists.absent.length}</span>
-             </div>
-             <div className="max-h-[600px] overflow-y-auto custom-scrollbar">
-               <table className="w-full text-left">
-                  <thead className="bg-slate-50 dark:bg-slate-800/30 sticky top-0">
-                    <tr>
-                      <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Name</th>
-                      <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Type</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
-                    {report.lists.absent.map((item, i) => (
-                      <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/20">
-                        <td className="px-8 py-4 text-xs font-black text-slate-900 dark:text-white">{item.name}</td>
-                        <td className="px-8 py-4"><span className="text-[10px] font-black uppercase text-slate-400">{item.type}</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-               </table>
-             </div>
-           </div>
-        </div>
-      )}
+      <DetailsModal record={details} onClose={() => setDetails(null)} />
     </div>
   );
 };

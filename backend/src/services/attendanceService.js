@@ -202,7 +202,7 @@ const AttendanceService = {
     return this.findInvitationForScan(eventId, cleanToken);
   },
 
-  async confirmAttendance(eventId, qrToken, scannedBy) {
+  async confirmAttendance(eventId, qrToken, scannedBy, scannedAt = null) {
     await this.ensureSchema();
     const client = await db.pool.connect();
     try {
@@ -215,6 +215,10 @@ const AttendanceService = {
         throw error;
       }
       const invitation = await this.findInvitationForScan(eventId, cleanToken, client);
+      const deviceScannedAt = scannedAt ? new Date(scannedAt) : null;
+      const scannedAtValue = deviceScannedAt && !Number.isNaN(deviceScannedAt.getTime())
+        ? deviceScannedAt.toISOString()
+        : null;
 
       const insertResult = await client.query(`
         INSERT INTO attendance_records (
@@ -222,9 +226,10 @@ const AttendanceService = {
           invitation_id,
           event_id,
           scanned_by,
+          scanned_at,
           attendance_status
         )
-        SELECT $1, $2, $3, $4, 'ATTENDED'
+        SELECT $1, $2, $3, $4, COALESCE($5::timestamp, CURRENT_TIMESTAMP), 'ATTENDED'
         WHERE NOT EXISTS (
           SELECT 1
           FROM attendance_records
@@ -236,7 +241,8 @@ const AttendanceService = {
         invitation.eventparticipant_id,
         invitation.invitation_id,
         eventId,
-        scannedBy
+        scannedBy,
+        scannedAtValue
       ]);
 
       if (insertResult.rowCount === 0) {

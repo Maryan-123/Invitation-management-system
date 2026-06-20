@@ -1506,9 +1506,11 @@ export default function AdminDashboardScreen() {
 
   function renderReports() {
     const summary = (report?.summary as ApiRecord | undefined) || {};
-    const analysis = (report?.attendance_analysis as ApiRecord | undefined) || {};
-    const invitationAnalysis = (report?.invitation_analysis as ApiRecord | undefined) || {};
     const lists = (report?.lists as ApiRecord | undefined) || {};
+    const participants = asArray(lists.participants);
+    const invitations = asArray(lists.invitations);
+    const attended = asArray(lists.attended);
+    const absent = asArray(lists.absent);
 
     return (
       <View style={styles.section}>
@@ -1531,20 +1533,68 @@ export default function AdminDashboardScreen() {
         </Pressable>
 
         <View style={styles.summaryGrid}>
-          <SummaryCard label="Invitations" value={summary.total_invitations || invitationAnalysis.sent} icon="email-check-outline" styles={styles} theme={theme} />
-          <SummaryCard label="Attended" value={summary.total_attended || analysis.attended} icon="account-check-outline" styles={styles} theme={theme} />
-          <SummaryCard label="Absent" value={analysis.absent} icon="account-off-outline" styles={styles} theme={theme} />
-          <SummaryCard label="Attendance %" value={analysis.percentage} icon="chart-arc" styles={styles} theme={theme} />
+          <SummaryCard label="Participants" value={summary.total_participants} icon="account-group-outline" styles={styles} theme={theme} />
+          <SummaryCard label="Total Invitations" value={summary.total_invitations} icon="ticket-confirmation-outline" styles={styles} theme={theme} />
+          <SummaryCard label="Generated" value={summary.total_invitations_generated} icon="email-multiple-outline" styles={styles} theme={theme} />
+          <SummaryCard label="Sent" value={summary.total_invitations_sent} icon="email-check-outline" styles={styles} theme={theme} />
+          <SummaryCard label="Not Sent" value={summary.total_invitations_not_sent} icon="email-clock-outline" styles={styles} theme={theme} />
+          <SummaryCard label="Attended" value={summary.total_attended} icon="account-check-outline" styles={styles} theme={theme} />
+          <SummaryCard label="Graduates Attended" value={summary.total_graduates_attended} icon="school-outline" styles={styles} theme={theme} />
+          <SummaryCard label="Guests Attended" value={summary.total_guests_attended} icon="account-heart-outline" styles={styles} theme={theme} />
+          <SummaryCard label="VIP Attended" value={summary.total_vip_guests_attended} icon="star-circle-outline" styles={styles} theme={theme} />
+          <SummaryCard label="Not Attended" value={summary.total_not_attended} icon="account-off-outline" styles={styles} theme={theme} />
         </View>
 
+        <Text style={styles.sectionTitle}>Participants</Text>
+        {participants.slice(0, 20).map((item, index) => (
+          <DataCard
+            key={`report-participant-${index}`}
+            title={findFirst(item, ['full_name', 'name', 'username'], 'Participant')}
+            subtitle={`${findFirst(item, ['participant_type', 'type'])} - ${findFirst(item, ['participant_status'], 'status')}`}
+            meta={`Seat: ${findFirst(item, ['seat_group', 'seat_number'], 'Not assigned')}`}
+            styles={styles}
+            theme={theme}
+            onView={() => openDetails('participantView', item)}
+          />
+        ))}
+
+        <Text style={styles.sectionTitle}>Invitations</Text>
+        {invitations.slice(0, 20).map((item, index) => (
+          <DataCard
+            key={`report-invitation-${index}`}
+            title={findFirst(item, ['full_name', 'name', 'username'], 'Invitation')}
+            subtitle={`${findFirst(item, ['participant_type', 'type'])} - Qty ${numberText(item.quantity)}`}
+            meta={`Send status: ${findFirst(item, ['comm_status'], 'Not sent')}`}
+            styles={styles}
+            theme={theme}
+            onView={() => openDetails('participantView', item)}
+          />
+        ))}
+
         <Text style={styles.sectionTitle}>Attended</Text>
-        {asArray(lists.attended).slice(0, 20).map((item, index) => (
-          <DataCard key={`attended-${index}`} title={findFirst(item, ['name'])} subtitle={findFirst(item, ['type'])} meta={dateText(item.time)} styles={styles} theme={theme} />
+        {attended.slice(0, 20).map((item, index) => (
+          <DataCard
+            key={`attended-${index}`}
+            title={findFirst(item, ['full_name', 'name', 'username'], 'Participant')}
+            subtitle={findFirst(item, ['participant_type', 'type'])}
+            meta={dateText(item.scanned_at || item.time)}
+            styles={styles}
+            theme={theme}
+            onView={() => openDetails('participantView', item)}
+          />
         ))}
 
         <Text style={styles.sectionTitle}>Not Attended</Text>
-        {asArray(lists.absent).slice(0, 20).map((item, index) => (
-          <DataCard key={`absent-${index}`} title={findFirst(item, ['name'])} subtitle={findFirst(item, ['type'])} styles={styles} theme={theme} />
+        {absent.slice(0, 20).map((item, index) => (
+          <DataCard
+            key={`absent-${index}`}
+            title={findFirst(item, ['full_name', 'name', 'username'], 'Participant')}
+            subtitle={findFirst(item, ['participant_type', 'type'])}
+            meta={`Invitation: ${findFirst(item, ['comm_status', 'invitation_status'], 'Not available')}`}
+            styles={styles}
+            theme={theme}
+            onView={() => openDetails('participantView', item)}
+          />
         ))}
       </View>
     );

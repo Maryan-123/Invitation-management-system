@@ -24,7 +24,8 @@ const AttendanceController = {
       const data = await AttendanceService.confirmAttendance(
         req.body.event_id,
         req.body.qr_token,
-        req.user.id
+        req.user.id,
+        req.body.scanned_at
       );
       res.json({ status: 'success', data, message: 'Eligible Attended Successfully' });
     } catch (error) {

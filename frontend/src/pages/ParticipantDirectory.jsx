@@ -472,7 +472,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950 transition-all duration-500">
       <AdminHeader
         title={title}
-        subtitle="Directory of ceremony eligible graduates and guests."
+        subtitle="Directory of assigned graduates and guests."
         setIsOpen={setIsSidebarOpen}
         user={user}
       />
@@ -480,7 +480,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
       <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden mb-8">
         <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
           <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Select Event</h2>
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Only eligible assigned participants are loaded</p>
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Assigned participants are loaded</p>
         </div>
 
         <div className="p-6 md:p-8">
@@ -555,7 +555,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                     <tr>
                       <td colSpan="5" className="py-20 text-center text-sm text-slate-400">
                         <p className="font-semibold text-base mb-1">No participants found.</p>
-                        <p className="text-xs opacity-80">Ensure eligible graduates or guests are assigned to this event.</p>
+                        <p className="text-xs opacity-80">Ensure graduates or guests are assigned to this event.</p>
                       </td>
                     </tr>
                   ) : participants.map(participant => (
@@ -565,7 +565,16 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                           <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xs font-black">
                             {getInitials(participant.full_name)}
                           </div>
-                          <span className="text-sm font-black text-slate-900 dark:text-white">{participant.full_name}</span>
+                          <div>
+                            <span className="block text-sm font-black text-slate-900 dark:text-white">{participant.full_name}</span>
+                            <span className={`inline-flex mt-1 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border ${
+                              participant.status === 'eligible'
+                                ? 'bg-accent-50 text-accent-600 border-accent-100'
+                                : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                            }`}>
+                              {participant.status === 'eligible' ? 'Eligible' : 'Non-eligible'}
+                            </span>
+                          </div>
                         </div>
                       </td>
                       <td className="px-6 md:px-8 py-5 text-sm font-bold text-slate-500 dark:text-slate-400">

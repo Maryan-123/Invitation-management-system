@@ -143,7 +143,6 @@ const ParticipantDirectoryModel = {
           FROM event_participants ep
           WHERE ep.event_id = e.id
             AND ep.type_id = $1
-            AND ep.status = 'eligible'
         )
       ORDER BY e.event_date ASC
     `;
@@ -196,7 +195,6 @@ const ParticipantDirectoryModel = {
       LEFT JOIN users u ON u.username = (${loginUsernameSql})
       WHERE ep.event_id = $1
         AND ep.type_id = $2
-        AND ep.status = 'eligible'
         ${searchSql}
       ORDER BY COALESCE(s.full_name, g.guest_name, ep.user_id) ASC
     `;
@@ -297,7 +295,6 @@ const ParticipantDirectoryModel = {
       WHERE ep.event_id = $1
         ${typeFilterSql}
         AND ep.eventparticipant_id = ${eventParticipantParam}
-        AND ep.status = 'eligible'
       LIMIT 1
     `;
     const result = await client.query(query, params);

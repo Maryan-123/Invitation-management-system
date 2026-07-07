@@ -2,50 +2,57 @@ import React from 'react';
 
 const AdminHeader = ({ title, subtitle, setIsOpen, user, children }) => {
   return (
-    <header className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-6 px-1 py-4 md:py-6">
-      <div className="flex items-center space-x-6">
-        {/* Mobile Toggle */}
-        <button 
+    <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2 pb-5 border-b border-zinc-200 dark:border-zinc-800">
+
+      <div className="flex items-center gap-4">
+        {/* Mobile sidebar toggle */}
+        <button
           onClick={() => setIsOpen(true)}
-          className="lg:hidden p-3 rounded-lg bg-white dark:bg-primary border border-slate-200 dark:border-slate-800 text-slate-500 shadow-sm hover:text-secondary transition-colors active:scale-[0.99]"
+          className="lg:hidden p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-primary dark:hover:text-primary hover:border-primary/30 transition-colors"
         >
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16m-7 6h7" />
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16m-7 6h7" />
           </svg>
         </button>
 
-        <div className="flex flex-col">
-          <div className="flex items-center space-x-2">
-            <h1 className="text-3xl font-bold tracking-tight text-primary dark:text-white">
+        {/* Title block */}
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
               {title}
             </h1>
-            <div className="w-1.5 h-1.5 bg-secondary rounded-full mt-2"></div>
+            <span className="w-1.5 h-1.5 rounded-full bg-secondary mt-0.5 flex-shrink-0" />
           </div>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
-            {subtitle}
-          </p>
+          {subtitle && (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 font-normal">
+              {subtitle}
+            </p>
+          )}
         </div>
       </div>
 
-      <div className="flex items-center space-x-4">
-        {/* Action button if provided */}
+      <div className="flex items-center gap-3">
+        {/* Slot for action buttons passed as children */}
         {children && (
-          <div className="hidden sm:block">
+          <div className="hidden sm:flex items-center gap-3">
             {children}
           </div>
         )}
 
-        {/* User Profile Summary */}
-        <div className="hidden md:flex items-center space-x-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 py-2 pl-5 pr-2 rounded-[1.5rem] shadow-sm hover:border-slate-200 dark:hover:border-slate-700 transition-all group">
-          <div className="flex flex-col items-end">
-             <span className="text-[11px] font-black text-slate-900 dark:text-white leading-none mb-1 tracking-tight">
-                {user?.username || 'Administrator'}
-             </span>
-             <span className="text-[9px] font-bold text-secondary dark:text-secondary uppercase tracking-widest opacity-90">
-                Active Session
-             </span>
+        {/* User badge */}
+        <div className="hidden md:flex items-center gap-2.5 pl-4 pr-3 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
+          <div className="text-right">
+            <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 leading-tight">
+              {user?.username || 'Administrator'}
+            </p>
+            <div className="flex items-center justify-end gap-1 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-secondary flex-shrink-0" />
+              <span className="text-[9px] font-bold text-secondary uppercase tracking-widest">
+                Active
+              </span>
+            </div>
           </div>
-          <div className="w-10 h-10 bg-primary dark:bg-slate-800 rounded-lg flex items-center justify-center text-secondary font-black text-sm border border-slate-200 dark:border-slate-700">
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
             {user?.username?.[0]?.toUpperCase() || 'A'}
           </div>
         </div>

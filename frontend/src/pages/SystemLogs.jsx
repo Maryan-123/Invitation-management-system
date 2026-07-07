@@ -8,13 +8,13 @@ import { logService } from '../services/api';
 
 const ActionBadge = ({ type }) => {
   const styles = {
-    USER_LOGIN: 'bg-slate-50 text-primary dark:bg-primary/30 dark:text-primary',
+    USER_LOGIN: 'bg-slate-50 text-primary dark:bg-zinc-950/30 dark:text-primary',
     EVENT_CREATED: 'bg-secondary/10 text-secondary dark:bg-secondary/30 dark:text-secondary',
     EVENT_UPDATED: 'bg-secondary/10 text-secondary dark:bg-secondary/30 dark:text-secondary',
     INVITATION_RESENT: 'bg-secondary/10 text-secondary dark:bg-secondary/30 dark:text-secondary',
     ATTENDANCE_SCANNED: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-950/30 dark:text-cyan-400',
     USER_PASSWORD_RESET: 'bg-secondary/10 text-secondary dark:bg-secondary/30 dark:text-secondary',
-    DEFAULT: 'bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+    DEFAULT: 'bg-slate-50 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
   };
 
   return (
@@ -58,7 +58,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
   const totalPages = Math.ceil(total / limit);
 
   return (
-    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-zinc-950">
       <AdminHeader 
         title="System Logs" 
         subtitle="Track and audit all administrative actions across the platform." 
@@ -74,13 +74,13 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
             placeholder="Search logs by action or description..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-            className="w-full pl-12 pr-4 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
+            className="w-full pl-12 pr-4 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
           />
         </div>
         <div className="flex items-center space-x-3">
           <button 
             onClick={loadLogs}
-            className="p-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500 hover:text-primary transition-all shadow-sm"
+            className="p-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 text-slate-500 hover:text-primary transition-all shadow-sm"
           >
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -98,11 +98,11 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
+      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-100 dark:border-zinc-800 shadow-premium overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-slate-800">
+              <tr className="border-b border-slate-100 dark:border-zinc-800">
                 <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Timestamp</th>
                 <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Actor</th>
                 <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Action Type</th>
@@ -113,14 +113,14 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
               {loading && logs.length === 0 ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
-                    <td colSpan="4" className="px-8 py-6"><div className="h-4 bg-slate-100 dark:bg-slate-800 rounded-full w-full"></div></td>
+                    <td colSpan="4" className="px-8 py-6"><div className="h-4 bg-slate-100 dark:bg-zinc-800 rounded-full w-full"></div></td>
                   </tr>
                 ))
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan="4" className="px-8 py-20 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center">
-                      <div className="w-16 h-16 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-center mb-4">
+                      <div className="w-16 h-16 rounded-xl bg-slate-50 dark:bg-zinc-800/60 flex items-center justify-center mb-4">
                         <Activity className="text-slate-300" size={32} />
                       </div>
                       <p className="font-semibold text-base mb-1">No logs found.</p>
@@ -133,14 +133,14 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
                   <td className="px-8 py-5">
                     <div className="flex items-center space-x-3">
                       <Clock size={14} className="text-slate-400" />
-                      <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                      <span className="text-xs font-bold text-slate-600 dark:text-zinc-300">
                         {new Date(log.created_at).toLocaleString()}
                       </span>
                     </div>
                   </td>
                   <td className="px-8 py-5">
                     <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-primary/20 flex items-center justify-center text-primary dark:text-primary font-black text-[10px]">
+                      <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-zinc-950/20 flex items-center justify-center text-primary dark:text-primary font-black text-[10px]">
                         {log.actor_name?.[0] || 'S'}
                       </div>
                       <div>
@@ -165,7 +165,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-8 py-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="px-8 py-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
             <p className="text-xs font-bold text-slate-400">
               Showing <span className="text-slate-900 dark:text-white">{page * limit + 1}</span> to <span className="text-slate-900 dark:text-white">{Math.min((page + 1) * limit, total)}</span> of <span className="text-slate-900 dark:text-white">{total}</span> logs
             </p>
@@ -173,7 +173,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
               <button
                 onClick={() => setPage(p => Math.max(0, p - 1))}
                 disabled={page === 0}
-                className="p-2 rounded-xl border border-slate-100 dark:border-slate-800 disabled:opacity-50 transition-all hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="p-2 rounded-xl border border-slate-100 dark:border-zinc-800 disabled:opacity-50 transition-all hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 <ChevronLeft size={18} />
               </button>
@@ -193,7 +193,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
                     className={`w-10 h-10 rounded-xl text-xs font-black transition-all ${
                       page === pageNum 
                         ? 'bg-primary text-white shadow-lg shadow-primary/20' 
-                        : 'border border-slate-100 dark:border-slate-800 text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                        : 'border border-slate-100 dark:border-zinc-800 text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     {pageNum + 1}
@@ -203,7 +203,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
               <button
                 onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
                 disabled={page === totalPages - 1}
-                className="p-2 rounded-xl border border-slate-100 dark:border-slate-800 disabled:opacity-50 transition-all hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="p-2 rounded-xl border border-slate-100 dark:border-zinc-800 disabled:opacity-50 transition-all hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 <ChevronRight size={18} />
               </button>

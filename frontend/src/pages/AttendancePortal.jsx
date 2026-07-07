@@ -14,7 +14,7 @@ const formatDateTime = (value) => {
 };
 
 const Detail = ({ label, value }) => (
-  <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+  <div className="p-4 rounded-lg bg-slate-50 dark:bg-zinc-800/70 border border-slate-100 dark:border-zinc-800">
     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{label}</p>
     <p className="text-sm font-black text-slate-900 dark:text-white">{value || 'Not available'}</p>
   </div>
@@ -23,7 +23,7 @@ const Detail = ({ label, value }) => (
 const ReportTable = ({ rows }) => (
   <div className="overflow-x-auto">
     <table className="w-full text-left">
-      <thead className="bg-slate-50 dark:bg-slate-800/40">
+      <thead className="bg-slate-50 dark:bg-zinc-800/40">
         <tr>
           <th className="px-5 py-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Name</th>
           <th className="px-5 py-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Type</th>
@@ -186,8 +186,8 @@ const AttendancePortal = () => {
   ].filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== '') : [];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      <header className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-slate-100">
+      <header className="bg-white dark:bg-zinc-900 border-b border-slate-100 dark:border-zinc-800">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary">Attendance Portal</p>
@@ -201,8 +201,8 @@ const AttendancePortal = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-10 space-y-8">
-        <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
-          <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
+        <section className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-100 dark:border-zinc-800 shadow-premium overflow-hidden">
+          <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
             <h2 className="text-xl font-black tracking-tight">Select Event</h2>
           </div>
           <div className="p-6 sm:p-8">
@@ -210,7 +210,7 @@ const AttendancePortal = () => {
               value={selectedEventId}
               onChange={(event) => setSelectedEventId(event.target.value)}
               disabled={loadingEvents}
-              className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+              className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none"
             >
               <option value="">{loadingEvents ? 'Loading active events...' : 'Select an event'}</option>
               {events.map(event => (
@@ -228,7 +228,7 @@ const AttendancePortal = () => {
         {selectedEventId && (
           <>
             <section className="grid lg:grid-cols-[420px_1fr] gap-8">
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium p-6 sm:p-8">
+              <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-100 dark:border-zinc-800 shadow-premium p-6 sm:p-8">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-2">Selected Event</p>
                 <h2 className="text-2xl font-black mb-6">{selectedEvent?.event_name || 'Event'}</h2>
                 <form onSubmit={validateScan} className="space-y-4">
@@ -239,7 +239,7 @@ const AttendancePortal = () => {
                       value={qrToken}
                       onChange={(event) => setQrToken(event.target.value)}
                       placeholder="Scan or paste QR token"
-                      className="w-full px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+                      className="w-full px-5 py-4 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none"
                     />
                   </label>
                   <button
@@ -252,8 +252,8 @@ const AttendancePortal = () => {
                 </form>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
-                <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
+              <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-100 dark:border-zinc-800 shadow-premium overflow-hidden">
+                <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
                   <h2 className="text-xl font-black tracking-tight">Attendance Dashboard</h2>
                 </div>
                 <div className="p-6 sm:p-8">
@@ -271,8 +271,8 @@ const AttendancePortal = () => {
               </div>
             </section>
 
-            <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
-              <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
+            <section className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-100 dark:border-zinc-800 shadow-premium overflow-hidden">
+              <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
                 <h2 className="text-xl font-black tracking-tight">Attendance List</h2>
               </div>
               <ReportTable rows={attendanceList.map(row => ({
@@ -282,8 +282,8 @@ const AttendancePortal = () => {
               }))} />
             </section>
 
-            <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium overflow-hidden">
-              <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
+            <section className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-100 dark:border-zinc-800 shadow-premium overflow-hidden">
+              <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
                 <h2 className="text-xl font-black tracking-tight">Detailed Reports</h2>
                 <div className="mt-5 flex flex-wrap gap-3">
                   {[
@@ -299,7 +299,7 @@ const AttendancePortal = () => {
                       className={`px-4 py-2.5 rounded-lg text-[11px] font-black uppercase tracking-widest border ${
                         activeList === key
                           ? 'bg-primary text-white border-primary'
-                          : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'
+                          : 'bg-white dark:bg-zinc-800 text-slate-500 border-slate-200 dark:border-zinc-700'
                       }`}
                     >
                       {label}
@@ -315,8 +315,8 @@ const AttendancePortal = () => {
 
       {pendingScan && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
-          <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium overflow-hidden">
-            <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
+          <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-premium overflow-hidden">
+            <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
               <h2 className="text-2xl font-black text-secondary">Eligible Attended Successfully</h2>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-2">Confirm to save attendance</p>
             </div>
@@ -338,7 +338,7 @@ const AttendancePortal = () => {
                 <button 
                   type="button" 
                   onClick={() => setPendingScan(null)} 
-                  className="px-6 py-3.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                  className="px-6 py-3.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                 >
                   Cancel
                 </button>

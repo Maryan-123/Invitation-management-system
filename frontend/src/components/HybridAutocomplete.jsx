@@ -71,7 +71,7 @@ const HybridAutocomplete = ({
   return (
     <div ref={wrapperRef} className="relative w-full group">
       {label && (
-        <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5 transition-colors group-focus-within:text-primary">
+        <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-zinc-500 mb-1.5 transition-colors group-focus-within:text-primary">
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
         </label>
@@ -85,8 +85,8 @@ const HybridAutocomplete = ({
           onFocus={() => setIsOpen(true)}
           disabled={disabled}
           placeholder={placeholder}
-          className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
-            error ? 'border-red-400' : 'border-slate-200 dark:border-slate-700'
+          className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-zinc-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
+            error ? 'border-red-400' : 'border-slate-200 dark:border-zinc-700'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-text'}`}
         />
         
@@ -97,14 +97,14 @@ const HybridAutocomplete = ({
         </div>
 
         {isOpen && !disabled && (
-          <div className="absolute z-[110] w-full mt-2 py-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg shadow-premium animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto custom-scrollbar">
+          <div className="absolute z-[110] w-full mt-2 py-2 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg shadow-premium animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto custom-scrollbar">
             {filteredOptions.length > 0 ? (
               filteredOptions.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => handleOptionSelect(opt)}
-                  className="w-full text-left px-4 py-3 text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-primary/10 hover:text-primary transition-all flex items-center justify-between group/opt"
+                  className="w-full text-left px-4 py-3 text-sm font-bold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-primary/10 hover:text-primary transition-all flex items-center justify-between group/opt"
                 >
                   {opt.name}
                   <span className="opacity-0 group-hover/opt:opacity-100 text-[0.6rem] font-black uppercase tracking-widest text-primary">Select</span>

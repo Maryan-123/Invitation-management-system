@@ -220,14 +220,14 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
     }
 
     const labelEl = (
-      <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5">
+      <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-zinc-500 mb-1.5">
         {field.label}
         {field.required && <span className="text-red-500 ml-1">*</span>}
       </label>
     );
 
-    const inputClass = `w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
-      err ? 'border-red-400' : 'border-slate-200 dark:border-slate-700'
+    const inputClass = `w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-zinc-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
+      err ? 'border-red-400' : 'border-slate-200 dark:border-zinc-700'
     }`;
 
     // Boolean fields (has_finance_issue, has_exam_issue)
@@ -377,7 +377,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
               Fill in details and add to staging list
             </p>
           </div>
-          <span className="px-4 py-2 bg-slate-50 dark:bg-primary/20 text-primary text-[0.6rem] font-black uppercase tracking-widest rounded-full border border-primary-100 dark:border-primary/40">
+          <span className="px-4 py-2 bg-slate-50 dark:bg-zinc-950/20 text-primary text-[0.6rem] font-black uppercase tracking-widest rounded-full border border-primary-100 dark:border-primary/40">
             {stagedEntries.length} Staged
           </span>
         </div>
@@ -400,7 +400,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
       {/* Staged Entries Preview */}
       {stagedEntries.length > 0 && (
         <div className="space-y-3">
-          <p className="text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+          <p className="text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-zinc-500">
             Staging List — {stagedEntries.length} {stagedEntries.length === 1 ? 'Entry' : 'Entries'}
           </p>
           <div className="max-h-52 overflow-y-auto custom-scrollbar space-y-2">

@@ -98,24 +98,24 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:p-10 bg-slate-900/40 backdrop-blur-sm transition-all duration-300">
-      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-premium border border-slate-100 dark:border-slate-800 flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 w-full max-w-4xl max-h-[85vh]">
+      <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-premium border border-slate-100 dark:border-zinc-800 flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 w-full max-w-4xl max-h-[85vh]">
         
         {/* Modal Header */}
-        <div className="px-8 py-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-slate-900">
+        <div className="px-8 py-6 border-b border-slate-100 dark:border-zinc-800 flex justify-between items-center bg-white dark:bg-zinc-900">
           <div className="flex items-center space-x-4">
              <div className="w-1.5 h-10 bg-primary rounded-full"></div>
              <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-none mb-1.5">
                   Event Attendance Staff
                 </h2>
-                <p className="text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em]">
+                <p className="text-[0.65rem] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em]">
                   Event: {event.event_name}
                 </p>
              </div>
           </div>
           <button 
             onClick={onClose}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/20 transition-all border border-transparent hover:border-secondary/20"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-zinc-800 text-slate-400 hover:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/20 transition-all border border-transparent hover:border-secondary/20"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -124,7 +124,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
         </div>
 
         {/* Tab Navigation & Search */}
-        <div className="px-8 py-4 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="px-8 py-4 bg-white dark:bg-zinc-900 border-b border-slate-100 dark:border-zinc-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex space-x-6">
             <button
               onClick={() => setActiveTab('list')}
@@ -154,7 +154,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search staff..."
-              className="w-full px-4 py-2 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:border-primary transition-colors"
+              className="w-full px-4 py-2 text-xs font-bold bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg outline-none focus:border-primary transition-colors"
             />
           </div>
         </div>
@@ -170,13 +170,13 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
 
           {!loading && activeTab === 'list' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="overflow-x-auto border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium">
+              <div className="overflow-x-auto border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 dark:bg-slate-800/50">
-                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Staff Member</th>
-                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Contact Details</th>
-                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800 text-right">Actions</th>
+                    <tr className="bg-slate-50 dark:bg-zinc-800/50">
+                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-zinc-800">Staff Member</th>
+                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-zinc-800">Contact Details</th>
+                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-zinc-800 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
@@ -196,7 +196,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
                         <tr key={staff.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all group">
                           <td className="px-6 py-5">
                             <div className="flex items-center space-x-4">
-                              <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-slate-500 font-bold text-[0.7rem] uppercase">
+                              <div className="w-10 h-10 bg-slate-100 dark:bg-zinc-800 rounded-xl flex items-center justify-center text-slate-500 font-bold text-[0.7rem] uppercase">
                                 {staff.fullname?.[0] || staff.username?.[0] || 'S'}
                               </div>
                               <div className="flex flex-col">
@@ -230,15 +230,15 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
 
           {!loading && activeTab === 'assign' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 flex flex-col h-full">
-              <div className="overflow-x-auto border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium mb-6 flex-1">
+              <div className="overflow-x-auto border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium mb-6 flex-1">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 dark:bg-slate-800/50">
-                      <th className="px-6 py-4 w-12 text-center border-b border-slate-100 dark:border-slate-800">
+                    <tr className="bg-slate-50 dark:bg-zinc-800/50">
+                      <th className="px-6 py-4 w-12 text-center border-b border-slate-100 dark:border-zinc-800">
                         Select
                       </th>
-                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Staff Member</th>
-                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Contact Details</th>
+                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-zinc-800">Staff Member</th>
+                      <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-zinc-800">Contact Details</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
@@ -266,7 +266,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
                           </td>
                           <td className="px-6 py-5">
                             <div className="flex items-center space-x-4">
-                              <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-slate-500 font-bold text-[0.7rem] uppercase">
+                              <div className="w-10 h-10 bg-slate-100 dark:bg-zinc-800 rounded-xl flex items-center justify-center text-slate-500 font-bold text-[0.7rem] uppercase">
                                 {staff.fullname?.[0] || staff.username?.[0] || 'S'}
                               </div>
                               <div className="flex flex-col">
@@ -305,7 +305,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
         </div>
 
         {/* Footer */}
-        <div className="px-8 py-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex justify-center">
+        <div className="px-8 py-4 bg-slate-50 dark:bg-zinc-900 border-t border-slate-100 dark:border-zinc-800 flex justify-center">
            <p className="text-[0.6rem] font-bold text-slate-300 dark:text-slate-600 uppercase tracking-[0.4em]">Official Ceremony staff directory</p>
         </div>
       </div>

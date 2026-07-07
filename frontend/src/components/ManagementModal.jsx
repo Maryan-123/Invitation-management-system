@@ -39,7 +39,7 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60  transition-all duration-500">
-      <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-xl shadow-premium border border-slate-200 dark:border-slate-800 flex flex-col animate-in zoom-in-95 fade-in duration-500 overflow-hidden">
+      <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-xl shadow-premium border border-slate-200 dark:border-zinc-800 flex flex-col animate-in zoom-in-95 fade-in duration-500 overflow-hidden">
         
         {/* Modern Header */}
         <div className="p-10 pb-6">
@@ -54,7 +54,7 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                 <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
                   Ceremony Setup
                 </h2>
-                <p className="text-[0.7rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mt-1">
+                <p className="text-[0.7rem] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em] mt-1">
                    Event: {event?.event_name}
                 </p>
               </div>
@@ -73,7 +73,7 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
 
         {/* Progress Tracker */}
         <div className="px-10 mb-8">
-           <div className="flex items-center space-x-4 h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+           <div className="flex items-center space-x-4 h-1 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
               <div className={`h-full bg-primary transition-all duration-700 ${step === 1 ? 'w-1/2' : 'w-full'}`}></div>
            </div>
            <div className="flex justify-between mt-3">
@@ -86,7 +86,7 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
         <div className="px-10 py-4 flex-1">
           {step === 1 ? (
             <div className="animate-in slide-in-from-right-8 duration-500">
-               <div className="bg-slate-50 dark:bg-primary/10 p-8 rounded-xl border border-primary-100 dark:border-primary/50 mb-8">
+               <div className="bg-slate-50 dark:bg-zinc-950/10 p-8 rounded-xl border border-primary-100 dark:border-primary/50 mb-8">
                   <h3 className="text-lg font-bold text-primary dark:text-slate-50 mb-3 flex items-center">
                     <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -99,11 +99,11 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                </div>
                
                <div className="grid grid-cols-2 gap-4">
-                  <div className="card-modern p-6 bg-slate-50 dark:bg-slate-800/20 border-dashed border-2">
+                  <div className="card-modern p-6 bg-slate-50 dark:bg-zinc-800/20 border-dashed border-2">
                      <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mb-1">Target Pool</p>
                      <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter">Event Eligible</p>
                   </div>
-                  <div className="card-modern p-6 bg-slate-50 dark:bg-slate-800/20 border-dashed border-2">
+                  <div className="card-modern p-6 bg-slate-50 dark:bg-zinc-800/20 border-dashed border-2">
                      <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mb-1">Category</p>
                      <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter text-primary">Graduates First</p>
                   </div>
@@ -116,7 +116,7 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                     <label className="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest mb-2 block ml-1">Batch Name</label>
                     <input 
                       type="text"
-                      className="w-full bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 p-4 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold placeholder:text-slate-300"
+                      className="w-full bg-slate-50 dark:bg-zinc-800 border-2 border-slate-100 dark:border-zinc-700 p-4 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold placeholder:text-slate-300"
                       placeholder="Enter batch name..."
                       value={batchName}
                       onChange={(e) => setBatchName(e.target.value)}
@@ -130,7 +130,7 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                         </svg>
                      </div>
                      <div>
-                        <p className="text-sm font-bold text-secondary dark:text-slate-500">Seats Ready</p>
+                        <p className="text-sm font-bold text-secondary dark:text-zinc-500">Seats Ready</p>
                         <p className="text-[0.7rem] text-secondary dark:text-secondary/80 font-medium">{seatingStats?.assigned || 'Calculated'} people were placed by GPA order.</p>
                      </div>
                   </div>
@@ -166,7 +166,7 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                <button 
                 onClick={() => setStep(1)}
                 disabled={isProcessing}
-                className="w-1/3 h-16 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-[1.5rem] font-bold text-sm uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center"
+                className="w-1/3 h-16 bg-slate-100 dark:bg-zinc-800 text-slate-500 rounded-[1.5rem] font-bold text-sm uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center"
                >
                  Back
                </button>

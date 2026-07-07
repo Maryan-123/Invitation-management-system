@@ -89,11 +89,11 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
   };
 
   return (
-    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-zinc-950">
       <AdminHeader title="Sent Invitations" subtitle="Track sent invitation details and manage event capacity." setIsOpen={setIsSidebarOpen} user={user} />
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden mb-8">
-        <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
+      <section className="bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium overflow-hidden mb-8">
+        <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
           <h2 className="text-xl font-black text-slate-900 dark:text-white">Select Event</h2>
         </div>
         <div className="p-6 md:p-8">
@@ -101,7 +101,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -117,8 +117,8 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
       {message && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{message}</div>}
 
       {selectedEventId && (
-        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden">
-          <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <section className="bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium overflow-hidden">
+          <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
               <h2 className="text-2xl font-black text-slate-900 dark:text-white">{selectedEvent?.event_name || 'Event Invitations'}</h2>
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">
@@ -132,7 +132,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-slate-50 dark:bg-slate-800/40">
+                <thead className="bg-slate-50 dark:bg-zinc-800/40">
                   <tr>
                     <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Name</th>
                     <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Role</th>

@@ -32,7 +32,7 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+      <div className="bg-slate-50 dark:bg-zinc-900/50 p-6 rounded-xl border border-slate-200 dark:border-zinc-800">
         <div className="flex items-center justify-between mb-6">
           <h4 className="text-[0.7rem] font-black text-slate-400 uppercase tracking-[0.2em]">Seating Architecture Builder</h4>
           <button 
@@ -46,13 +46,13 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
 
         <div className="space-y-4">
           {groups.map((group, index) => (
-            <div key={index} className="grid grid-cols-12 gap-4 items-end bg-white dark:bg-slate-950 p-4 rounded-lg border border-slate-100 dark:border-slate-800 group transition-all hover:border-primary/30">
+            <div key={index} className="grid grid-cols-12 gap-4 items-end bg-white dark:bg-zinc-950 p-4 rounded-lg border border-slate-100 dark:border-zinc-800 group transition-all hover:border-primary/30">
               <div className="col-span-4 space-y-1">
                 <label className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-widest ml-1">Group Name</label>
                 <input 
                   type="text" 
                   placeholder="e.g. VIP Section"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full bg-slate-50 dark:bg-zinc-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
                   value={group.name}
                   onChange={(e) => handleChange(index, 'name', e.target.value)}
                 />
@@ -60,7 +60,7 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
               <div className="col-span-3 space-y-1">
                 <label className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-widest ml-1">Target</label>
                 <select 
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full bg-slate-50 dark:bg-zinc-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
                   value={group.target_type}
                   onChange={(e) => handleChange(index, 'target_type', e.target.value)}
                 >
@@ -74,7 +74,7 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
                 <input 
                   type="number" 
                   placeholder="0"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full bg-slate-50 dark:bg-zinc-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
                   value={group.quantity}
                   onChange={(e) => handleChange(index, 'quantity', e.target.value)}
                 />
@@ -100,7 +100,7 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
       <div className="flex space-x-4">
         <button 
           onClick={onCancel}
-          className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-slate-200 transition-all"
+          className="flex-1 py-4 bg-slate-100 dark:bg-zinc-800 text-slate-500 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-slate-200 transition-all"
         >
           Cancel
         </button>

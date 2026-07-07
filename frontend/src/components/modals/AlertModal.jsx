@@ -57,12 +57,12 @@ const AlertModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4 overflow-y-auto outline-none focus:outline-none">
       {/* Backdrop */}
       <div 
-        className={`fixed inset-0 bg-slate-900/50 dark:bg-slate-900/80  transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+        className={`fixed inset-0 bg-slate-900/50 dark:bg-zinc-900/80  transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
         onClick={onClose}
       ></div>
 
       {/* Modal */}
-      <div className={`relative w-full max-w-sm p-6 my-8 mx-auto bg-white dark:bg-slate-900 rounded-lg shadow-premium border border-slate-100 dark:border-slate-800 transition-all duration-300 transform ${isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4'}`}>
+      <div className={`relative w-full max-w-sm p-6 my-8 mx-auto bg-white dark:bg-zinc-900 rounded-lg shadow-premium border border-slate-100 dark:border-zinc-800 transition-all duration-300 transform ${isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4'}`}>
         <div className="flex flex-col items-center text-center">
           {icons[type] || icons['Success']}
           
@@ -70,7 +70,7 @@ const AlertModal = ({
             {title}
           </h3>
           
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+          <p className="text-sm text-slate-500 dark:text-zinc-400 mb-6">
             {message}
           </p>
           
@@ -78,7 +78,7 @@ const AlertModal = ({
             {(type === 'Confirmation' || type === 'Warning') && (
               <button
                 onClick={onClose}
-                className="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors"
+                className="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-slate-700 transition-colors"
               >
                 {cancelText}
               </button>

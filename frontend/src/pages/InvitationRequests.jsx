@@ -14,7 +14,7 @@ const formatDateTime = (value) => {
 };
 
 const Detail = ({ label, value }) => (
-  <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+  <div className="p-4 rounded-lg bg-slate-50 dark:bg-zinc-800/60">
     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{label}</p>
     <p className="text-sm font-black text-slate-900 dark:text-white">{value || 'Not available'}</p>
   </div>
@@ -63,13 +63,13 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
 
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
-      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium">
-        <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800">
+      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-premium">
+        <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-zinc-800">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Invitation Request</h2>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Full request details</p>
           </div>
-          <button type="button" onClick={onClose} className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500">X</button>
+          <button type="button" onClick={onClose} className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-zinc-800 text-slate-500">X</button>
         </div>
 
         {loading ? (
@@ -117,7 +117,7 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
                   >
                     {saving ? 'Sending...' : 'Send Invitation'}
                   </button>
-                  <button type="button" onClick={onClose} className="px-6 py-3.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+                  <button type="button" onClick={onClose} className="px-6 py-3.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</button>
                 </div>
               </>
             )}
@@ -184,11 +184,11 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
   );
 
   return (
-    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-zinc-950">
       <AdminHeader title="Invitation Requests" subtitle="Review and approve additional invitation requests." setIsOpen={setIsSidebarOpen} user={user} />
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden mb-8">
-        <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
+      <section className="bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium overflow-hidden mb-8">
+        <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
           <h2 className="text-xl font-black text-slate-900 dark:text-white">Select Event</h2>
         </div>
         <div className="p-6 md:p-8">
@@ -196,7 +196,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -210,8 +210,8 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
       {message && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{message}</div>}
 
       {selectedEventId && (
-        <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden">
-          <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
+        <section className="bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium overflow-hidden">
+          <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
             <h2 className="text-2xl font-black text-slate-900 dark:text-white">{selectedEvent?.event_name || 'Requests'}</h2>
           </div>
 
@@ -220,7 +220,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-slate-50 dark:bg-slate-800/40">
+                <thead className="bg-slate-50 dark:bg-zinc-800/40">
                   <tr>
                     <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Request Sender</th>
                     <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Requested Person</th>

@@ -43,16 +43,16 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40  transition-all duration-300">
-      <div className="bg-white dark:bg-slate-900 w-full max-w-3xl rounded-xl shadow-premium border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300 overflow-hidden">
+      <div className="bg-white dark:bg-zinc-900 w-full max-w-3xl rounded-xl shadow-premium border border-slate-200 dark:border-zinc-800 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300 overflow-hidden">
         
         {/* Header */}
-        <div className="p-8 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 ">
+        <div className="p-8 border-b border-slate-100 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 ">
           <div className="flex justify-between items-start mb-6">
             <div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                 Assign Invitations
               </h2>
-              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">
+              <p className="text-xs font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-widest mt-1">
                 Event: {event?.event_name || 'General Ceremony'}
               </p>
             </div>
@@ -72,7 +72,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
               <input
                 type="text"
                 placeholder="Search people by name..."
-                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 pl-12 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-medium"
+                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 p-3.5 pl-12 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-medium"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -89,7 +89,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
                   className={`px-4 py-1.5 rounded-lg text-[0.65rem] font-bold uppercase tracking-wider transition-all border ${
                     activeCategory === cat 
                       ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' 
-                      : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700 hover:border-primary/50'
+                      : 'bg-white dark:bg-zinc-800 text-slate-500 border-slate-200 dark:border-zinc-700 hover:border-primary/50'
                   }`}
                 >
                   {cat}s
@@ -129,15 +129,15 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
                 onClick={() => togglePerson(person.id)}
                 className={`p-4 rounded-lg border transition-all cursor-pointer flex items-center justify-between group ${
                   selectedPeople.includes(person.id)
-                    ? 'bg-slate-50 dark:bg-primary/10 border-primary-200 dark:border-primary'
-                    : 'bg-slate-50 dark:bg-slate-800/30 border-slate-100 dark:border-slate-800/50 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-200 shadow-sm'
+                    ? 'bg-slate-50 dark:bg-zinc-950/10 border-primary-200 dark:border-primary'
+                    : 'bg-slate-50 dark:bg-zinc-800/30 border-slate-100 dark:border-zinc-800/50 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-200 shadow-sm'
                 }`}
               >
                 <div className="flex items-center space-x-4">
                   <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm transition-colors ${
                     selectedPeople.includes(person.id) 
                       ? 'bg-primary text-white' 
-                      : 'bg-white dark:bg-slate-800 text-slate-400 border border-slate-100 dark:border-slate-700'
+                      : 'bg-white dark:bg-zinc-800 text-slate-400 border border-slate-100 dark:border-zinc-700'
                   }`}>
                     {person.name[0]}
                   </div>
@@ -152,7 +152,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
                 <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${
                   selectedPeople.includes(person.id)
                     ? 'bg-primary border-primary'
-                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                    : 'bg-white dark:bg-zinc-800 border-slate-200 dark:border-zinc-700'
                 }`}>
                   {selectedPeople.includes(person.id) && (
                     <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -164,7 +164,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
             ))}
 
             {filteredPeople.length === 0 && (
-              <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/20 rounded-xl border-2 border-dashed border-slate-100 dark:border-slate-800">
+              <div className="text-center py-20 bg-slate-50 dark:bg-zinc-800/20 rounded-xl border-2 border-dashed border-slate-100 dark:border-zinc-800">
                  <p className="text-slate-400 font-bold uppercase text-[0.65rem] tracking-widest">No people found</p>
               </div>
             )}
@@ -172,7 +172,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
         </div>
 
         {/* Footer */}
-        <div className="px-8 py-6 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div className="px-8 py-6 bg-slate-50 dark:bg-zinc-900/50 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
           <div className="flex flex-col">
             <span className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-none">{selectedPeople.length}</span>
             <span className="text-[0.6rem] text-slate-400 font-bold uppercase tracking-widest mt-1">Selected</span>
@@ -184,14 +184,14 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
               className={`px-8 py-3 rounded-xl font-bold text-sm transition-all active:scale-[0.98] shadow-lg ${
                 selectedPeople.length > 0 
                   ? 'bg-primary text-white shadow-primary/25 hover:bg-primary' 
-                  : 'bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-500 cursor-not-allowed shadow-none'
+                  : 'bg-slate-200 text-slate-400 dark:bg-zinc-800 dark:text-zinc-500 cursor-not-allowed shadow-none'
               }`}
             >
               Send Invitations
             </button>
             <button
               onClick={onClose}
-              className="px-6 py-3 rounded-xl text-slate-600 dark:text-slate-300 font-bold text-sm bg-white dark:bg-slate-800 hover:bg-slate-100 transition-all border border-slate-200 dark:border-slate-700"
+              className="px-6 py-3 rounded-xl text-slate-600 dark:text-zinc-300 font-bold text-sm bg-white dark:bg-zinc-800 hover:bg-slate-100 transition-all border border-slate-200 dark:border-zinc-700"
             >
               Cancel
             </button>

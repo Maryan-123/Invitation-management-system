@@ -89,17 +89,17 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60  animate-in fade-in duration-300">
-      <div className="bg-white dark:bg-slate-950 w-full max-w-lg rounded-xl shadow-premium border border-white/20 overflow-hidden animate-in zoom-in-95 duration-300">
+      <div className="bg-white dark:bg-zinc-950 w-full max-w-lg rounded-xl shadow-premium border border-white/20 overflow-hidden animate-in zoom-in-95 duration-300">
         
         {/* Header */}
-        <div className="px-10 py-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
+        <div className="px-10 py-8 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between bg-slate-50 dark:bg-zinc-900/50">
           <div>
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight uppercase italic">
               Event <span className="text-primary">Transfer</span>
             </h2>
             <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">Move participant to another event</p>
           </div>
-          <button onClick={onClose} className="p-2.5 bg-white dark:bg-slate-800 rounded-xl text-slate-400 hover:text-secondary transition-colors shadow-sm border border-slate-100 dark:border-slate-700">
+          <button onClick={onClose} className="p-2.5 bg-white dark:bg-zinc-800 rounded-xl text-slate-400 hover:text-secondary transition-colors shadow-sm border border-slate-100 dark:border-zinc-700">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor font-bold">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -108,9 +108,9 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
 
         {/* Content */}
         <div className="p-10 space-y-8">
-          <div className="bg-slate-50 dark:bg-primary/10 p-6 rounded-xl border border-primary-100/50 dark:border-primary/10">
+          <div className="bg-slate-50 dark:bg-zinc-950/10 p-6 rounded-xl border border-primary-100/50 dark:border-primary/10">
             <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-white dark:bg-slate-900 rounded-lg flex items-center justify-center text-primary shadow-sm">
+              <div className="w-12 h-12 bg-white dark:bg-zinc-900 rounded-lg flex items-center justify-center text-primary shadow-sm">
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
@@ -126,7 +126,7 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
             <label className="text-[0.65rem] font-bold text-slate-500 uppercase tracking-[0.2em] ml-2">New Event</label>
             <div className="relative group">
               <select 
-                className="w-full bg-slate-50 dark:bg-slate-900/50 p-5 rounded-lg text-slate-900 dark:text-white font-bold outline-none border border-slate-200 dark:border-slate-800 focus:border-primary appearance-none transition-all cursor-pointer"
+                className="w-full bg-slate-50 dark:bg-zinc-900/50 p-5 rounded-lg text-slate-900 dark:text-white font-bold outline-none border border-slate-200 dark:border-zinc-800 focus:border-primary appearance-none transition-all cursor-pointer"
                 value={selectedEventId}
                 onChange={(e) => setSelectedEventId(e.target.value)}
                 disabled={fetching || loading}
@@ -150,7 +150,7 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
           <div className="pt-4 flex space-x-4">
             <button 
               onClick={onClose}
-              className="flex-1 px-8 py-5 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-500 font-bold text-[0.7rem] uppercase tracking-widest hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border border-slate-200 dark:border-slate-800"
+              className="flex-1 px-8 py-5 rounded-lg bg-slate-50 dark:bg-zinc-900 text-slate-500 font-bold text-[0.7rem] uppercase tracking-widest hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border border-slate-200 dark:border-zinc-800"
             >
               Cancel
             </button>
@@ -165,7 +165,7 @@ const TransferModal = ({ isOpen, onClose, userId, studentName, currentEventId, o
         </div>
 
         {/* Footer info */}
-        <div className="px-10 py-5 bg-slate-50 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-800 text-center">
+        <div className="px-10 py-5 bg-slate-50 dark:bg-zinc-900/30 border-t border-slate-100 dark:border-zinc-800 text-center">
             <p className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-[0.3em]">Event capacity is checked before transfer</p>
         </div>
       </div>

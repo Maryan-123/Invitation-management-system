@@ -49,18 +49,7 @@ const LoginPage = () => {
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-white/5 blur-3xl"></div>
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-secondary/10 blur-3xl"></div>
 
-        <div className="relative z-10 px-16 max-w-2xl text-center">
-          <div className="inline-flex items-center justify-center p-4 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/10 mb-8 shadow-2xl">
-            <img src="/logo.png" alt="University Logo" className="h-14 w-auto object-contain" />
-          </div>
-          <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight tracking-tight">
-            Institutional <br />
-            <span className="text-white/70 italic font-light">Excellence.</span>
-          </h2>
-          <p className="text-lg text-white/70 leading-relaxed font-light">
-            Securely access the graduation management portal. Manage invitations, track attendance, and oversee operations with precision.
-          </p>
-        </div>
+        {/* Empty Branding Panel with just the pattern */}
       </div>
 
       {/* Form Panel (Right Side) */}

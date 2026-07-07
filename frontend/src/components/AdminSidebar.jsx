@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 
-/* ─── Icon Set — all outline, strokeWidth 1.75, h-4 w-4 ─────────────────── */
+/* ─── Icon Set ─────────────────────────────────────────────────────────────── */
 const Icons = {
   dashboard: (
     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -54,6 +54,11 @@ const Icons = {
       <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
     </svg>
   ),
+  dot: (
+    <svg className="h-1.5 w-1.5" viewBox="0 0 6 6" fill="currentColor">
+      <circle cx="3" cy="3" r="3" />
+    </svg>
+  ),
 };
 
 const MENU_SECTIONS = [
@@ -61,9 +66,7 @@ const MENU_SECTIONS = [
     title: 'Overview',
     icon: 'dashboard',
     hasChildren: false,
-    children: [
-      { title: 'Dashboard', path: '/admin' }
-    ]
+    children: [{ title: 'Dashboard', path: '/admin' }]
   },
   {
     title: 'Events',
@@ -111,12 +114,6 @@ const MENU_SECTIONS = [
       { title: 'System Logs', path: '/admin/settings/logs' }
     ]
   }
-];
-
-const SECTION_GROUPS = [
-  { label: null, keys: ['Overview'] },
-  { label: 'Operations', keys: ['Events', 'Participants', 'Invitations'] },
-  { label: 'Analytics & Control', keys: ['Reports', 'Management'] },
 ];
 
 const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeople }) => {
@@ -171,11 +168,9 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
     return true;
   });
 
-  /* Single-child menus navigate directly (no expand/collapse needed) */
   const handleParentClick = (menu) => {
     if (!menu.hasChildren || menu.children.length === 1) {
-      const onlyChild = menu.children[0];
-      handleMenuAction(onlyChild);
+      handleMenuAction(menu.children[0]);
     } else {
       toggleMenu(menu.title);
     }
@@ -198,18 +193,14 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
           ${isOpen ? 'translate-x-0 shadow-2xl shadow-zinc-900/20' : '-translate-x-full'}`}
       >
 
-        {/* ═══════════════════════════════════════════
-            HEADER — Logo + User + Theme  (one unified block)
-        ═══════════════════════════════════════════ */}
+        {/* ── HEADER: Logo + Theme toggle ── */}
         <div className="px-4 pt-5 pb-4 border-b border-zinc-100 dark:border-zinc-800 flex-shrink-0">
-
-          {/* Logo row */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between">
             <Link to="/admin" className="block">
               <img
                 src="/logo.png"
                 alt="University Logo"
-                className="h-8 w-auto object-contain"
+                className="h-9 w-auto object-contain"
               />
             </Link>
             <button
@@ -220,10 +211,100 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
               {isDarkMode ? Icons.sun : Icons.moon}
             </button>
           </div>
+        </div>
 
-          {/* User info — flows directly under logo, same block */}
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+        {/* ── NAV ── */}
+        <nav className="flex-1 overflow-y-auto py-3 px-3 custom-scrollbar">
+          <div className="space-y-0.5">
+            {filteredSections.map((menu) => {
+              const isExpanded = expandedMenus.includes(menu.title);
+              const parentActive = isParentActive(menu);
+              const showChevron = menu.hasChildren && menu.children.length > 1;
+
+              /* Single-child: direct nav button */
+              if (!menu.hasChildren || menu.children.length === 1) {
+                const child = menu.children[0];
+                const active = child.path ? isActive(child.path) : false;
+                return (
+                  <button
+                    key={menu.title}
+                    onClick={() => handleMenuAction(child)}
+                    className={`relative w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm transition-all duration-150
+                      ${active
+                        ? 'bg-primary/10 dark:bg-primary/20 text-primary font-semibold'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-zinc-100 font-medium'
+                      }`}
+                  >
+                    {active && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-r-full bg-primary" />
+                    )}
+                    <span className={`flex-shrink-0 ${active ? 'text-primary' : 'text-zinc-400 dark:text-zinc-500'}`}>
+                      {Icons[menu.icon]}
+                    </span>
+                    <span>{menu.title}</span>
+                  </button>
+                );
+              }
+
+              /* Multi-child: expandable */
+              return (
+                <div key={menu.title}>
+                  <button
+                    onClick={() => handleParentClick(menu)}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all duration-150
+                      ${parentActive
+                        ? 'text-primary font-semibold'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-zinc-100 font-medium'
+                      }`}
+                  >
+                    <div className="flex items-center space-x-2.5">
+                      <span className={`flex-shrink-0 ${parentActive ? 'text-primary' : 'text-zinc-400 dark:text-zinc-500'}`}>
+                        {Icons[menu.icon]}
+                      </span>
+                      <span>{menu.title}</span>
+                    </div>
+                    {showChevron && (
+                      <span className={`flex-shrink-0 text-zinc-300 dark:text-zinc-600 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>
+                        {Icons.chevron}
+                      </span>
+                    )}
+                  </button>
+
+                  {/* Sub-menu: indented block, no border line */}
+                  <div className={`overflow-hidden transition-all duration-250 ease-in-out ${isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+                    <div className="mt-0.5 mb-1 pl-4 space-y-0.5">
+                      {menu.children.map((child) => {
+                        const active = child.path ? isActive(child.path) : false;
+                        return (
+                          <button
+                            key={`${menu.title}-${child.title}`}
+                            onClick={() => handleMenuAction(child)}
+                            className={`relative w-full flex items-center space-x-2.5 pl-4 pr-3 py-2 rounded-lg text-[13px] transition-all duration-150
+                              ${active
+                                ? 'bg-primary text-white font-semibold shadow-sm shadow-primary/25'
+                                : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 hover:text-zinc-800 dark:hover:text-zinc-200 font-medium'
+                              }`}
+                          >
+                            <span className={`flex-shrink-0 ${active ? 'text-white/70' : 'text-zinc-300 dark:text-zinc-600'}`}>
+                              {Icons.dot}
+                            </span>
+                            <span>{child.title}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* ── FOOTER: User info + Sign Out ── */}
+        <div className="px-3 pb-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex-shrink-0 space-y-2">
+          {/* Logged-in user — above sign out */}
+          <div className="flex items-center space-x-2.5 px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
+            <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
               {user?.username?.[0]?.toUpperCase() || 'A'}
             </div>
             <div className="flex-1 min-w-0">
@@ -238,123 +319,17 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
               </div>
             </div>
           </div>
-        </div>
 
-        {/* ═══════════════════════════════════════════
-            NAV — Grouped sections
-        ═══════════════════════════════════════════ */}
-        <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-4 custom-scrollbar">
-          {SECTION_GROUPS.map((group) => {
-            const groupSections = filteredSections.filter(s => group.keys.includes(s.title));
-            if (groupSections.length === 0) return null;
-
-            return (
-              <div key={group.label || 'root'}>
-                {/* Section label */}
-                {group.label && (
-                  <p className="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-600">
-                    {group.label}
-                  </p>
-                )}
-
-                <div className="space-y-0.5">
-                  {groupSections.map((menu) => {
-                    const isExpanded = expandedMenus.includes(menu.title);
-                    const parentActive = isParentActive(menu);
-                    const showChevron = menu.hasChildren && menu.children.length > 1;
-
-                    /* Dashboard special case — single child, treat as direct link */
-                    if (!menu.hasChildren || menu.children.length === 1) {
-                      const child = menu.children[0];
-                      const active = child.path ? isActive(child.path) : false;
-                      return (
-                        <button
-                          key={menu.title}
-                          onClick={() => handleMenuAction(child)}
-                          className={`relative w-full flex items-center space-x-2.5 px-2.5 py-2 rounded-md text-sm transition-all duration-150
-                            ${active
-                              ? 'bg-primary/8 dark:bg-primary/15 text-primary dark:text-primary font-semibold'
-                              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-zinc-100 font-medium'
-                            }`}
-                        >
-                          {active && (
-                            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-r bg-primary" />
-                          )}
-                          <span className={`flex-shrink-0 ${active ? 'text-primary' : 'text-zinc-400 dark:text-zinc-500'}`}>
-                            {Icons[menu.icon]}
-                          </span>
-                          <span>{menu.title}</span>
-                        </button>
-                      );
-                    }
-
-                    return (
-                      <div key={menu.title}>
-                        {/* Expandable parent */}
-                        <button
-                          onClick={() => handleParentClick(menu)}
-                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-sm transition-all duration-150
-                            ${parentActive
-                              ? 'text-primary dark:text-primary font-semibold'
-                              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-zinc-100 font-medium'
-                            }`}
-                        >
-                          <div className="flex items-center space-x-2.5">
-                            <span className={`flex-shrink-0 ${parentActive ? 'text-primary' : 'text-zinc-400 dark:text-zinc-500'}`}>
-                              {Icons[menu.icon]}
-                            </span>
-                            <span>{menu.title}</span>
-                          </div>
-                          {showChevron && (
-                            <span className={`flex-shrink-0 text-zinc-400 dark:text-zinc-600 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>
-                              {Icons.chevron}
-                            </span>
-                          )}
-                        </button>
-
-                        {/* Sub-menu */}
-                        <div className={`overflow-hidden transition-all duration-250 ease-in-out ${isExpanded ? 'max-h-96 opacity-100 mt-0.5' : 'max-h-0 opacity-0'}`}>
-                          <div className="ml-3 pl-3 border-l-2 border-zinc-100 dark:border-zinc-800 py-0.5 space-y-0.5">
-                            {menu.children.map((child) => {
-                              const active = child.path ? isActive(child.path) : false;
-                              return (
-                                <button
-                                  key={`${menu.title}-${child.title}`}
-                                  onClick={() => handleMenuAction(child)}
-                                  className={`relative w-full flex items-center px-2.5 py-1.5 rounded-md text-[13px] transition-all duration-150 text-left
-                                    ${active
-                                      ? 'bg-primary text-white font-semibold shadow-sm'
-                                      : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 hover:text-zinc-800 dark:hover:text-zinc-200 font-medium'
-                                    }`}
-                                >
-                                  <span>{child.title}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </nav>
-
-        {/* ═══════════════════════════════════════════
-            FOOTER — Sign Out (clearly distinct, pinned bottom)
-        ═══════════════════════════════════════════ */}
-        <div className="px-3 py-3 border-t border-zinc-100 dark:border-zinc-800 flex-shrink-0">
+          {/* Sign Out */}
           <button
             onClick={handleLogout}
-            className="group w-full flex items-center space-x-2.5 px-2.5 py-2 rounded-md text-sm font-medium
+            className="group w-full flex items-center space-x-2.5 px-3 py-2 rounded-lg text-sm font-medium
               text-zinc-500 dark:text-zinc-400
               hover:bg-red-50 dark:hover:bg-red-950/40
               hover:text-red-600 dark:hover:text-red-400
               transition-all duration-150"
           >
-            <span className="flex-shrink-0 transition-colors duration-150 group-hover:text-red-500">
+            <span className="flex-shrink-0 group-hover:text-red-500 transition-colors duration-150">
               {Icons.logout}
             </span>
             <span>Sign Out</span>

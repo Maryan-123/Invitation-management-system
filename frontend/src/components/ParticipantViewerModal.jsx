@@ -103,70 +103,70 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
       <div className="flex items-center justify-between mb-6 px-2">
         <div className="flex items-center space-x-3">
           <div className={`w-1.5 h-6 rounded-full ${type === 'eligible' ? 'bg-secondary' : 'bg-secondary'}`}></div>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+          <h3 className="text-lg font-bold text-zinc-900 dark:text-white tracking-tight">
             {type === 'eligible' ? 'Eligible People' : 'Excluded People'}
           </h3>
-          <span className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 dark:bg-zinc-800 px-2 py-1 rounded-md border border-slate-100 dark:border-zinc-800">
+          <span className="text-[0.6rem] font-bold text-zinc-400 uppercase tracking-widest bg-zinc-50 dark:bg-zinc-800 px-2 py-1 rounded-md border border-zinc-100 dark:border-zinc-800">
             {participants.length} People
           </span>
         </div>
-        <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest hidden sm:block">
+        <p className="text-[0.6rem] font-bold text-zinc-400 uppercase tracking-widest hidden sm:block">
           {type === 'eligible' ? 'Can attend' : 'Not included'}
         </p>
       </div>
 
-      <div className="card-modern overflow-hidden border-slate-100 dark:border-zinc-800 shadow-premium shadow-slate-100/50 dark:shadow-none">
+      <div className="card-modern overflow-hidden border-zinc-100 dark:border-zinc-800 shadow-sm shadow-slate-100/50 dark:shadow-none">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 dark:bg-zinc-800/50">
-                <th className="px-8 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-zinc-800">Person</th>
-                <th className="px-8 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-zinc-800">
+              <tr className="bg-zinc-50 dark:bg-zinc-800/50">
+                <th className="px-8 py-4 text-[0.65rem] font-bold text-zinc-500 uppercase tracking-widest border-b border-zinc-100 dark:border-zinc-800">Person</th>
+                <th className="px-8 py-4 text-[0.65rem] font-bold text-zinc-500 uppercase tracking-widest border-b border-zinc-100 dark:border-zinc-800">
                   {activeTab === 'graduate' ? 'Academic Background' : 'Contact Details'}
                 </th>
-                <th className="px-8 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-zinc-800 text-right">Actions</th>
+                <th className="px-8 py-4 text-[0.65rem] font-bold text-zinc-500 uppercase tracking-widest border-b border-zinc-100 dark:border-zinc-800 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
+            <tbody className="divide-y divide-zinc-50 dark:divide-zinc-800/50">
               {participants.length === 0 ? (
                 <tr>
                   <td colSpan={3} className="px-8 py-16 text-center">
                     <div className="flex flex-col items-center space-y-2 opacity-40">
-                      <svg className="w-10 h-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg className="w-10 h-10 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                       </svg>
-                      <span className="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">No matching people found</span>
+                      <span className="text-[0.65rem] font-bold text-zinc-400 uppercase tracking-widest">No matching people found</span>
                     </div>
                   </td>
                 </tr>
               ) : (
                 participants.map((p, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all group cursor-default">
+                  <tr key={idx} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-all group cursor-default">
                     <td className="px-8 py-5">
                       <div className="flex items-center space-x-4">
-                        <div className="w-10 h-10 bg-slate-100/80 dark:bg-zinc-800 rounded-xl flex items-center justify-center text-slate-500 font-bold text-[0.7rem] group-hover:scale-105 transition-transform">
+                        <div className="w-10 h-10 bg-zinc-100/80 dark:bg-zinc-800 rounded-xl flex items-center justify-center text-zinc-500 font-bold text-[0.7rem] group-hover:scale-105 transition-transform">
                           {p.full_name?.[0]?.toUpperCase() || 'P'}
                         </div>
                         <div className="flex flex-col">
-                          <span className="font-bold text-slate-900 dark:text-white tracking-tight text-sm group-hover:text-primary transition-colors uppercase">{p.full_name}</span>
-                          <span className="text-[0.6rem] text-slate-400 font-bold tracking-widest uppercase">ID: {p.student_id}</span>
+                          <span className="font-bold text-zinc-900 dark:text-white tracking-tight text-sm group-hover:text-primary transition-colors uppercase">{p.full_name}</span>
+                          <span className="text-[0.6rem] text-zinc-400 font-bold tracking-widest uppercase">ID: {p.student_id}</span>
                         </div>
                       </div>
                     </td>
                     <td className="px-8 py-5">
                       {activeTab === 'graduate' ? (
                         <div className="flex flex-col space-y-1">
-                          <span className="text-[0.8rem] font-bold text-slate-700 dark:text-slate-200 leading-none">{p.department_name || 'General Studies'}</span>
+                          <span className="text-[0.8rem] font-bold text-zinc-700 dark:text-zinc-200 leading-none">{p.department_name || 'General Studies'}</span>
                           <div className="flex items-center space-x-1.5 opacity-60">
-                             <div className="w-1 h-1 rounded-full bg-slate-500"></div>
+                             <div className="w-1 h-1 rounded-full bg-zinc-500"></div>
                              <span className="text-[0.6rem] font-black text-primary dark:text-primary uppercase tracking-[0.2em]">{p.faculty_name || 'N/A'}</span>
                           </div>
                         </div>
                       ) : (
                         <div className="flex flex-col space-y-1">
-                          <span className="text-[0.8rem] font-bold text-slate-700 dark:text-slate-200 leading-none">{p.email || 'No Email'}</span>
+                          <span className="text-[0.8rem] font-bold text-zinc-700 dark:text-zinc-200 leading-none">{p.email || 'No Email'}</span>
                           <div className="flex items-center space-x-1.5 opacity-60">
-                             <div className="w-1 h-1 rounded-full bg-slate-500"></div>
+                             <div className="w-1 h-1 rounded-full bg-zinc-500"></div>
                              <span className="text-[0.6rem] font-black text-primary dark:text-primary uppercase tracking-[0.2em]">{p.phone || 'No Phone'}</span>
                           </div>
                         </div>
@@ -180,7 +180,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                              studentId: p.student_id, 
                              studentName: p.full_name 
                            })}
-                           className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800 text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-primary/20 transition-all border border-transparent hover:border-primary-100"
+                           className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800 text-zinc-400 hover:text-primary hover:bg-zinc-50 dark:hover:bg-primary/20 transition-all border border-transparent hover:border-primary-100"
                            title="Transfer to another event"
                          >
                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -210,27 +210,27 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:p-10 bg-slate-900/40  transition-all duration-300">
-      <div className={`bg-white dark:bg-zinc-900 rounded-xl shadow-premium border border-white/20 flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:p-10 bg-zinc-900/40  transition-all duration-300">
+      <div className={`bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-white/20 flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${
         viewState === 'data' ? 'w-full max-w-6xl max-h-[95vh]' : 'w-full max-w-2xl'
       }`}>
         
         {/* Modal Header */}
-        <div className="px-8 py-6 border-b border-slate-100 dark:border-zinc-800 flex justify-between items-center bg-white dark:bg-zinc-900">
+        <div className="px-8 py-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-white dark:bg-zinc-900">
           <div className="flex items-center space-x-4">
              <div className="w-1.5 h-10 bg-primary rounded-full"></div>
              <div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-none mb-1.5">
+                <h2 className="text-xl font-bold text-zinc-900 dark:text-white tracking-tight leading-none mb-1.5">
                   {viewState === 'prompt' ? 'Review Participants' : 'Participant List'}
                 </h2>
-                <p className="text-[0.65rem] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-[0.2em]">
+                <p className="text-[0.65rem] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.2em]">
                   Event: {event.event_name}
                 </p>
              </div>
           </div>
           <button 
             onClick={handleClose}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-zinc-800 text-slate-400 hover:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/20 transition-all border border-transparent hover:border-secondary/20"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-50 dark:bg-zinc-800 text-zinc-400 hover:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/20 transition-all border border-transparent hover:border-secondary/20"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -241,21 +241,21 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
         {/* View 1: Prompt Dashboard */}
         {viewState === 'prompt' && (
           <div className="p-10 text-center animate-in fade-in zoom-in-95 duration-500">
-            <h3 className="text-sm font-semibold text-slate-500 dark:text-zinc-400 mb-10 max-w-md mx-auto leading-relaxed">
+            <h3 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 mb-10 max-w-md mx-auto leading-relaxed">
               Review the people listed for this event.
             </h3>
             
             <button
               onClick={handleAudit}
-              className="group relative w-full p-10 bg-slate-50 dark:bg-zinc-800/50 hover:bg-white dark:hover:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-zinc-700 hover:border-primary rounded-xl transition-all hover:shadow-premium hover:shadow-primary-100/50 dark:hover:shadow-none hover:-translate-y-1 flex flex-col items-center"
+              className="group relative w-full p-10 bg-zinc-50 dark:bg-zinc-800/50 hover:bg-white dark:hover:bg-zinc-800 border-2 border-dashed border-zinc-200 dark:border-zinc-700 hover:border-primary rounded-xl transition-all hover:shadow-sm hover:shadow-primary-100/50 dark:hover:shadow-none hover:-translate-y-1 flex flex-col items-center"
             >
-              <div className="w-20 h-20 bg-slate-50 dark:bg-zinc-950/20 text-primary rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-lg shadow-primary/10">
+              <div className="w-20 h-20 bg-zinc-50 dark:bg-zinc-950/20 text-primary rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-lg shadow-primary/10">
                 <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
               </div>
-              <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Review Participants</h4>
-              <p className="text-[0.7rem] text-slate-500 dark:text-zinc-400 leading-relaxed font-medium">
+              <h4 className="text-xl font-bold text-zinc-900 dark:text-white mb-2">Review Participants</h4>
+              <p className="text-[0.7rem] text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
                 Load eligible and excluded people for this event.
               </p>
               <div className="mt-8 flex items-center space-x-2 text-primary">
@@ -270,20 +270,20 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
         {viewState === 'data' && (
           <div className="flex flex-col flex-1 min-h-0 animate-in slide-in-from-right-8 duration-500">
             {/* Quick Actions / Monitor */}
-            <div className="px-8 py-3.5 bg-slate-50 dark:bg-zinc-800/40 border-b border-slate-100 dark:border-zinc-800 flex justify-between items-center">
+            <div className="px-8 py-3.5 bg-zinc-50 dark:bg-zinc-800/40 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center">
               <div className="flex items-center space-x-6">
                  <div className="flex items-center space-x-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span className="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest">{data.eligible.length} Approved</span>
+                    <span className="text-[0.6rem] font-bold text-zinc-500 uppercase tracking-widest">{data.eligible.length} Approved</span>
                  </div>
                  <div className="flex items-center space-x-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span className="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest">{data.rejected.length} Excluded</span>
+                    <span className="text-[0.6rem] font-bold text-zinc-500 uppercase tracking-widest">{data.rejected.length} Excluded</span>
                  </div>
               </div>
               <button 
                 onClick={() => setViewState('prompt')}
-                className="group w-9 h-9 flex items-center justify-center rounded-xl bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 text-slate-400 hover:text-primary transition-all font-bold"
+                className="group w-9 h-9 flex items-center justify-center rounded-xl bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 text-zinc-400 hover:text-primary transition-all font-bold"
                 title="Back"
               >
                 <svg className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -293,13 +293,13 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
             </div>
 
             {/* Tab Navigation */}
-            <div className="px-8 py-4 bg-white dark:bg-zinc-900 border-b border-slate-100 dark:border-zinc-800 flex space-x-6">
+            <div className="px-8 py-4 bg-white dark:bg-zinc-900 border-b border-zinc-100 dark:border-zinc-800 flex space-x-6">
               <button
                 onClick={() => handleTabChange('graduate')}
                 className={`text-sm font-bold uppercase tracking-widest transition-all ${
                   activeTab === 'graduate' 
                     ? 'text-primary border-b-2 border-primary pb-2' 
-                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 pb-2'
+                    : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 pb-2'
                 }`}
               >
                 🎓 Graduates
@@ -309,7 +309,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                 className={`text-sm font-bold uppercase tracking-widest transition-all ${
                   activeTab === 'guest' 
                     ? 'text-primary border-b-2 border-primary pb-2' 
-                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 pb-2'
+                    : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 pb-2'
                 }`}
               >
                 👥 Guests
@@ -320,20 +320,20 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
               {loading ? (
                 <div className="h-64 flex flex-col items-center justify-center space-y-4">
                   <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-                  <span className="text-[0.7rem] font-bold text-slate-400 uppercase tracking-[0.3em] mt-2">Loading people...</span>
+                  <span className="text-[0.7rem] font-bold text-zinc-400 uppercase tracking-[0.3em] mt-2">Loading people...</span>
                 </div>
               ) : (
                 <div className="max-w-screen-2xl mx-auto">
                    <ParticipantTable participants={data.eligible} type="eligible" />
-                   <div className="h-1 bg-slate-100 dark:bg-zinc-800 rounded-full my-12 opacity-50"></div>
+                   <div className="h-1 bg-zinc-100 dark:bg-zinc-800 rounded-full my-12 opacity-50"></div>
                    <ParticipantTable participants={data.rejected} type="rejected" />
                 </div>
               )}
             </div>
             
             {/* Context Footer */}
-            <div className="px-8 py-4 bg-slate-50 dark:bg-zinc-900/50 border-t border-slate-100 dark:border-zinc-800 flex justify-center">
-               <p className="text-[0.6rem] font-bold text-slate-300 dark:text-slate-600 uppercase tracking-[0.4em]">Official event list - private data</p>
+            <div className="px-8 py-4 bg-zinc-50 dark:bg-zinc-900/50 border-t border-zinc-100 dark:border-zinc-800 flex justify-center">
+               <p className="text-[0.6rem] font-bold text-zinc-300 dark:text-zinc-600 uppercase tracking-[0.4em]">Official event list - private data</p>
             </div>
           </div>
         )}

@@ -220,14 +220,14 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
     }
 
     const labelEl = (
-      <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-zinc-500 mb-1.5">
+      <label className="block text-[0.6rem] font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-1.5">
         {field.label}
         {field.required && <span className="text-red-500 ml-1">*</span>}
       </label>
     );
 
-    const inputClass = `w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-zinc-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
-      err ? 'border-red-400' : 'border-slate-200 dark:border-zinc-700'
+    const inputClass = `w-full px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border text-sm font-bold text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
+      err ? 'border-red-400' : 'border-zinc-200 dark:border-zinc-700'
     }`;
 
     // Boolean fields (has_finance_issue, has_exam_issue)
@@ -370,14 +370,14 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
       <div className="space-y-4">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white uppercase italic tracking-tighter">
+            <h3 className="text-lg font-bold text-zinc-900 dark:text-white uppercase italic tracking-tighter">
               Register Entry
             </h3>
-            <p className="text-slate-400 font-bold text-[0.6rem] uppercase tracking-widest mt-1">
+            <p className="text-zinc-400 font-bold text-[0.6rem] uppercase tracking-widest mt-1">
               Fill in details and add to staging list
             </p>
           </div>
-          <span className="px-4 py-2 bg-slate-50 dark:bg-zinc-950/20 text-primary text-[0.6rem] font-black uppercase tracking-widest rounded-full border border-primary-100 dark:border-primary/40">
+          <span className="px-4 py-2 bg-zinc-50 dark:bg-zinc-950/20 text-primary text-[0.6rem] font-black uppercase tracking-widest rounded-full border border-primary-100 dark:border-primary/40">
             {stagedEntries.length} Staged
           </span>
         </div>
@@ -388,7 +388,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
 
         <button
           onClick={handleAddToStaging}
-          className="w-full py-4 border-2 border-dashed border-primary dark:border-primary text-primary text-[0.65rem] font-black uppercase tracking-widest rounded-lg hover:bg-slate-50 dark:hover:bg-primary/10 transition-all active:scale-95 flex items-center justify-center gap-2"
+          className="w-full py-4 border-2 border-dashed border-primary dark:border-primary text-primary text-[0.65rem] font-black uppercase tracking-widest rounded-lg hover:bg-zinc-50 dark:hover:bg-primary/10 transition-all active:scale-95 flex items-center justify-center gap-2"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
@@ -400,7 +400,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
       {/* Staged Entries Preview */}
       {stagedEntries.length > 0 && (
         <div className="space-y-3">
-          <p className="text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-zinc-500">
+          <p className="text-[0.6rem] font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
             Staging List — {stagedEntries.length} {stagedEntries.length === 1 ? 'Entry' : 'Entries'}
           </p>
           <div className="max-h-52 overflow-y-auto custom-scrollbar space-y-2">
@@ -413,16 +413,16 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
                   className="flex items-center justify-between px-5 py-3 bg-secondary/10/60 dark:bg-secondary/10 border border-secondary/20 dark:border-secondary/30 rounded-xl"
                 >
                   <div>
-                    <span className="block text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">
+                    <span className="block text-sm font-bold text-zinc-900 dark:text-white uppercase tracking-tight">
                       {displayName}
                     </span>
                     {displayId && (
-                      <span className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest">{displayId}</span>
+                      <span className="text-[0.6rem] font-bold text-zinc-400 uppercase tracking-widest">{displayId}</span>
                     )}
                   </div>
                   <button
                     onClick={() => handleRemoveStaged(idx)}
-                    className="p-1.5 text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10"
+                    className="p-1.5 text-zinc-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10"
                     title="Remove"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -447,7 +447,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
         <button
           onClick={handleSubmitAll}
           disabled={submitting || stagedEntries.length === 0}
-          className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-premium shadow-primary/10 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-sm shadow-primary/10 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {submitting
             ? 'Registering...'

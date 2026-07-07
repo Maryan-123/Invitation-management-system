@@ -24,16 +24,16 @@ const uniqueEvents = (events = []) => {
 };
 
 const Detail = ({ label, value }) => (
-  <div className="rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-4">
-    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{label}</p>
-    <p className="text-sm font-black text-slate-900 dark:text-white">{value || 'Not available'}</p>
+  <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4">
+    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">{label}</p>
+    <p className="text-sm font-black text-zinc-900 dark:text-white">{value || 'Not available'}</p>
   </div>
 );
 
 const StatusNotice = ({ isEligible, reason }) => (
   <div className={`rounded-lg border p-5 ${
     isEligible
-      ? 'border-primary-100 bg-slate-50 dark:border-primary/40 dark:bg-zinc-950/20'
+      ? 'border-primary-100 bg-zinc-50 dark:border-primary/40 dark:bg-zinc-950/20'
       : 'border-secondary/20 bg-secondary/10 dark:border-secondary/40 dark:bg-secondary/20'
   }`}>
     <div className="flex items-start gap-4">
@@ -46,7 +46,7 @@ const StatusNotice = ({ isEligible, reason }) => (
         <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${isEligible ? 'text-primary dark:text-primary' : 'text-secondary dark:text-secondary'}`}>
           {isEligible ? 'Eligible for this event' : 'Not eligible for this event'}
         </p>
-        <p className={`mt-2 text-sm font-bold leading-6 ${isEligible ? 'text-primary dark:text-slate-50' : 'text-secondary dark:text-zinc-500'}`}>
+        <p className={`mt-2 text-sm font-bold leading-6 ${isEligible ? 'text-primary dark:text-zinc-50' : 'text-secondary dark:text-zinc-500'}`}>
           {isEligible
             ? 'Your invitation is ready for entry verification.'
             : (reason || 'No reason has been recorded yet. Please contact the administration office for clarification.')}
@@ -86,27 +86,27 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
-      <div className="w-full max-w-lg rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-premium overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-zinc-800">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-zinc-950/60  px-4">
+      <div className="w-full max-w-lg rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-zinc-100 dark:border-zinc-800">
           <div>
-            <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Request More Invitation</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">{invitation.event_name}</p>
+            <h2 className="text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight">Request More Invitation</h2>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">{invitation.event_name}</p>
           </div>
-          <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-slate-50 dark:bg-zinc-800 text-slate-500">X</button>
+          <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-zinc-50 dark:bg-zinc-800 text-zinc-500">X</button>
         </div>
 
         <form onSubmit={submit} className="p-6 space-y-5">
           {error && <div className="rounded-lg bg-secondary/10 border border-secondary/20 px-5 py-3 text-sm font-bold text-secondary">{error}</div>}
 
           <label className="block">
-            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Who will receive this invitation?</span>
+            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Who will receive this invitation?</span>
             <input
               list="receiver-type-options"
               required
               value={formData.receiver_type}
               onChange={(event) => setFormData(current => ({ ...current, receiver_type: event.target.value }))}
-              className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none"
+              className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
             />
             <datalist id="receiver-type-options">
               <option value="Friend" />
@@ -117,28 +117,28 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
           </label>
 
           <label className="block">
-            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Person Name</span>
+            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Person Name</span>
             <input
               required
               value={formData.receiver_name}
               onChange={(event) => setFormData(current => ({ ...current, receiver_name: event.target.value }))}
-              className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none"
+              className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
             />
           </label>
 
           <label className="block">
-            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Relationship</span>
+            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Relationship</span>
             <input
               required
               value={formData.relationship}
               onChange={(event) => setFormData(current => ({ ...current, relationship: event.target.value }))}
               placeholder="Brother, Friend, Cousin, Parent"
-              className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none"
+              className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
             />
           </label>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-zinc-800 text-[11px] font-black uppercase tracking-widest">Cancel</button>
+            <button type="button" onClick={onClose} className="px-5 py-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-black uppercase tracking-widest">Cancel</button>
             <button type="submit" disabled={saving} className="px-5 py-3 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
               {saving ? 'Submitting...' : 'Submit Request'}
             </button>
@@ -243,8 +243,8 @@ const ParticipantPortal = () => {
   const hasEvents = events.length > 0;
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-zinc-950 text-slate-900 dark:text-slate-100">
-      <header className="bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800">
+    <div className="min-h-screen bg-zinc-100 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+      <header className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary">Invitation Portal</p>
@@ -260,10 +260,10 @@ const ParticipantPortal = () => {
       </header>
 
       <main className="max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
-        <section className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden mb-8">
-          <div className="px-6 sm:px-8 py-7 border-b border-slate-200 dark:border-zinc-800">
+        <section className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden mb-8">
+          <div className="px-6 sm:px-8 py-7 border-b border-zinc-200 dark:border-zinc-800">
             <h2 className="text-xl font-black tracking-tight">Select an event to view your invitation</h2>
-            <p className="text-sm font-semibold text-slate-500 dark:text-zinc-400 mt-2">Only events assigned to your account are shown here.</p>
+            <p className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 mt-2">Only events assigned to your account are shown here.</p>
           </div>
           <div className="p-6 sm:p-8">
             {hasEvents || loadingEvents ? (
@@ -271,7 +271,7 @@ const ParticipantPortal = () => {
                 value={selectedEventId}
                 onChange={(event) => setSelectedEventId(event.target.value)}
                 disabled={loadingEvents}
-                className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
+                className="w-full max-w-2xl px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
               >
                 <option value="">{loadingEvents ? 'Loading your events...' : 'Choose an event'}</option>
                 {events.map(event => (
@@ -281,13 +281,13 @@ const ParticipantPortal = () => {
                 ))}
               </select>
             ) : (
-              <div className="grid md:grid-cols-[56px_1fr] gap-5 items-start rounded-lg border border-dashed border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950/40 p-6">
-                <div className="w-14 h-14 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-primary">
+              <div className="grid md:grid-cols-[56px_1fr] gap-5 items-start rounded-lg border border-dashed border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950/40 p-6">
+                <div className="w-14 h-14 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-primary">
                   <span className="text-2xl font-black">QR</span>
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white">No invitations assigned yet</h3>
-                  <p className="mt-2 text-sm font-semibold leading-6 text-slate-500 dark:text-zinc-400">
+                  <h3 className="text-lg font-black text-zinc-900 dark:text-white">No invitations assigned yet</h3>
+                  <p className="mt-2 text-sm font-semibold leading-6 text-zinc-500 dark:text-zinc-400">
                     Your account is ready, but there is no active event invitation linked to it right now. Once an administrator sends an invitation, it will appear here with the event details and QR code.
                   </p>
                 </div>
@@ -311,23 +311,23 @@ const ParticipantPortal = () => {
         {loadingInvitation && (
           <div className="py-20 flex flex-col items-center gap-4">
             <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
-            <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading your invitation</span>
+            <span className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">Loading your invitation</span>
           </div>
         )}
 
         {invitation && !loadingInvitation && (
-          <section className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+          <section className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
             <div className="grid lg:grid-cols-[1fr_360px]">
-              <div className="p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-zinc-800">
+              <div className="p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-zinc-800">
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary mb-2">Your Invitation</p>
                     <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-2">{invitation.event_name}</h2>
-                    <p className="text-sm font-bold text-slate-500 dark:text-zinc-400">{invitation.location || 'Location pending'}</p>
+                    <p className="text-sm font-bold text-zinc-500 dark:text-zinc-400">{invitation.location || 'Location pending'}</p>
                   </div>
                   <span className={`w-fit rounded-lg px-4 py-2 text-[10px] font-black uppercase tracking-[0.18em] border ${
                     isEligible
-                      ? 'bg-slate-50 text-primary border-primary-100 dark:bg-zinc-950/20 dark:text-primary dark:border-primary/40'
+                      ? 'bg-zinc-50 text-primary border-primary-100 dark:bg-zinc-950/20 dark:text-primary dark:border-primary/40'
                       : 'bg-secondary/10 text-secondary border-secondary/20 dark:bg-secondary/20 dark:text-secondary dark:border-secondary/40'
                   }`}>
                     {isEligible ? 'Eligible' : 'Non-eligible'}
@@ -347,15 +347,15 @@ const ParticipantPortal = () => {
 
                 {relatedInvitations.length > 1 && (
                   <div className="mt-8">
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Approved Invitations</h3>
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-4">Approved Invitations</h3>
                     <div className="grid sm:grid-cols-2 gap-4">
                       {relatedInvitations.map(item => (
-                        <div key={item.id || item.eventparticipant_id} className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
-                          <p className="text-sm font-black text-slate-900 dark:text-white">{item.full_name || item.invitation_type || 'Invitation'}</p>
-                          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">{item.invitation_type || 'Participant'}</p>
-                          <p className="text-xs font-bold text-slate-500 mt-2">Seat: {item.seat_number || item.seat_group || 'Not assigned yet'}</p>
+                        <div key={item.id || item.eventparticipant_id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
+                          <p className="text-sm font-black text-zinc-900 dark:text-white">{item.full_name || item.invitation_type || 'Invitation'}</p>
+                          <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mt-1">{item.invitation_type || 'Participant'}</p>
+                          <p className="text-xs font-bold text-zinc-500 mt-2">Seat: {item.seat_number || item.seat_group || 'Not assigned yet'}</p>
                           {item.qr_code && (
-                            <img src={item.qr_code} alt={`${item.full_name || 'Invitation'} QR code`} className="mt-4 w-28 h-28 object-contain bg-white rounded-lg border border-slate-200 p-2" />
+                            <img src={item.qr_code} alt={`${item.full_name || 'Invitation'} QR code`} className="mt-4 w-28 h-28 object-contain bg-white rounded-lg border border-zinc-200 p-2" />
                           )}
                         </div>
                       ))}
@@ -374,8 +374,8 @@ const ParticipantPortal = () => {
                 )}
               </div>
 
-              <aside className="p-6 sm:p-8 flex flex-col items-center justify-center bg-slate-50 dark:bg-zinc-950/40">
-                <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-5">
+              <aside className="p-6 sm:p-8 flex flex-col items-center justify-center bg-zinc-50 dark:bg-zinc-950/40">
+                <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-5">
                   {isEligible ? 'Entrance QR Code' : 'Invitation Status'}
                 </h3>
                 {!isEligible ? (
@@ -386,12 +386,12 @@ const ParticipantPortal = () => {
                     </span>
                   </div>
                 ) : invitation.qr_code ? (
-                  <div className="p-4 rounded-lg bg-white border border-slate-200 shadow-sm">
+                  <div className="p-4 rounded-lg bg-white border border-zinc-200 shadow-sm">
                     <img src={invitation.qr_code} alt="Invitation QR code" className="w-60 h-60 object-contain" />
                   </div>
                 ) : (
-                  <div className="w-60 h-60 rounded-lg border border-dashed border-slate-300 dark:border-zinc-700 flex items-center justify-center text-center px-8">
-                    <span className="text-xs font-black text-slate-400 uppercase tracking-widest">QR code not generated yet</span>
+                  <div className="w-60 h-60 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 flex items-center justify-center text-center px-8">
+                    <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">QR code not generated yet</span>
                   </div>
                 )}
               </aside>

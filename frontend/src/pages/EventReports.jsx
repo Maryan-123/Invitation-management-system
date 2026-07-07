@@ -37,17 +37,17 @@ const displayValue = (value) => {
 
 const StatCard = ({ label, value, icon: Icon, tone = 'primary' }) => {
   const toneClass = {
-    primary: 'bg-slate-50 text-primary border-primary-100 dark:bg-zinc-950/20 dark:text-primary dark:border-primary/40',
+    primary: 'bg-zinc-50 text-primary border-primary-100 dark:bg-zinc-950/20 dark:text-primary dark:border-primary/40',
     success: 'bg-secondary/10 text-secondary border-secondary/20 dark:bg-secondary/20 dark:text-secondary dark:border-secondary/40',
-    neutral: 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-zinc-800/50 dark:text-slate-200 dark:border-zinc-700'
+    neutral: 'bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-zinc-800/50 dark:text-zinc-200 dark:border-zinc-700'
   };
 
   return (
-    <div className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm">
+    <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</p>
-          <p className="mt-3 text-2xl font-black text-slate-900 dark:text-white">{Number(value || 0).toLocaleString()}</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-zinc-400">{label}</p>
+          <p className="mt-3 text-2xl font-black text-zinc-900 dark:text-white">{Number(value || 0).toLocaleString()}</p>
         </div>
         <div className={`h-11 w-11 rounded-lg border flex items-center justify-center ${toneClass[tone]}`}>
           <Icon size={20} strokeWidth={2.4} />
@@ -58,36 +58,36 @@ const StatCard = ({ label, value, icon: Icon, tone = 'primary' }) => {
 };
 
 const Table = ({ title, rows, columns, onView }) => (
-  <section className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
-    <div className="px-6 py-5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+  <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
+    <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
       <div>
-        <h3 className="text-lg font-black text-slate-900 dark:text-white">{title}</h3>
-        <p className="mt-1 text-xs font-bold text-slate-400">{rows.length.toLocaleString()} records</p>
+        <h3 className="text-lg font-black text-zinc-900 dark:text-white">{title}</h3>
+        <p className="mt-1 text-xs font-bold text-zinc-400">{rows.length.toLocaleString()} records</p>
       </div>
     </div>
     <div className="overflow-x-auto">
       <table className="w-full text-left">
-        <thead className="bg-slate-50 dark:bg-zinc-800/40">
+        <thead className="bg-zinc-50 dark:bg-zinc-800/40">
           <tr>
             {columns.map((column) => (
-              <th key={column.key} className="px-5 py-4 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+              <th key={column.key} className="px-5 py-4 text-[10px] font-black uppercase tracking-[0.18em] text-zinc-400">
                 {column.label}
               </th>
             ))}
-            <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">View</th>
+            <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-[0.18em] text-zinc-400">View</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length + 1} className="px-5 py-14 text-center text-sm font-bold text-slate-400">
+              <td colSpan={columns.length + 1} className="px-5 py-14 text-center text-sm font-bold text-zinc-400">
                 No records found for this table.
               </td>
             </tr>
           ) : rows.map((row, index) => (
-            <tr key={`${row.id || row.eventparticipant_id || row.attendance_id || index}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+            <tr key={`${row.id || row.eventparticipant_id || row.attendance_id || index}`} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/30">
               {columns.map((column) => (
-                <td key={column.key} className="px-5 py-4 text-sm font-bold text-slate-600 dark:text-zinc-300">
+                <td key={column.key} className="px-5 py-4 text-sm font-bold text-zinc-600 dark:text-zinc-300">
                   {column.render ? column.render(row) : displayValue(row[column.key])}
                 </td>
               ))}
@@ -95,7 +95,7 @@ const Table = ({ title, rows, columns, onView }) => (
                 <button
                   type="button"
                   onClick={() => onView(row)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-500 hover:text-primary hover:border-primary-200"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-primary hover:border-primary-200"
                   aria-label="View details"
                 >
                   <Eye size={16} />
@@ -114,20 +114,20 @@ const DetailsModal = ({ record, onClose }) => {
   const entries = Object.entries(record).filter(([, value]) => value !== null && value !== undefined && value !== '');
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 px-4">
-      <div className="w-full max-w-3xl max-h-[86vh] overflow-hidden rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl">
-        <div className="px-6 py-5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-zinc-950/60 px-4">
+      <div className="w-full max-w-3xl max-h-[86vh] overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl">
+        <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Record Details</p>
-            <h3 className="text-xl font-black text-slate-900 dark:text-white">{record.full_name || record.name || record.id || 'Details'}</h3>
+            <h3 className="text-xl font-black text-zinc-900 dark:text-white">{record.full_name || record.name || record.id || 'Details'}</h3>
           </div>
-          <button type="button" onClick={onClose} className="h-10 w-10 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-500">X</button>
+          <button type="button" onClick={onClose} className="h-10 w-10 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500">X</button>
         </div>
         <div className="p-6 overflow-y-auto max-h-[68vh] grid sm:grid-cols-2 gap-4">
           {entries.map(([key, value]) => (
-            <div key={key} className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/40 p-4">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">{key.replaceAll('_', ' ')}</p>
-              <p className="mt-2 text-sm font-black text-slate-900 dark:text-white break-words">
+            <div key={key} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40 p-4">
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-zinc-400">{key.replaceAll('_', ' ')}</p>
+              <p className="mt-2 text-sm font-black text-zinc-900 dark:text-white break-words">
                 {key.includes('date') || key.includes('time') || key.includes('scanned_at') || key.includes('created_at')
                   ? formatDateTime(value)
                   : displayValue(value)}
@@ -236,7 +236,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
   const currentTable = tableConfig[activeTable];
 
   return (
-    <div className="p-6 md:p-10 min-h-screen bg-slate-100 dark:bg-zinc-950">
+    <div className="p-6 md:p-10 min-h-screen bg-zinc-100 dark:bg-zinc-950">
       <AdminHeader title="Event Reports" subtitle="Event totals, invitation delivery, and attendance details." setIsOpen={setIsSidebarOpen} user={user} />
 
       {error && (
@@ -245,20 +245,20 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
         </div>
       )}
 
-      <section className="mt-8 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+      <section className="mt-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
+        <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-black text-slate-900 dark:text-white">Select Event</h2>
-            <p className="mt-1 text-sm font-bold text-slate-400">Choose an event to load its report.</p>
+            <h2 className="text-xl font-black text-zinc-900 dark:text-white">Select Event</h2>
+            <p className="mt-1 text-sm font-bold text-zinc-400">Choose an event to load its report.</p>
           </div>
-          <Search size={18} className="text-slate-400" />
+          <Search size={18} className="text-zinc-400" />
         </div>
         <div className="p-6">
           <select
             value={selectedEventId}
             onChange={(event) => loadReport(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-3xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none"
+            className="w-full max-w-3xl px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Choose an event'}</option>
             {events.map((event) => (
@@ -271,7 +271,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
       </section>
 
       {loadingReport && (
-        <div className="py-16 text-center text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
+        <div className="py-16 text-center text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400">
           Loading report
         </div>
       )}
@@ -286,19 +286,19 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
                   setSelectedEventId('');
                   setReport(null);
                 }}
-                className="mb-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-primary"
+                className="mb-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-500 hover:text-primary"
               >
                 <ArrowLeft size={16} />
                 Back to event list
               </button>
-              <h1 className="text-3xl font-black text-slate-900 dark:text-white">{summary.name || selectedEvent?.event_name}</h1>
-              <p className="mt-2 text-sm font-bold text-slate-500 dark:text-zinc-400">
+              <h1 className="text-3xl font-black text-zinc-900 dark:text-white">{summary.name || selectedEvent?.event_name}</h1>
+              <p className="mt-2 text-sm font-bold text-zinc-500 dark:text-zinc-400">
                 <Calendar size={14} className="inline mr-2" />
                 {formatDateTime(summary.date || selectedEvent?.event_date)} · {summary.location || selectedEvent?.location || 'Location not available'}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-5 py-4">
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Attendance Rate</p>
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-5 py-4">
+              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-zinc-400">Attendance Rate</p>
               <p className="mt-1 text-2xl font-black text-primary">{summary.attendance_percentage || 0}%</p>
             </div>
           </div>
@@ -316,7 +316,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
             <StatCard label="Not Yet Attended" value={summary.total_not_attended} icon={Clock} tone="neutral" />
           </section>
 
-          <section className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm p-5">
+          <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm p-5">
             <div className="flex flex-wrap gap-3">
               {Object.entries(tableConfig).map(([key, config]) => (
                 <button
@@ -326,7 +326,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
                   className={`px-4 py-2.5 rounded-lg text-[11px] font-black uppercase tracking-widest border ${
                     activeTable === key
                       ? 'bg-primary border-primary text-white'
-                      : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-500'
+                      : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-500'
                   }`}
                 >
                   {config.title}
@@ -340,8 +340,8 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
       )}
 
       {!report && !loadingReport && !loadingEvents && (
-        <div className="mt-8 rounded-lg border border-dashed border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 py-16 text-center">
-          <p className="text-sm font-black text-slate-500">Select an event to view report cards and tables.</p>
+        <div className="mt-8 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 py-16 text-center">
+          <p className="text-sm font-black text-zinc-500">Select an event to view report cards and tables.</p>
         </div>
       )}
 

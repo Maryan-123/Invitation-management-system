@@ -115,14 +115,14 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
-      <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-premium overflow-hidden animate-in zoom-in-95 duration-300">
-        <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-zinc-800">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-zinc-950/60  px-4">
+      <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden animate-in zoom-in-95 duration-300">
+        <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-zinc-100 dark:border-zinc-800">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{mode === 'create' ? 'Add User' : 'Edit User'}</h2>
-            <p className="text-sm font-medium text-slate-500 dark:text-zinc-400 mt-0.5">Configure user account and role settings.</p>
+            <h2 className="text-lg font-bold text-zinc-900 dark:text-white tracking-tight">{mode === 'create' ? 'Add User' : 'Edit User'}</h2>
+            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">Configure user account and role settings.</p>
           </div>
-          <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">X</button>
+          <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">X</button>
         </div>
         <form onSubmit={submit} className="p-6 md:p-8 space-y-5">
           {error && <div className="rounded-lg bg-secondary/10 border border-secondary/20 px-5 py-3 text-sm font-bold text-secondary">{error}</div>}
@@ -134,58 +134,58 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <label className="block">
-              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Username</span>
-              <input disabled={mode !== 'create'} required value={form.username || ''} onChange={e => setForm(current => ({ ...current, username: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none disabled:opacity-60 focus:border-primary transition-colors" />
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Username</span>
+              <input disabled={mode !== 'create'} required value={form.username || ''} onChange={e => setForm(current => ({ ...current, username: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none disabled:opacity-60 focus:border-primary transition-colors" />
             </label>
             <label className="block">
-              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Full Name</span>
-              <input value={form.full_name || ''} onChange={e => setForm(current => ({ ...current, full_name: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors" />
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Full Name</span>
+              <input value={form.full_name || ''} onChange={e => setForm(current => ({ ...current, full_name: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors" />
             </label>
             <label className="block">
-              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Email</span>
-              <input type="email" value={form.email || ''} onChange={e => setForm(current => ({ ...current, email: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors" />
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Email</span>
+              <input type="email" value={form.email || ''} onChange={e => setForm(current => ({ ...current, email: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors" />
             </label>
             <label className="block">
-              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Phone</span>
-              <input value={form.phone || ''} onChange={e => setForm(current => ({ ...current, phone: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors" />
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Phone</span>
+              <input value={form.phone || ''} onChange={e => setForm(current => ({ ...current, phone: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors" />
             </label>
             <label className="block">
-              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Role</span>
-              <select required value={form.role_id || ''} onChange={e => setForm(current => ({ ...current, role_id: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors">
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Role</span>
+              <select required value={form.role_id || ''} onChange={e => setForm(current => ({ ...current, role_id: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors">
                 <option value="">Select role</option>
                 {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
               </select>
             </label>
             {mode === 'create' && (
               <label className="block">
-                <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Password</span>
-                <input required placeholder="Min 4 characters" type="password" value={form.password || ''} onChange={e => setForm(current => ({ ...current, password: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors" />
+                <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Password</span>
+                <input required placeholder="Min 4 characters" type="password" value={form.password || ''} onChange={e => setForm(current => ({ ...current, password: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:border-primary transition-colors" />
               </label>
             )}
           </div>
 
           {isAttendanceStaff && (
-            <div className="border-t border-slate-100 dark:border-zinc-800 pt-5 mt-5">
-              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">Event Assignments</span>
+            <div className="border-t border-zinc-100 dark:border-zinc-800 pt-5 mt-5">
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-3">Event Assignments</span>
               {loadingEvents ? (
-                <div className="text-xs text-slate-400 font-bold animate-pulse">Loading events and assignments...</div>
+                <div className="text-xs text-zinc-400 font-bold animate-pulse">Loading events and assignments...</div>
               ) : events.length === 0 ? (
-                <div className="text-xs text-slate-400 font-bold">No events available in the system.</div>
+                <div className="text-xs text-zinc-400 font-bold">No events available in the system.</div>
               ) : (
-                <div className="grid sm:grid-cols-2 gap-3 max-h-48 overflow-y-auto p-2 bg-slate-50 dark:bg-zinc-800/50 rounded-lg border border-slate-100 dark:border-zinc-800 custom-scrollbar">
+                <div className="grid sm:grid-cols-2 gap-3 max-h-48 overflow-y-auto p-2 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg border border-zinc-100 dark:border-zinc-800 custom-scrollbar">
                   {events.map(event => {
                     const isChecked = selectedEventIds.includes(event.id);
                     return (
-                      <label key={event.id} className="flex items-start gap-3 p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800 hover:border-primary/50 cursor-pointer select-none transition-all duration-300">
+                      <label key={event.id} className="flex items-start gap-3 p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 hover:border-primary/50 cursor-pointer select-none transition-all duration-300">
                         <input
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => toggleEventSelection(event.id)}
-                          className="w-4 h-4 mt-0.5 rounded text-primary focus:ring-primary border-slate-300"
+                          className="w-4 h-4 mt-0.5 rounded text-primary focus:ring-primary border-zinc-300"
                         />
                         <div className="flex flex-col">
-                          <span className="text-xs font-black text-slate-900 dark:text-white uppercase leading-none">{event.event_name}</span>
-                          <span className="text-[10px] text-slate-400 font-bold mt-1">
+                          <span className="text-xs font-black text-zinc-900 dark:text-white uppercase leading-none">{event.event_name}</span>
+                          <span className="text-[10px] text-zinc-400 font-bold mt-1">
                             {new Date(event.event_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                           </span>
                         </div>
@@ -199,12 +199,12 @@ const UserModal = ({ mode, roles, user, onClose, onSaved }) => {
 
           <label className="flex items-center gap-3 mt-4">
             <input type="checkbox" checked={Boolean(form.is_active)} onChange={e => setForm(current => ({ ...current, is_active: e.target.checked }))} className="w-5 h-5 rounded text-primary focus:ring-primary" />
-            <span className="text-sm font-bold text-slate-600 dark:text-zinc-300">Active account</span>
+            <span className="text-sm font-bold text-zinc-600 dark:text-zinc-300">Active account</span>
           </label>
 
           <div className="flex justify-end gap-3 pt-4">
             <button type="submit" disabled={saving} className="px-6 py-3 rounded-lg bg-primary hover:bg-primary text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors">{saving ? 'Saving...' : 'Save'}</button>
-            <button type="button" onClick={onClose} className="px-6 py-3 rounded-lg bg-white dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+            <button type="button" onClick={onClose} className="px-6 py-3 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold text-[12px] uppercase tracking-wider hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors">Cancel</button>
           </div>
         </form>
       </div>
@@ -278,49 +278,49 @@ const AssignEventsModal = ({ user, onClose, onSaved }) => {
   if (!user) return null;
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 px-4">
-      <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-premium overflow-hidden animate-in zoom-in-95 duration-300">
-        <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-zinc-800">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-zinc-950/60 px-4">
+      <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden animate-in zoom-in-95 duration-300">
+        <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-zinc-100 dark:border-zinc-800">
           <div className="flex items-center space-x-3">
             <div className="w-1.5 h-8 bg-primary rounded-full"></div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Assign Events</h2>
-              <p className="text-sm font-medium text-slate-500 dark:text-zinc-400 mt-0.5">
+              <h2 className="text-lg font-bold text-zinc-900 dark:text-white tracking-tight">Assign Events</h2>
+              <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">
                 Assign ceremonies to <span className="font-bold text-primary dark:text-primary-450 uppercase">{user.fullname || user.full_name || user.username}</span>
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">X</button>
+          <button type="button" onClick={onClose} className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">X</button>
         </div>
         <form onSubmit={submit} className="p-6 md:p-8 space-y-5">
           {error && <div className="rounded-lg bg-secondary/10 border border-secondary/20 px-5 py-3 text-sm font-bold text-secondary">{error}</div>}
           
           <div className="pt-2">
-            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">Event Assignments</span>
+            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-3">Event Assignments</span>
             {loading ? (
               <div className="py-10 flex flex-col items-center justify-center space-y-3">
                 <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest animate-pulse">Loading events & assignments...</span>
+                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest animate-pulse">Loading events & assignments...</span>
               </div>
             ) : events.length === 0 ? (
-              <div className="text-xs text-slate-400 font-bold p-4 bg-slate-50 dark:bg-zinc-800/30 rounded-lg text-center border border-slate-150 dark:border-zinc-800">
+              <div className="text-xs text-zinc-400 font-bold p-4 bg-zinc-50 dark:bg-zinc-800/30 rounded-lg text-center border border-zinc-150 dark:border-zinc-800">
                 No events available in the system.
               </div>
             ) : (
-              <div className="grid sm:grid-cols-2 gap-3 max-h-64 overflow-y-auto p-2 bg-slate-50 dark:bg-zinc-800/50 rounded-lg border border-slate-100 dark:border-zinc-800 custom-scrollbar">
+              <div className="grid sm:grid-cols-2 gap-3 max-h-64 overflow-y-auto p-2 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg border border-zinc-100 dark:border-zinc-800 custom-scrollbar">
                 {events.map(event => {
                   const isChecked = selectedEventIds.includes(event.id);
                   return (
-                    <label key={event.id} className="flex items-start gap-3 p-3 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800 hover:border-primary/50 cursor-pointer select-none transition-all duration-300">
+                    <label key={event.id} className="flex items-start gap-3 p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 hover:border-primary/50 cursor-pointer select-none transition-all duration-300">
                       <input
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleEventSelection(event.id)}
-                        className="w-4 h-4 mt-0.5 rounded text-primary focus:ring-primary border-slate-300"
+                        className="w-4 h-4 mt-0.5 rounded text-primary focus:ring-primary border-zinc-300"
                       />
                       <div className="flex flex-col">
-                        <span className="text-xs font-black text-slate-900 dark:text-white uppercase leading-none">{event.event_name}</span>
-                        <span className="text-[10px] text-slate-400 font-bold mt-1.5">
+                        <span className="text-xs font-black text-zinc-900 dark:text-white uppercase leading-none">{event.event_name}</span>
+                        <span className="text-[10px] text-zinc-400 font-bold mt-1.5">
                           {new Date(event.event_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
                       </div>
@@ -331,11 +331,11 @@ const AssignEventsModal = ({ user, onClose, onSaved }) => {
             )}
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-zinc-800">
+          <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
             <button type="submit" disabled={saving || loading} className="px-6 py-3 rounded-lg bg-primary hover:bg-primary text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors">
               {saving ? 'Saving...' : 'Save Assignments'}
             </button>
-            <button type="button" onClick={onClose} className="px-6 py-3 rounded-lg bg-white dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+            <button type="button" onClick={onClose} className="px-6 py-3 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold text-[12px] uppercase tracking-wider hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors">
               Cancel
             </button>
           </div>
@@ -452,7 +452,7 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
   };
 
   return (
-    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-zinc-950 transition-colors">
+    <div className="p-6 md:p-10 min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors">
       <AdminHeader 
         title="Users" 
         subtitle="Manage user accounts and permission roles." 
@@ -472,23 +472,23 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
 
       <AlertModal {...alertConfig} onClose={closeAlert} />
 
-      <section className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-100 dark:border-zinc-800 shadow-premium overflow-hidden transition-all mt-6">
-        <div className="p-6 md:p-8 border-b border-slate-100 dark:border-zinc-800 flex flex-col xl:flex-row gap-4 xl:items-end xl:justify-between">
+      <section className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-100 dark:border-zinc-800 shadow-sm overflow-hidden transition-all mt-6">
+        <div className="p-6 md:p-8 border-b border-zinc-100 dark:border-zinc-800 flex flex-col xl:flex-row gap-4 xl:items-end xl:justify-between">
           <div className="grid sm:grid-cols-3 gap-4 flex-1">
             <label>
-              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Search</span>
-              <input value={filters.search} onChange={e => setFilters(current => ({ ...current, search: e.target.value }))} placeholder="Name, username, email" className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Search</span>
+              <input value={filters.search} onChange={e => setFilters(current => ({ ...current, search: e.target.value }))} placeholder="Name, username, email" className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
             </label>
             <label>
-              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Role</span>
-              <select value={filters.role_id} onChange={e => setFilters(current => ({ ...current, role_id: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Role</span>
+              <select value={filters.role_id} onChange={e => setFilters(current => ({ ...current, role_id: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
                 <option value="">All roles</option>
                 {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
               </select>
             </label>
             <label>
-              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Status</span>
-              <select value={filters.status} onChange={e => setFilters(current => ({ ...current, status: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Status</span>
+              <select value={filters.status} onChange={e => setFilters(current => ({ ...current, status: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
                 <option value="">All statuses</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -499,46 +499,46 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="bg-slate-50 dark:bg-zinc-800/40">
+            <thead className="bg-zinc-50 dark:bg-zinc-800/40">
               <tr>
                 {['Full Name', 'Username', 'Role', 'Status', 'Actions'].map(header => (
-                  <th key={header} className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{header}</th>
+                  <th key={header} className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">{header}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {loading ? (
-                <tr><td colSpan="5" className="py-20 text-center text-sm font-black text-slate-400 uppercase tracking-widest animate-pulse">Loading users...</td></tr>
+                <tr><td colSpan="5" className="py-20 text-center text-sm font-black text-zinc-400 uppercase tracking-widest animate-pulse">Loading users...</td></tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="py-20 text-center text-sm text-slate-400">
+                  <td colSpan="5" className="py-20 text-center text-sm text-zinc-400">
                     <p className="font-semibold text-base mb-1">No users found.</p>
                     <p className="text-xs opacity-80">Click "Add User" to create the first user account.</p>
                   </td>
                 </tr>
               ) : users.map(item => (
-                <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/20 transition-colors">
+                <tr key={item.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/20 transition-colors">
                   <td className="px-6 py-5">
-                    <div className="text-sm font-black text-slate-900 dark:text-white">{item.fullname || item.full_name || 'No Name'}</div>
-                    <div className="text-[11px] font-bold text-slate-400 mt-1">{item.email || 'No email'} &bull; {item.phone || 'No phone'}</div>
+                    <div className="text-sm font-black text-zinc-900 dark:text-white">{item.fullname || item.full_name || 'No Name'}</div>
+                    <div className="text-[11px] font-bold text-zinc-400 mt-1">{item.email || 'No email'} &bull; {item.phone || 'No phone'}</div>
                   </td>
-                  <td className="px-6 py-5 text-sm font-bold text-slate-500 dark:text-zinc-400">{item.username}</td>
+                  <td className="px-6 py-5 text-sm font-bold text-zinc-500 dark:text-zinc-400">{item.username}</td>
                   <td className="px-6 py-5">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-500/10 text-primary dark:text-primary text-[10px] font-black uppercase tracking-widest">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-500/10 text-primary dark:text-primary text-[10px] font-black uppercase tracking-widest">
                       {item.role || 'No Role'}
                     </span>
                   </td>
                   <td className="px-6 py-5">
-                    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${item.is_active ? 'bg-secondary/10 text-secondary dark:bg-secondary/10 dark:text-secondary' : 'bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400'}`}>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${item.is_active ? 'bg-secondary/10 text-secondary dark:bg-secondary/10 dark:text-secondary' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'}`}>
                       {item.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </td>
                   <td className="px-6 py-5">
                     <div className="flex flex-wrap gap-2">
                       {item.role === 'Attendance Staff' && (
-                        <button onClick={() => setAssignModalUser(item)} className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-50 dark:bg-slate-500/10 dark:hover:bg-slate-500/20 text-primary dark:text-primary text-[10px] font-black uppercase tracking-widest transition-colors">Events</button>
+                        <button onClick={() => setAssignModalUser(item)} className="px-3 py-2 rounded-xl bg-zinc-50 hover:bg-zinc-50 dark:bg-zinc-500/10 dark:hover:bg-zinc-500/20 text-primary dark:text-primary text-[10px] font-black uppercase tracking-widest transition-colors">Events</button>
                       )}
-                      <button onClick={() => setModal({ mode: 'edit', user: item })} className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-black uppercase tracking-widest transition-colors">Edit</button>
+                      <button onClick={() => setModal({ mode: 'edit', user: item })} className="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-black uppercase tracking-widest transition-colors">Edit</button>
                       <button onClick={() => handleChangePassword(item)} className="px-3 py-2 rounded-xl bg-secondary/10 hover:bg-secondary/10 dark:bg-secondary/10 dark:hover:bg-secondary/20 text-secondary dark:text-secondary text-[10px] font-black uppercase tracking-widest transition-colors">Password</button>
                       <button onClick={() => confirmDelete(item)} className="px-3 py-2 rounded-xl bg-secondary/10 hover:bg-secondary/10 dark:bg-secondary/10 dark:hover:bg-secondary/20 text-secondary dark:text-secondary text-[10px] font-black uppercase tracking-widest transition-colors">Delete</button>
                     </div>

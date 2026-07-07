@@ -52,17 +52,17 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
     .filter(([, value]) => value !== null && value !== undefined && value !== '');
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60  px-4">
-      <div className="w-full max-w-5xl overflow-hidden rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-premium">
-        <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 dark:border-zinc-800">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/60  px-4">
+      <div className="w-full max-w-5xl overflow-hidden rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+        <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-zinc-100 dark:border-zinc-800">
           <div>
-            <h2 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">Participant Record</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Database detail view</p>
+            <h2 className="text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight">Participant Record</h2>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">Database detail view</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-zinc-800 text-slate-500 hover:text-secondary transition-colors flex items-center justify-center"
+            className="w-11 h-11 rounded-lg bg-zinc-50 dark:bg-zinc-800 text-zinc-500 hover:text-secondary transition-colors flex items-center justify-center"
             aria-label="Close participant details"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -74,55 +74,55 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
         {loading ? (
           <div className="py-24 flex flex-col items-center gap-4">
             <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
-            <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading details</span>
+            <span className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">Loading details</span>
           </div>
         ) : error ? (
           <div className="py-24 text-center text-sm font-bold text-secondary">{error}</div>
         ) : participant && (
           <div className="grid md:grid-cols-[1fr_360px]">
-            <section className="p-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-100 dark:border-zinc-800">
+            <section className="p-6 md:p-8 border-b md:border-b-0 md:border-r border-zinc-100 dark:border-zinc-800">
               <div className="flex items-start gap-5 mb-8">
                 <div className="w-16 h-16 rounded-lg bg-primary text-white flex items-center justify-center text-xl font-black shadow-lg shadow-primary/20">
                   {getInitials(participant.full_name)}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{participant.full_name}</h3>
-                  <p className="text-sm font-bold text-slate-500 dark:text-zinc-400 truncate">{participant.email || 'No email stored'}</p>
-                  <div className="mt-3 inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-zinc-300">
+                  <h3 className="text-2xl font-black text-zinc-900 dark:text-white tracking-tight">{participant.full_name}</h3>
+                  <p className="text-sm font-bold text-zinc-500 dark:text-zinc-400 truncate">{participant.email || 'No email stored'}</p>
+                  <div className="mt-3 inline-flex items-center px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-[10px] font-black uppercase tracking-widest text-zinc-600 dark:text-zinc-300">
                     {participant.role}
                   </div>
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4 mb-8">
-                <div className="p-4 rounded-lg bg-slate-50 dark:bg-zinc-800/60">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Event</p>
-                  <p className="text-sm font-black text-slate-900 dark:text-white">{participant.event_name}</p>
+                <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/60">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">Event</p>
+                  <p className="text-sm font-black text-zinc-900 dark:text-white">{participant.event_name}</p>
                 </div>
-                <div className="p-4 rounded-lg bg-slate-50 dark:bg-zinc-800/60">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Status</p>
-                  <p className="text-sm font-black text-slate-900 dark:text-white">{participant.status || 'Not stored'}</p>
+                <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/60">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">Status</p>
+                  <p className="text-sm font-black text-zinc-900 dark:text-white">{participant.status || 'Not stored'}</p>
                 </div>
-                <div className="p-4 rounded-lg bg-slate-50 dark:bg-zinc-800/60">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Date</p>
-                  <p className="text-sm font-black text-slate-900 dark:text-white">{formatDate(participant.event_date)}</p>
+                <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/60">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">Date</p>
+                  <p className="text-sm font-black text-zinc-900 dark:text-white">{formatDate(participant.event_date)}</p>
                 </div>
-                <div className="p-4 rounded-lg bg-slate-50 dark:bg-zinc-800/60">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Location</p>
-                  <p className="text-sm font-black text-slate-900 dark:text-white">{participant.location || 'Not stored'}</p>
+                <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/60">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">Location</p>
+                  <p className="text-sm font-black text-zinc-900 dark:text-white">{participant.location || 'Not stored'}</p>
                 </div>
               </div>
 
               <div>
-                <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Stored Metadata</h4>
+                <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-4">Stored Metadata</h4>
                 {metadataEntries.length === 0 ? (
-                  <p className="text-sm font-bold text-slate-400">No additional metadata is stored for this participant.</p>
+                  <p className="text-sm font-bold text-zinc-400">No additional metadata is stored for this participant.</p>
                 ) : (
                   <div className="grid sm:grid-cols-2 gap-3">
                     {metadataEntries.map(([key, value]) => (
-                      <div key={key} className="flex items-start justify-between gap-4 py-3 border-b border-slate-100 dark:border-zinc-800">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{key.replaceAll('_', ' ')}</span>
-                        <span className="text-xs font-bold text-slate-700 dark:text-slate-200 text-right break-words">{String(value)}</span>
+                      <div key={key} className="flex items-start justify-between gap-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
+                        <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{key.replaceAll('_', ' ')}</span>
+                        <span className="text-xs font-bold text-zinc-700 dark:text-zinc-200 text-right break-words">{String(value)}</span>
                       </div>
                     ))}
                   </div>
@@ -130,19 +130,19 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
               </div>
             </section>
 
-            <aside className="p-6 md:p-8 flex flex-col items-center justify-center bg-slate-50 dark:bg-zinc-950/40">
-              <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-5">Invitation QR Code</h4>
+            <aside className="p-6 md:p-8 flex flex-col items-center justify-center bg-zinc-50 dark:bg-zinc-950/40">
+              <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-5">Invitation QR Code</h4>
               {participant.qr_code ? (
-                <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+                <div className="p-4 rounded-xl bg-white border border-zinc-200 shadow-sm">
                   <img src={participant.qr_code} alt="Invitation QR code" className="w-64 h-64 object-contain" />
                 </div>
               ) : (
-                <div className="w-64 h-64 rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 flex items-center justify-center text-center px-8">
-                  <span className="text-xs font-black text-slate-400 uppercase tracking-widest">No invitation QR stored yet</span>
+                <div className="w-64 h-64 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 flex items-center justify-center text-center px-8">
+                  <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">No invitation QR stored yet</span>
                 </div>
               )}
               {participant.invitation_status && (
-                <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+                <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
                   {participant.invitation_status}
                 </p>
               )}
@@ -243,7 +243,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
   };
 
   return (
-    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-zinc-950 transition-all duration-500">
+    <div className="p-6 md:p-10 min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-all duration-500">
       <AdminHeader
         title="Participant Lists"
         subtitle="Directory of all graduation ceremony participants."
@@ -251,21 +251,21 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
         user={user}
       />
 
-      <section className="bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium overflow-hidden mb-8">
-        <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
-          <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Please select which event you want to see participants for</h2>
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Events are loaded from the database</p>
+      <section className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden mb-8">
+        <div className="px-6 md:px-8 py-7 border-b border-zinc-100 dark:border-zinc-800">
+          <h2 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight">Please select which event you want to see participants for</h2>
+          <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.2em] mt-2">Events are loaded from the database</p>
         </div>
 
         <div className="p-6 md:p-8">
-          <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">
+          <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-3">
             Event
           </label>
           <select
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -286,16 +286,16 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
       {loadingLists && (
         <div className="py-24 flex flex-col items-center gap-4">
           <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
-          <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading participant lists</span>
+          <span className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">Loading participant lists</span>
         </div>
       )}
 
       {!loadingLists && listData && (
-        <section className="bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium overflow-hidden">
-          <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <section className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden">
+          <div className="px-6 md:px-8 py-7 border-b border-zinc-100 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{listData.event.event_name}</h2>
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">
+              <h2 className="text-2xl font-black text-zinc-900 dark:text-white tracking-tight">{listData.event.event_name}</h2>
+              <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.2em] mt-2">
                 {formatDate(listData.event.event_date)} / {listData.event.location}
               </p>
             </div>
@@ -308,7 +308,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                   className={`px-5 py-3 rounded-lg text-[11px] font-black uppercase tracking-widest border transition-all ${
                     activeTypeId === tab.type_id
                       ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
-                      : 'bg-slate-50 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300 border-slate-100 dark:border-zinc-700 hover:border-primary'
+                      : 'bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-300 border-zinc-100 dark:border-zinc-700 hover:border-primary'
                   }`}
                 >
                   {tab.type_name}
@@ -319,7 +319,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
           </div>
 
           {!activeTab ? (
-            <div className="py-24 text-center text-sm text-slate-400">
+            <div className="py-24 text-center text-sm text-zinc-400">
               <p className="font-semibold text-base mb-1">No participant groups found.</p>
               <p className="text-xs opacity-80">This event does not have any participant categories assigned yet.</p>
             </div>
@@ -327,11 +327,11 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
             <>
             <form
               onSubmit={applyFilters}
-              className="px-6 md:px-8 py-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/20"
+              className="px-6 md:px-8 py-5 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/20"
             >
               <div className="flex flex-col xl:flex-row gap-4 xl:items-end">
                 <div className="flex-1">
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">
+                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">
                     Search participants
                   </label>
                   <div className="flex flex-col sm:flex-row gap-3">
@@ -339,11 +339,11 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                       value={searchDraft}
                       onChange={(event) => setSearchDraft(event.target.value)}
                       placeholder="Name, phone number, or email"
-                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
+                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
                     />
                     <button
                       type="submit"
-                      className="px-5 py-3.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                      className="px-5 py-3.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
                     >
                       Search
                     </button>
@@ -352,13 +352,13 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
 
                 {activeTab.supports_gpa_filter && (
                   <div className="xl:w-72">
-                    <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">
+                    <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">
                       GPA
                     </label>
                     <select
                       value={filters.gpaRange}
                       onChange={(event) => updateGpaFilter(event.target.value)}
-                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
+                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
                     >
                       <option value="">All GPA ranges</option>
                       {(listData.gpaFilters || []).map(option => (
@@ -372,7 +372,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="px-5 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-500 dark:text-zinc-300 text-[11px] font-black uppercase tracking-widest hover:text-secondary transition-colors"
+                    className="px-5 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-300 text-[11px] font-black uppercase tracking-widest hover:text-secondary transition-colors"
                   >
                     Clear
                   </button>
@@ -383,52 +383,52 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-zinc-800/40">
-                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Name</th>
-                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Email</th>
-                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Phone</th>
-                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Role</th>
-                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Status</th>
-                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">Action</th>
+                  <tr className="bg-zinc-50 dark:bg-zinc-800/40">
+                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Name</th>
+                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Email</th>
+                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Phone</th>
+                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Role</th>
+                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Status</th>
+                    <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {(activeTab.participants || []).length === 0 ? (
                     <tr>
-                      <td colSpan="6" className="py-20 text-center text-sm text-slate-400">
+                      <td colSpan="6" className="py-20 text-center text-sm text-zinc-400">
                         <p className="font-semibold text-base mb-1">No participants found.</p>
                         <p className="text-xs opacity-80">There are no registry records matching your query.</p>
                       </td>
                     </tr>
                   ) : activeTab.participants.map(participant => (
-                    <tr key={participant.eventparticipant_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                    <tr key={participant.eventparticipant_id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/30 transition-colors">
                       <td className="px-6 md:px-8 py-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-zinc-800 text-primary dark:text-primary flex items-center justify-center text-xs font-black">
+                          <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-primary dark:text-primary flex items-center justify-center text-xs font-black">
                             {getInitials(participant.full_name)}
                           </div>
-                          <span className="text-sm font-black text-slate-900 dark:text-white">{participant.full_name}</span>
+                          <span className="text-sm font-black text-zinc-900 dark:text-white">{participant.full_name}</span>
                         </div>
                       </td>
-                      <td className="px-6 md:px-8 py-5 text-sm font-bold text-slate-500 dark:text-zinc-400">
+                      <td className="px-6 md:px-8 py-5 text-sm font-bold text-zinc-500 dark:text-zinc-400">
                         {participant.email || 'Not stored'}
                       </td>
-                      <td className="px-6 md:px-8 py-5 text-sm font-bold text-slate-500 dark:text-zinc-400">
+                      <td className="px-6 md:px-8 py-5 text-sm font-bold text-zinc-500 dark:text-zinc-400">
                         {participant.phone || 'Not stored'}
                       </td>
                       <td className="px-6 md:px-8 py-5">
-                        <span className="inline-flex px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-zinc-300">
+                        <span className="inline-flex px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-[10px] font-black uppercase tracking-widest text-zinc-600 dark:text-zinc-300">
                           {participant.role}
                         </span>
                       </td>
-                      <td className="px-6 md:px-8 py-5 text-sm font-black text-slate-600 dark:text-zinc-300">
+                      <td className="px-6 md:px-8 py-5 text-sm font-black text-zinc-600 dark:text-zinc-300">
                         {participant.status || 'Not stored'}
                       </td>
                       <td className="px-6 md:px-8 py-5 text-right">
                         <button
                           type="button"
                           onClick={() => setSelectedParticipantId(participant.eventparticipant_id)}
-                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
                         >
                           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

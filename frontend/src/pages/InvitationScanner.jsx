@@ -28,7 +28,7 @@ const InvitationScanner = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6 sm:p-10 font-sans selection:bg-slate-500/30">
+    <div className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center p-6 sm:p-10 font-sans selection:bg-zinc-500/30">
       {/* Background Decor */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-primary/10 rounded-full blur-[120px] animate-pulse"></div>
@@ -41,7 +41,7 @@ const InvitationScanner = () => {
         </h1>
         <div className="flex items-center justify-center space-x-4">
            <div className="h-px w-12 bg-gradient-to-r from-transparent to-slate-700"></div>
-           <p className="text-slate-400 font-black uppercase tracking-[0.4em] text-[10px] sm:text-xs">Invitation Check</p>
+           <p className="text-zinc-400 font-black uppercase tracking-[0.4em] text-[10px] sm:text-xs">Invitation Check</p>
            <div className="h-px w-12 bg-gradient-to-l from-transparent to-slate-700"></div>
         </div>
       </div>
@@ -58,13 +58,13 @@ const InvitationScanner = () => {
               value={token}
               onChange={(e) => setToken(e.target.value)}
               disabled={loading}
-              className="w-full bg-slate-900/80  border-2 border-slate-800 rounded-xl px-10 py-8 text-2xl font-black text-center placeholder:text-slate-700 focus:border-primary/50 focus:ring-0 transition-all outline-none uppercase tracking-[0.2em] shadow-premium shadow-black/50"
+              className="w-full bg-zinc-900/80  border-2 border-zinc-800 rounded-xl px-10 py-8 text-2xl font-black text-center placeholder:text-zinc-700 focus:border-primary/50 focus:ring-0 transition-all outline-none uppercase tracking-[0.2em] shadow-sm shadow-black/50"
             />
             <div className="absolute inset-y-4 right-4">
               <button 
                 type="submit"
                 disabled={loading || !token}
-                className="h-full px-10 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-slate-500 active:scale-95 transition-all disabled:opacity-0 shadow-lg shadow-primary/20"
+                className="h-full px-10 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-zinc-500 active:scale-95 transition-all disabled:opacity-0 shadow-lg shadow-primary/20"
               >
                 Check
               </button>
@@ -75,17 +75,17 @@ const InvitationScanner = () => {
         {/* RESULT DISPLAY */}
         <div className="min-h-[420px] relative">
           {loading && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/60  z-20 rounded-xl border-2 border-slate-800/50">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/60  z-20 rounded-xl border-2 border-zinc-800/50">
               <div className="relative">
                 <div className="w-24 h-24 border-[6px] border-primary/30 border-t-primary rounded-full animate-spin"></div>
                 <div className="absolute inset-4 border-[6px] border-primary/30 border-b-primary rounded-full animate-spin-slow"></div>
               </div>
-              <span className="mt-10 text-[10px] font-black uppercase tracking-[0.5em] text-slate-500 animate-pulse italic">Checking invitation...</span>
+              <span className="mt-10 text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500 animate-pulse italic">Checking invitation...</span>
             </div>
           )}
 
           {result && (
-            <div className={`p-12 rounded-xl border-2 transition-all duration-700 shadow-premium overflow-hidden relative ${
+            <div className={`p-12 rounded-xl border-2 transition-all duration-700 shadow-sm overflow-hidden relative ${
               result.success 
                 ? 'bg-secondary/10 border-secondary/30 shadow-secondary/5' 
                 : 'bg-secondary/10 border-secondary/30 shadow-secondary/5'
@@ -105,16 +105,16 @@ const InvitationScanner = () => {
                   
                   <div className="space-y-4 text-left">
                     <div className="bg-white/5  p-8 rounded-xl border border-white/5">
-                      <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Name</p>
+                      <p className="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-2">Name</p>
                       <p className="text-2xl font-black truncate tracking-tight">{result.invitation?.full_name?.toUpperCase()}</p>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="bg-primary/10  p-8 rounded-xl border border-primary/20">
-                        <p className="text-[9px] font-black text-slate-500/60 uppercase tracking-widest mb-2">Seat Group</p>
+                        <p className="text-[9px] font-black text-zinc-500/60 uppercase tracking-widest mb-2">Seat Group</p>
                         <p className="text-2xl font-black tracking-tight">{result.invitation?.group_name?.toUpperCase()}</p>
                       </div>
                       <div className="bg-white/5  p-8 rounded-xl border border-white/5">
-                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Type</p>
+                        <p className="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-2">Type</p>
                         <p className="text-2xl font-black text-primary tracking-tight">{result.invitation?.type_name?.toUpperCase()}</p>
                       </div>
                     </div>
@@ -155,7 +155,7 @@ const InvitationScanner = () => {
                   <svg className="w-40 h-40 mb-8 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h2M4 8h12" />
                   </svg>
-                  <div className="absolute inset-0 bg-slate-500/20 blur-[60px] rounded-full"></div>
+                  <div className="absolute inset-0 bg-zinc-500/20 blur-[60px] rounded-full"></div>
                 </div>
                 <p className="font-black uppercase tracking-[1em] text-center text-[10px] pl-4">Waiting for Scan</p>
              </div>
@@ -163,7 +163,7 @@ const InvitationScanner = () => {
         </div>
       </div>
 
-      <div className="mt-auto pt-16 text-[9px] font-black text-slate-800 uppercase tracking-[0.5em] flex items-center space-x-4 relative z-10">
+      <div className="mt-auto pt-16 text-[9px] font-black text-zinc-800 uppercase tracking-[0.5em] flex items-center space-x-4 relative z-10">
          <span className="w-2 h-2 rounded-full bg-secondary animate-pulse shadow-[0_0_10px_rgba(16,185,129,1)]"></span>
          <span className="opacity-50 italic">Ready to scan</span>
       </div>

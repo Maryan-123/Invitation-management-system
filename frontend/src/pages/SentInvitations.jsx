@@ -89,19 +89,19 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
   };
 
   return (
-    <div className="p-6 md:p-10 min-h-screen bg-slate-50 dark:bg-zinc-950">
+    <div className="p-6 md:p-10 min-h-screen bg-zinc-50 dark:bg-zinc-950">
       <AdminHeader title="Sent Invitations" subtitle="Track sent invitation details and manage event capacity." setIsOpen={setIsSidebarOpen} user={user} />
 
-      <section className="bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium overflow-hidden mb-8">
-        <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-zinc-800">
-          <h2 className="text-xl font-black text-slate-900 dark:text-white">Select Event</h2>
+      <section className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden mb-8">
+        <div className="px-6 md:px-8 py-7 border-b border-zinc-100 dark:border-zinc-800">
+          <h2 className="text-xl font-black text-zinc-900 dark:text-white">Select Event</h2>
         </div>
         <div className="p-6 md:p-8">
           <select
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold outline-none"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -117,44 +117,44 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
       {message && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{message}</div>}
 
       {selectedEventId && (
-        <section className="bg-white dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 rounded-xl shadow-premium overflow-hidden">
-          <div className="px-6 md:px-8 py-7 border-b border-slate-100 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <section className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden">
+          <div className="px-6 md:px-8 py-7 border-b border-zinc-100 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white">{selectedEvent?.event_name || 'Event Invitations'}</h2>
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">
+              <h2 className="text-2xl font-black text-zinc-900 dark:text-white">{selectedEvent?.event_name || 'Event Invitations'}</h2>
+              <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.2em] mt-2">
                 Remaining: {capacity?.remaining_invitations ?? 'Unlimited'} / Capacity: {capacity?.max_capacity ?? 'Unlimited'}
               </p>
             </div>
           </div>
 
           {loadingParticipants ? (
-            <div className="py-20 text-center text-sm font-black text-slate-400 uppercase tracking-widest">Loading invitations</div>
+            <div className="py-20 text-center text-sm font-black text-zinc-400 uppercase tracking-widest">Loading invitations</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-slate-50 dark:bg-zinc-800/40">
+                <thead className="bg-zinc-50 dark:bg-zinc-800/40">
                   <tr>
-                    <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Name</th>
-                    <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Role</th>
-                    <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Email</th>
-                    <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Invitation Status</th>
-                    <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">Actions</th>
+                    <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Name</th>
+                    <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Role</th>
+                    <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Email</th>
+                    <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Invitation Status</th>
+                    <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {participants.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="py-20 text-center text-sm text-slate-400">
+                      <td colSpan="5" className="py-20 text-center text-sm text-zinc-400">
                         <p className="font-semibold text-base mb-1">No sent invitations found.</p>
                         <p className="text-xs opacity-80">This ceremony does not have any assigned participants yet.</p>
                       </td>
                     </tr>
                   ) : participants.map(participant => (
                     <tr key={participant.eventparticipant_id}>
-                      <td className="px-6 py-5 text-sm font-black text-slate-900 dark:text-white">{participant.full_name}</td>
-                      <td className="px-6 py-5 text-sm font-bold text-slate-500">{participant.role}</td>
-                      <td className="px-6 py-5 text-sm font-bold text-slate-500">{participant.email || 'No email stored'}</td>
-                      <td className="px-6 py-5 text-sm font-black text-slate-700 dark:text-slate-200">{participant.invitation_status}</td>
+                      <td className="px-6 py-5 text-sm font-black text-zinc-900 dark:text-white">{participant.full_name}</td>
+                      <td className="px-6 py-5 text-sm font-bold text-zinc-500">{participant.role}</td>
+                      <td className="px-6 py-5 text-sm font-bold text-zinc-500">{participant.email || 'No email stored'}</td>
+                      <td className="px-6 py-5 text-sm font-black text-zinc-700 dark:text-zinc-200">{participant.invitation_status}</td>
                       <td className="px-6 py-5 text-right">
                         <button
                           type="button"

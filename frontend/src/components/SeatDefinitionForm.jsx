@@ -32,9 +32,9 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-slate-50 dark:bg-zinc-900/50 p-6 rounded-xl border border-slate-200 dark:border-zinc-800">
+      <div className="bg-zinc-50 dark:bg-zinc-900/50 p-6 rounded-xl border border-zinc-200 dark:border-zinc-800">
         <div className="flex items-center justify-between mb-6">
-          <h4 className="text-[0.7rem] font-black text-slate-400 uppercase tracking-[0.2em]">Seating Architecture Builder</h4>
+          <h4 className="text-[0.7rem] font-black text-zinc-400 uppercase tracking-[0.2em]">Seating Architecture Builder</h4>
           <button 
             type="button" 
             onClick={addRow}
@@ -46,21 +46,21 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
 
         <div className="space-y-4">
           {groups.map((group, index) => (
-            <div key={index} className="grid grid-cols-12 gap-4 items-end bg-white dark:bg-zinc-950 p-4 rounded-lg border border-slate-100 dark:border-zinc-800 group transition-all hover:border-primary/30">
+            <div key={index} className="grid grid-cols-12 gap-4 items-end bg-white dark:bg-zinc-950 p-4 rounded-lg border border-zinc-100 dark:border-zinc-800 group transition-all hover:border-primary/30">
               <div className="col-span-4 space-y-1">
-                <label className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-widest ml-1">Group Name</label>
+                <label className="text-[0.55rem] font-bold text-zinc-400 uppercase tracking-widest ml-1">Group Name</label>
                 <input 
                   type="text" 
                   placeholder="e.g. VIP Section"
-                  className="w-full bg-slate-50 dark:bg-zinc-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border-none p-3 rounded-xl text-xs font-bold text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
                   value={group.name}
                   onChange={(e) => handleChange(index, 'name', e.target.value)}
                 />
               </div>
               <div className="col-span-3 space-y-1">
-                <label className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-widest ml-1">Target</label>
+                <label className="text-[0.55rem] font-bold text-zinc-400 uppercase tracking-widest ml-1">Target</label>
                 <select 
-                  className="w-full bg-slate-50 dark:bg-zinc-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border-none p-3 rounded-xl text-xs font-bold text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
                   value={group.target_type}
                   onChange={(e) => handleChange(index, 'target_type', e.target.value)}
                 >
@@ -70,11 +70,11 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
                 </select>
               </div>
               <div className="col-span-3 space-y-1">
-                <label className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-widest ml-1">Quantity</label>
+                <label className="text-[0.55rem] font-bold text-zinc-400 uppercase tracking-widest ml-1">Quantity</label>
                 <input 
                   type="number" 
                   placeholder="0"
-                  className="w-full bg-slate-50 dark:bg-zinc-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full bg-zinc-50 dark:bg-zinc-900 border-none p-3 rounded-xl text-xs font-bold text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
                   value={group.quantity}
                   onChange={(e) => handleChange(index, 'quantity', e.target.value)}
                 />
@@ -84,7 +84,7 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
                   <button 
                     type="button" 
                     onClick={() => removeRow(index)}
-                    className="p-3 text-slate-300 hover:text-red-500 transition-colors"
+                    className="p-3 text-zinc-300 hover:text-red-500 transition-colors"
                   >
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -100,14 +100,14 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
       <div className="flex space-x-4">
         <button 
           onClick={onCancel}
-          className="flex-1 py-4 bg-slate-100 dark:bg-zinc-800 text-slate-500 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-slate-200 transition-all"
+          className="flex-1 py-4 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-zinc-200 transition-all"
         >
           Cancel
         </button>
         <button 
           onClick={handleSubmit}
           disabled={isProcessing}
-          className="flex-[2] py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-lg font-black text-xs uppercase tracking-widest shadow-premium hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:scale-100"
+          className="flex-[2] py-4 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-lg font-black text-xs uppercase tracking-widest shadow-sm hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:scale-100"
         >
           {isProcessing ? 'Saving Architecture...' : 'Finalize Seating Structure'}
         </button>

@@ -6,14 +6,14 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, type = 'primary', title, mes
   const isDanger = type === 'danger';
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/60  transition-all duration-500 animate-in fade-in">
-      <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] dark:shadow-none border border-slate-100 dark:border-zinc-800 p-10 text-center animate-in zoom-in-95 duration-500">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-zinc-950/60  transition-all duration-500 animate-in fade-in">
+      <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] dark:shadow-none border border-zinc-100 dark:border-zinc-800 p-10 text-center animate-in zoom-in-95 duration-500">
         
         {/* Icon Container */}
         <div className={`w-20 h-20 mx-auto mb-8 rounded-xl flex items-center justify-center shadow-sm border transition-all duration-500 ${
           isDanger 
             ? 'bg-secondary/10 dark:bg-secondary/30 text-secondary border-secondary/20/50 dark:border-secondary/50 shadow-secondary/5' 
-            : 'bg-slate-50 dark:bg-zinc-950/30 text-primary border-primary-100/50 dark:border-primary/50 shadow-primary/5'
+            : 'bg-zinc-50 dark:bg-zinc-950/30 text-primary border-primary-100/50 dark:border-primary/50 shadow-primary/5'
         }`}>
           {isDanger ? (
             <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -27,10 +27,10 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, type = 'primary', title, mes
         </div>
 
         {/* Text Content */}
-        <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-3 tracking-tighter uppercase">
+        <h3 className="text-2xl font-black text-zinc-900 dark:text-white mb-3 tracking-tighter uppercase">
           {title || (isDanger ? 'Verification' : 'Confirmation')}
         </h3>
-        <p className="text-[13px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-widest leading-relaxed mb-10 px-4 text-balance opacity-80">
+        <p className="text-[13px] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-widest leading-relaxed mb-10 px-4 text-balance opacity-80">
           {message}
         </p>
 
@@ -38,7 +38,7 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, type = 'primary', title, mes
         <div className="flex flex-col gap-3">
           <button
             onClick={onConfirm}
-            className={`w-full py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.2em] transition-all active:scale-95 shadow-premium ${
+            className={`w-full py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.2em] transition-all active:scale-95 shadow-sm ${
               isDanger 
                 ? 'bg-secondary text-white shadow-secondary/20 hover:bg-secondary' 
                 : 'bg-primary text-white shadow-primary/20 hover:bg-primary'
@@ -48,7 +48,7 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, type = 'primary', title, mes
           </button>
           <button
             onClick={onClose}
-            className="w-full py-4 rounded-xl text-slate-400 dark:text-zinc-500 font-black text-[10px] uppercase tracking-widest hover:text-slate-900 dark:hover:text-slate-200 transition-all"
+            className="w-full py-4 rounded-xl text-zinc-400 dark:text-zinc-500 font-black text-[10px] uppercase tracking-widest hover:text-zinc-900 dark:hover:text-zinc-200 transition-all"
           >
             Cancel Request
           </button>

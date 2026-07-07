@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply text-primary bg-slate-50 dark:bg-primary dark:text-slate-50 transition-colors duration-300 antialiased;
+    @apply text-primary bg-zinc-50 dark:bg-primary dark:text-zinc-50 transition-colors duration-300 antialiased;
   }
 
   h1, h2, h3, h4 {
@@ -14,23 +14,23 @@
 
 @layer components {
   .card-modern {
-    @apply bg-white dark:bg-primary border border-slate-200 dark:border-slate-800 rounded-lg shadow-premium transition-colors duration-300;
+    @apply bg-white dark:bg-primary border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-sm transition-colors duration-300;
   }
 
   .card-modern-hover {
-    @apply hover:shadow-premium-hover hover:border-secondary/60 dark:hover:border-secondary/50;
+    @apply hover:shadow-sm-hover hover:border-secondary/60 dark:hover:border-secondary/50;
   }
 
   .nav-link {
-    @apply flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors duration-200 text-slate-500 dark:text-slate-300 font-semibold text-[13px] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary dark:hover:text-white;
+    @apply flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors duration-200 text-zinc-500 dark:text-zinc-300 font-semibold text-[13px] hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-primary dark:hover:text-white;
   }
 
   .nav-link-active {
-    @apply bg-white dark:bg-slate-800 text-primary dark:text-secondary shadow-sm border border-secondary/50;
+    @apply bg-white dark:bg-zinc-800 text-primary dark:text-secondary shadow-sm border border-secondary/50;
   }
 
   .table-container {
-    @apply overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-primary shadow-premium;
+    @apply overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-primary shadow-sm;
   }
 
   .table-modern {
@@ -38,15 +38,15 @@
   }
 
   .table-modern th {
-    @apply px-6 py-4 text-[11px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-wider bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-800 whitespace-nowrap;
+    @apply px-6 py-4 text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase tracking-wider bg-zinc-50 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-800 whitespace-nowrap;
   }
 
   .table-modern td {
-    @apply px-6 py-4 text-[13px] font-medium text-slate-700 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800/70 align-middle;
+    @apply px-6 py-4 text-[13px] font-medium text-zinc-700 dark:text-zinc-200 border-b border-zinc-100 dark:border-zinc-800/70 align-middle;
   }
 
   .table-modern tbody tr {
-    @apply hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors;
+    @apply hover:bg-zinc-50 dark:hover:bg-zinc-800/30 transition-colors;
   }
 
   .btn-primary {
@@ -54,7 +54,7 @@
   }
 
   .btn-secondary {
-    @apply px-6 py-3.5 min-h-11 bg-white dark:bg-primary text-primary dark:text-white font-bold text-[12px] uppercase tracking-wider rounded-lg border border-slate-300 dark:border-slate-700 hover:border-secondary hover:text-secondary dark:hover:text-secondary transition-colors active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply px-6 py-3.5 min-h-11 bg-white dark:bg-primary text-primary dark:text-white font-bold text-[12px] uppercase tracking-wider rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-secondary hover:text-secondary dark:hover:text-secondary transition-colors active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-action {
@@ -62,15 +62,15 @@
   }
 
   .input-modern {
-    @apply w-full px-4 py-3.5 min-h-12 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-secondary/25 focus:border-secondary transition-colors font-medium text-[14px] text-primary dark:text-white placeholder:text-slate-400 disabled:opacity-60 disabled:cursor-not-allowed;
+    @apply w-full px-4 py-3.5 min-h-12 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg outline-none focus:ring-2 focus:ring-secondary/25 focus:border-secondary transition-colors font-medium text-[14px] text-primary dark:text-white placeholder:text-zinc-400 disabled:opacity-60 disabled:cursor-not-allowed;
   }
 
   .form-label {
-    @apply block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2;
+    @apply block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2;
   }
 
   .form-panel {
-    @apply bg-white dark:bg-primary border border-slate-200 dark:border-slate-800 rounded-lg shadow-premium;
+    @apply bg-white dark:bg-primary border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-sm;
   }
 
   .status-message {
@@ -87,9 +87,9 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+  @apply bg-zinc-300 dark:bg-zinc-700 rounded-full;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-400 dark:bg-slate-600;
+  @apply bg-zinc-400 dark:bg-zinc-600;
 }

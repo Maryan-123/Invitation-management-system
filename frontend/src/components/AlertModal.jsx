@@ -6,8 +6,8 @@ const AlertModal = ({ isOpen, onClose, type = 'success', message, buttonText }) 
   const isSuccess = type === 'success';
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/60  transition-all duration-500 animate-in fade-in">
-      <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] dark:shadow-none border border-slate-100 dark:border-zinc-800 p-10 text-center animate-in zoom-in-95 duration-500">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-zinc-950/60  transition-all duration-500 animate-in fade-in">
+      <div className="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] dark:shadow-none border border-zinc-100 dark:border-zinc-800 p-10 text-center animate-in zoom-in-95 duration-500">
         
         {/* Icon Container */}
         <div className={`w-20 h-20 mx-auto mb-8 rounded-xl flex items-center justify-center shadow-sm border transition-all duration-500 ${
@@ -27,20 +27,20 @@ const AlertModal = ({ isOpen, onClose, type = 'success', message, buttonText }) 
         </div>
 
         {/* Text Content */}
-        <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-3 tracking-tighter uppercase">
+        <h3 className="text-2xl font-black text-zinc-900 dark:text-white mb-3 tracking-tighter uppercase">
           {isSuccess ? 'Success' : 'Attention'}
         </h3>
-        <p className="text-[13px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-widest leading-relaxed mb-10 px-4 whitespace-pre-line opacity-80">
+        <p className="text-[13px] text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-widest leading-relaxed mb-10 px-4 whitespace-pre-line opacity-80">
           {message}
         </p>
 
         {/* Action Button */}
         <button
           onClick={onClose}
-          className={`w-full py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.2em] transition-all active:scale-95 shadow-premium ${
+          className={`w-full py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.2em] transition-all active:scale-95 shadow-sm ${
             isSuccess 
               ? 'bg-primary text-white shadow-primary/20 hover:bg-primary' 
-              : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90'
+              : 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90'
           }`}
         >
           {buttonText || (isSuccess ? 'Continue' : 'Acknowledge')}

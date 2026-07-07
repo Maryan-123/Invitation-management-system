@@ -71,7 +71,7 @@ const HybridAutocomplete = ({
   return (
     <div ref={wrapperRef} className="relative w-full group">
       {label && (
-        <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-zinc-500 mb-1.5 transition-colors group-focus-within:text-primary">
+        <label className="block text-[0.6rem] font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-1.5 transition-colors group-focus-within:text-primary">
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
         </label>
@@ -85,26 +85,26 @@ const HybridAutocomplete = ({
           onFocus={() => setIsOpen(true)}
           disabled={disabled}
           placeholder={placeholder}
-          className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-zinc-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
-            error ? 'border-red-400' : 'border-slate-200 dark:border-zinc-700'
+          className={`w-full px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border text-sm font-bold text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
+            error ? 'border-red-400' : 'border-zinc-200 dark:border-zinc-700'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-text'}`}
         />
         
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-400">
           <svg xmlns="http://www.w3.org/2000/svg" className={`h-4 w-4 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
           </svg>
         </div>
 
         {isOpen && !disabled && (
-          <div className="absolute z-[110] w-full mt-2 py-2 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg shadow-premium animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto custom-scrollbar">
+          <div className="absolute z-[110] w-full mt-2 py-2 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-sm animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto custom-scrollbar">
             {filteredOptions.length > 0 ? (
               filteredOptions.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => handleOptionSelect(opt)}
-                  className="w-full text-left px-4 py-3 text-sm font-bold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-primary/10 hover:text-primary transition-all flex items-center justify-between group/opt"
+                  className="w-full text-left px-4 py-3 text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-primary/10 hover:text-primary transition-all flex items-center justify-between group/opt"
                 >
                   {opt.name}
                   <span className="opacity-0 group-hover/opt:opacity-100 text-[0.6rem] font-black uppercase tracking-widest text-primary">Select</span>
@@ -113,10 +113,10 @@ const HybridAutocomplete = ({
             ) : searchTerm.trim() ? (
               <div className="px-4 py-3">
                 <p className="text-[0.6rem] font-black uppercase tracking-widest text-secondary mb-1">New Entry Detected</p>
-                <p className="text-sm font-bold text-slate-900 dark:text-white italic">"{searchTerm}"</p>
+                <p className="text-sm font-bold text-zinc-900 dark:text-white italic">"{searchTerm}"</p>
               </div>
             ) : (
-              <div className="px-4 py-3 text-sm font-bold text-slate-400 italic text-center">
+              <div className="px-4 py-3 text-sm font-bold text-zinc-400 italic text-center">
                 Type to search or add...
               </div>
             )}

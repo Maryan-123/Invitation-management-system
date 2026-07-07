@@ -119,7 +119,9 @@ const MENU_SECTIONS = [
 const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeople }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [expandedMenus, setExpandedMenus] = useState([]);
+  const [expandedMenus, setExpandedMenus] = useState(
+    MENU_SECTIONS.filter(m => m.hasChildren).map(m => m.title)
+  );
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {

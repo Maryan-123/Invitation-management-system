@@ -55,13 +55,7 @@ const Header = () => {
           className="flex items-center space-x-3 cursor-pointer group" 
           onClick={() => navigate('/')}
         >
-          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-secondary font-black text-lg shadow-sm transition-colors duration-300">
-            D
-          </div>
-          <div className="flex flex-col -space-y-1">
-            <span className="text-lg font-black text-primary dark:text-white uppercase">Ceremony</span>
-            <span className="text-[9px] font-black text-secondary dark:text-secondary uppercase tracking-[0.25em]">Digital.</span>
-          </div>
+          <img src="/logo.png" alt="University Logo" className="h-10 w-auto" />
         </div>
 
         {/* Desktop Nav */}
@@ -146,9 +140,8 @@ const Header = () => {
         >
           <div className="flex flex-col h-full">
             <div className="flex justify-between items-center mb-16">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-primary dark:bg-primary rounded-lg flex items-center justify-center text-secondary font-black text-lg uppercase leading-none">D</div>
-                <span className="text-lg font-black tracking-tighter uppercase dark:text-white leading-none">Ceremony</span>
+              <div className="flex items-center">
+                <img src="/logo.png" alt="University Logo" className="h-10 w-auto" />
               </div>
               <button onClick={toggleMenu} className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -8,12 +8,8 @@ const Footer = () => {
           
           {/* Brand Identity */}
           <div className="col-span-1 lg:col-span-2 space-y-10">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-primary dark:bg-white rounded-lg flex items-center justify-center text-secondary dark:text-primary font-black text-lg uppercase leading-none shadow-sm">D</div>
-              <div className="flex flex-col -space-y-1">
-                <span className="text-xl font-black text-primary dark:text-white uppercase">Ceremony</span>
-                <span className="text-[9px] font-black text-secondary dark:text-secondary uppercase tracking-[0.25em]">Digital.</span>
-              </div>
+            <div className="flex items-center">
+              <img src="/logo.png" alt="University Logo" className="h-10 w-auto" />
             </div>
             <p className="max-w-sm text-lg leading-relaxed font-medium text-slate-500 dark:text-slate-400 italic">
               Helping universities manage graduation events with clear digital tools.

@@ -482,159 +482,216 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
 
       <div className="relative w-full max-w-4xl bg-white dark:bg-zinc-950 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden animate-in zoom-in-95 max-h-[90vh]">
         
-        <div className="px-10 py-8 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between bg-zinc-50 dark:bg-zinc-900/50">
+        {/* ── Modal Header ── */}
+        <div className="px-8 py-5 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between bg-white dark:bg-zinc-950">
           <div>
-            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-              Assign Participants
-            </h2>
-            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-1">Add or import participants to graduation events.</p>
+            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white tracking-tight">Assign Participants</h2>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Add participants to this event.</p>
           </div>
-          <button onClick={onClose} className="p-3 bg-white dark:bg-zinc-800 rounded-xl text-zinc-400 hover:text-red-500 transition-colors shadow-sm border border-zinc-100 dark:border-zinc-700">
+          <button onClick={onClose} className="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        <div className="px-12 py-8 flex items-center justify-between relative mt-4">
-          {Array.from({ length: totalSteps }).map((_, i) => (
-            <div key={i+1} className="flex flex-col items-center relative z-10">
-              <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm transition-all shadow-lg ${
-                currentStepLabel >= i+1 ? 'bg-primary text-white shadow-primary/20' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400'
-              }`}>
-                {i+1}
-              </div>
-            </div>
-          ))}
-          <div className="absolute top-1/2 left-0 h-0.5 bg-zinc-100 dark:bg-zinc-800 w-full z-0 px-20"></div>
-          <div className="absolute top-1/2 left-0 h-0.5 bg-primary transition-all duration-700 z-0 px-20 transform -translate-y-1/2 ml-20" 
-               style={{ width: `${Math.max(0, ((currentStepLabel - 1) / (totalSteps - 1)) * 75)}%` }}></div>
+        {/* ── Step Indicator ── */}
+        <div className="px-8 pt-5 pb-2">
+          <div className="flex items-center">
+            {Array.from({ length: totalSteps }).map((_, i) => {
+              const stepNum = i + 1;
+              const isDone = currentStepLabel > stepNum;
+              const isActive = currentStepLabel === stepNum;
+              const stepLabels = isUploadMode
+                ? ['Event & Type', 'Method', 'Upload', 'Map Columns', 'Review']
+                : ['Event & Type', 'Method', 'Register', 'Review'];
+              return (
+                <React.Fragment key={stepNum}>
+                  <div className="flex flex-col items-center">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold transition-all ${
+                      isDone
+                        ? 'bg-secondary text-white'
+                        : isActive
+                        ? 'bg-primary text-white ring-4 ring-primary/20'
+                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400'
+                    }`}>
+                      {isDone ? (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : stepNum}
+                    </div>
+                    <span className={`text-[10px] font-medium mt-1 whitespace-nowrap ${
+                      isActive ? 'text-primary' : isDone ? 'text-secondary' : 'text-zinc-400'
+                    }`}>{stepLabels[i] || stepNum}</span>
+                  </div>
+                  {i < totalSteps - 1 && (
+                    <div className={`flex-1 h-0.5 mx-2 mb-4 transition-all duration-500 ${
+                      currentStepLabel > stepNum ? 'bg-secondary' : 'bg-zinc-200 dark:bg-zinc-700'
+                    }`} />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
         </div>
 
         <div className="overflow-y-auto px-12 pb-12 custom-scrollbar">
           {step === 1 && (
-            <div className="space-y-10 animate-in fade-in slide-in-from-bottom-5">
-              <div className="space-y-2">
-                <label className="text-[0.65rem] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 ml-2">Registry Event</label>
-                <select 
-                  className="w-full bg-zinc-50 dark:bg-zinc-900/50 p-5 rounded-lg text-zinc-900 dark:text-white font-bold outline-none border border-zinc-200 dark:border-zinc-800 focus:border-primary appearance-none transition-all"
-                  value={selectedEventId}
-                  onChange={(e) => setSelectedEventId(e.target.value)}
-                >
-                  <option value="">Select operational ceremony...</option>
-                  {events.map(ev => <option key={ev.id} value={ev.id}>{ev.event_name}</option>)}
-                </select>
+            <div className="space-y-7 animate-in fade-in slide-in-from-bottom-5">
 
+              {/* Event dropdown */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Event</label>
+                <div className="relative">
+                  <select
+                    className="w-full appearance-none bg-white dark:bg-zinc-900 px-4 py-3 pr-10 rounded-lg text-sm text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    value={selectedEventId}
+                    onChange={(e) => setSelectedEventId(e.target.value)}
+                  >
+                    <option value="">Select event...</option>
+                    {events.map(ev => <option key={ev.id} value={ev.id}>{ev.event_name}</option>)}
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-zinc-400">
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
                 {selectedEventId && (
-                  <div className="mt-4 p-5 rounded-lg border bg-secondary/10/50 dark:bg-secondary/20 border-secondary/20 dark:border-secondary/30">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
-                      <span className="text-[0.65rem] font-black uppercase tracking-widest text-secondary">
-                        Unified flow: classification, seat grouping, invitations, and email are handled on final authorization
-                      </span>
-                    </div>
+                  <div className="mt-2 px-3 py-2.5 rounded-lg bg-secondary/8 dark:bg-secondary/15 border border-secondary/20 flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary flex-shrink-0" />
+                    <span className="text-xs text-secondary font-medium">Seat grouping, invitations, and notifications are handled automatically.</span>
                   </div>
                 )}
               </div>
-              
-              <div className="space-y-2">
-                <label className="text-[0.65rem] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 ml-2">Classification</label>
-                <div className="grid grid-cols-2 gap-4">
-                  {peopleTypes.map(type => (
-                    <button
-                      key={type.id}
-                      onClick={() => setSelectedTypeId(type.id)}
-                      className={`p-6 rounded-xl border transition-all text-left ${
-                        selectedTypeId === type.id 
-                          ? 'bg-primary border-primary text-white shadow-sm shadow-primary/20' 
-                          : 'bg-zinc-50 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:border-primary/50'
-                      }`}
-                    >
-                      <span className="block text-xl font-bold italic tracking-tighter">{type.type_name}</span>
-                    </button>
-                  ))}
+
+              {/* Participant type cards */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Participant type</label>
+                <div className="grid grid-cols-3 gap-3">
+                  {peopleTypes.map(type => {
+                    const isSelected = selectedTypeId === type.id;
+                    const typeIcons = {
+                      'Graduate': (
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                        </svg>
+                      ),
+                      'Guest': (
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                      ),
+                      'VIP Guest': (
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                        </svg>
+                      )
+                    };
+                    return (
+                      <button
+                        key={type.id}
+                        onClick={() => setSelectedTypeId(type.id)}
+                        className={`relative flex flex-col items-center gap-2.5 p-4 rounded-xl border-2 transition-all text-center ${
+                          isSelected
+                            ? 'bg-primary/8 dark:bg-primary/20 border-primary text-primary'
+                            : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-primary/40 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                        }`}
+                      >
+                        {isSelected && (
+                          <span className="absolute top-2 right-2 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+                            <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                          </span>
+                        )}
+                        <span className={`${isSelected ? 'text-primary' : 'text-zinc-400'}`}>
+                          {typeIcons[type.type_name] || typeIcons['Guest']}
+                        </span>
+                        <span className="text-sm font-semibold leading-tight">{type.type_name}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <button onClick={proceedToChoiceScreen} disabled={loading} className="w-full btn-primary py-5 text-sm uppercase tracking-widest shadow-sm shadow-primary/10">
-                {loading ? 'Processing...' : 'Authorize & Continue'}
+              <button
+                onClick={proceedToChoiceScreen}
+                disabled={loading}
+                className="w-full bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-3 px-6 rounded-lg shadow-sm shadow-primary/20 active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {loading ? 'Loading...' : 'Continue'}
               </button>
             </div>
           )}
 
-          {/* STEP 2: Choice Screen */}
+          {/* STEP 2: Method Selection */}
           {step === 2 && (
-            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
-              <div className="text-center">
-                <h3 className="text-xl font-bold text-zinc-900 dark:text-white uppercase italic tracking-tighter">Select Assignment Method</h3>
-                <p className="text-zinc-400 font-bold text-[0.65rem] uppercase tracking-widest mt-2">How would you like to assign participants to this event?</p>
+            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
+              <div>
+                <h3 className="text-base font-semibold text-zinc-900 dark:text-white">How do you want to add participants?</h3>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Choose an import method for this event.</p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {/* Option A: Upload File */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
                   onClick={proceedToUpload}
-                  className="group relative flex flex-col items-center gap-5 p-8 rounded-xl border-2 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 hover:border-primary hover:shadow-sm hover:shadow-primary/10 transition-all text-left active:scale-95"
+                  className="group flex flex-col items-center gap-4 p-6 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-primary hover:bg-primary/4 dark:hover:bg-primary/10 transition-all active:scale-[0.98]"
                 >
-                  <div className="w-16 h-16 bg-white dark:bg-zinc-800 rounded-lg flex items-center justify-center shadow-md border border-zinc-100 dark:border-zinc-700 group-hover:bg-primary group-hover:border-primary transition-all">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-xl flex items-center justify-center group-hover:bg-primary transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-zinc-500 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                   </div>
                   <div className="text-center">
-                    <span className="block text-base font-black uppercase italic tracking-tighter text-zinc-900 dark:text-white mb-1">Upload File</span>
-                    <span className="text-[0.6rem] font-bold uppercase tracking-widest text-zinc-400">Excel / CSV bulk import</span>
+                    <span className="block text-sm font-semibold text-zinc-900 dark:text-white">Upload a file</span>
+                    <span className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 block">Excel or CSV bulk import</span>
                   </div>
-                  <span className="absolute top-4 right-4 px-2 py-1 bg-secondary/10 dark:bg-secondary/20 text-secondary text-[0.5rem] font-black uppercase tracking-widest rounded-full border border-secondary/20 dark:border-secondary/30">
-                    Existing Flow
-                  </span>
                 </button>
 
-                {/* Option B: Register New */}
                 <button
                   onClick={proceedToManual}
-                  className="group relative flex flex-col items-center gap-5 p-8 rounded-xl border-2 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 hover:border-primary hover:shadow-sm hover:shadow-primary/10 transition-all text-left active:scale-95"
+                  className="group flex flex-col items-center gap-4 p-6 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-primary hover:bg-primary/4 dark:hover:bg-primary/10 transition-all active:scale-[0.98]"
                 >
-                  <div className="w-16 h-16 bg-white dark:bg-zinc-800 rounded-lg flex items-center justify-center shadow-md border border-zinc-100 dark:border-zinc-700 group-hover:bg-primary group-hover:border-primary transition-all">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-xl flex items-center justify-center group-hover:bg-primary transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-zinc-500 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                   </div>
                   <div className="text-center">
-                    <span className="block text-base font-black uppercase italic tracking-tighter text-zinc-900 dark:text-white mb-1">Register New</span>
-                    <span className="text-[0.6rem] font-bold uppercase tracking-widest text-zinc-400">Manual entry via form</span>
+                    <span className="block text-sm font-semibold text-zinc-900 dark:text-white">Add manually</span>
+                    <span className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 block">Enter participants one by one</span>
                   </div>
-                  <span className="absolute top-4 right-4 px-2 py-1 bg-zinc-50 dark:bg-zinc-950/20 text-primary text-[0.5rem] font-black uppercase tracking-widest rounded-full border border-primary-100 dark:border-primary/30">
-                    New
-                  </span>
                 </button>
               </div>
 
-              <button onClick={() => setStep(1)} className="w-full text-primary font-bold text-[0.65rem] uppercase tracking-widest underline underline-offset-8 decoration-primary/30">
-                Back to Selection
+              <button onClick={() => setStep(1)} className="w-full text-sm text-zinc-500 hover:text-primary transition-colors">
+                ← Back
               </button>
             </div>
           )}
 
           {/* STEP 3A: Upload File */}
           {step === 3 && assignmentMode === 'upload' && (
-            <div className="text-center space-y-10 animate-in zoom-in-95">
-               <div className="w-24 h-24 bg-zinc-50 dark:bg-zinc-900 rounded-xl mx-auto flex items-center justify-center border-2 border-dashed border-zinc-200 dark:border-zinc-800">
-                 <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                 </svg>
-               </div>
-               <div>
-                 <h3 className="text-xl font-bold text-zinc-900 dark:text-white uppercase italic tracking-tighter">Manifest Upload</h3>
-                 <p className="text-zinc-400 font-bold text-[0.65rem] uppercase tracking-widest mt-2 px-20">Select an official registry file (XLSX, CSV) for synchronization.</p>
-               </div>
-               <label className="block w-full">
-                 <input type="file" className="hidden" accept=".xlsx,.xls,.csv" onChange={handleFileUpload} />
-                 <div className="w-full btn-primary py-5 cursor-pointer active:scale-95 shadow-sm shadow-primary/10 text-sm">
-                   {loading ? 'Analyzing Manifest...' : 'Access Local File'}
-                 </div>
-               </label>
-               <button onClick={() => setStep(2)} className="text-primary font-bold text-[0.65rem] uppercase tracking-widest underline underline-offset-8 decoration-primary/30">Back to Choice</button>
+            <div className="space-y-6 animate-in fade-in">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-xl mx-auto flex items-center justify-center mb-4 border-2 border-dashed border-zinc-300 dark:border-zinc-700">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                </div>
+                <h3 className="text-base font-semibold text-zinc-900 dark:text-white">Upload participant file</h3>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Supported formats: Excel (.xlsx) or CSV</p>
+              </div>
+              <label className="block w-full">
+                <input type="file" className="hidden" accept=".xlsx,.xls,.csv" onChange={handleFileUpload} />
+                <div className="w-full bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-3 px-6 rounded-lg cursor-pointer text-center transition-colors active:scale-[0.98]">
+                  {loading ? 'Reading file...' : 'Choose file'}
+                </div>
+              </label>
+              <button onClick={() => setStep(2)} className="w-full text-sm text-zinc-500 hover:text-primary transition-colors">← Back</button>
             </div>
           )}
 
@@ -688,6 +745,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                            {schemaFields.map(field => (
                              <option key={field.column} value={field.column}>
                                {field.label}{field.type === 'lookup' ? ' 🔗' : ''}{field.required ? ' *' : ''}
+                               {field.label}{field.required ? ' *' : ''}
                              </option>
                            ))}
                          </select>
@@ -695,69 +753,59 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                    );
                  })}
                </div>
-               <div className="flex space-x-4">
-                 <button onClick={() => setStep(3)} className="flex-1 btn-secondary text-[0.65rem] uppercase text-zinc-400">Change Manifest</button>
-                 {(() => {
-                   const missing = schemaFields.filter(f => f.required && !Object.values(mapping).includes(f.column));
-                   const isValid = missing.length === 0 && Object.keys(mapping).length > 0;
-                    return (
-                      <button id="btn-run-import" onClick={() => runImport()} disabled={loading || !isValid} className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-sm shadow-primary/10">
-                        {loading ? 'Processing...' : 'Initialize Synchronization'}
-                     </button>
-                   );
-                 })()}
-               </div>
+               <div className="flex space-x-3">
+                  <button onClick={() => setStep(3)} className="flex-1 px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">Change file</button>
+                  {(() => {
+                    const missing = schemaFields.filter(f => f.required && !Object.values(mapping).includes(f.column));
+                    const isValid = missing.length === 0 && Object.keys(mapping).length > 0;
+                     return (
+                       <button id="btn-run-import" onClick={() => runImport()} disabled={loading || !isValid} className="flex-2 bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-2.5 px-8 rounded-lg shadow-sm shadow-primary/20 transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+                         {loading ? 'Importing...' : 'Import participants'}
+                      </button>
+                    );
+                  })()}
+                </div>
             </div>
           )}
 
           {/* STEP 5: Participation Filtering */}
           {step === 5 && (
             <div className="animate-in fade-in">
-              <div className="mb-8 flex justify-between items-end">
+              <div className="mb-5 flex justify-between items-end">
                 <div>
-                  <h3 className="text-xl font-bold text-zinc-900 dark:text-white uppercase italic tracking-tighter">Participation Filtering</h3>
-                  <p className="text-zinc-400 font-bold text-[0.6rem] uppercase tracking-widest mt-1">Search the registry and categorize exclusions.</p>
-                </div>
-                <div className="px-4 py-2 bg-zinc-50 dark:bg-zinc-800 rounded-xl border border-zinc-100 dark:border-zinc-700 text-[0.6rem] font-bold text-zinc-400 uppercase tracking-widest">
-                  {importedStudents.length - exclusions.length} Scheduled
+                  <h3 className="text-base font-semibold text-zinc-900 dark:text-white">Review participants</h3>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Uncheck anyone who should be excluded.</p>
                 </div>
               </div>
               
-              <div className="mb-6 relative">
-                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg className="h-5 w-5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                 </div>
+              <div className="mb-6">
                  <input
                    type="text"
                    value={searchTerm}
                    onChange={(e) => setSearchTerm(e.target.value)}
-                   className="block w-full pl-12 pr-4 py-4 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm font-bold text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm"
-                   placeholder="Search by ID or Name..."
+                   className="block w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm"
+                   placeholder="Search..."
                  />
               </div>
 
-              <div className="card-modern overflow-hidden mb-10 border-zinc-100 shadow-sm">
+              <div className="card-modern overflow-hidden mb-10 border border-zinc-200 dark:border-zinc-700 shadow-sm">
                 <div className="max-h-96 overflow-y-auto custom-scrollbar">
-                  <table className="w-full text-left relative">
-                    <thead className="bg-zinc-50 dark:bg-zinc-800/50 border-b border-zinc-100 dark:border-zinc-800 sticky top-0 z-10">
-                      <tr className="text-[0.6rem] font-bold uppercase tracking-widest text-zinc-400">
-                        <th className="px-8 py-4 w-16">Active</th>
-                        <th className="px-8 py-4">Registry ID</th>
-                        <th className="px-8 py-4">Full Identity</th>
-                        <th className="px-8 py-4">Exclusion Logic</th>
-                      </tr>
+                  <table className="w-full text-left">
+                    <thead className="bg-zinc-50 dark:bg-zinc-800/50 border-b border-zinc-200 dark:border-zinc-700 sticky top-0 z-10">
+                      <tr className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                         <th className="px-5 py-3 w-14">Include</th>
+                         <th className="px-5 py-3">ID</th>
+                         <th className="px-5 py-3">Name</th>
+                         <th className="px-5 py-3">Exclusion reason</th>
+                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-50 dark:divide-zinc-800">
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                       {(() => {
                         const displayData = searchTerm ? (filteredData || []) : importedStudents;
                         if (displayData.length === 0) {
                           return (
                             <tr>
-                              <td colSpan={4} className="px-8 py-10 text-center font-bold text-zinc-400 uppercase tracking-widest text-[0.6rem]">
-                                No results found
-                              </td>
+                              <td colSpan={4} className="px-5 py-10 text-center text-sm text-zinc-400">No results found</td>
                             </tr>
                           );
                         }
@@ -765,25 +813,22 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                           const exclusion = exclusions.find(e => e.student_id === s.student_id);
                           const isExcluded = !!exclusion;
                           return (
-                            <tr key={s.student_id} className={`transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/30 ${isExcluded ? 'bg-red-50/50 dark:bg-red-900/10' : ''}`}>
-                              <td className="px-8 py-4">
-                                <input type="checkbox" checked={!isExcluded} onChange={() => toggleExclusion(s.student_id)} className="w-5 h-5 rounded-md accent-primary grayscale hover:grayscale-0 transition-all cursor-pointer" />
+                            <tr key={s.student_id} className={`transition-colors ${isExcluded ? 'bg-red-50/50 dark:bg-red-900/5' : ''}`}>
+                              <td className="px-5 py-3">
+                                <input type="checkbox" checked={!isExcluded} onChange={() => toggleExclusion(s.student_id)} className="w-4 h-4 rounded text-primary focus:ring-primary" />
                               </td>
-                              <td className="px-8 py-4 text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-tighter">{s.student_id}</td>
-                              <td className="px-8 py-4 text-xs font-bold text-zinc-900 dark:text-white tracking-tight uppercase">{s.full_name}</td>
-                              <td className="px-8 py-4">
+                              <td className="px-5 py-3 text-sm font-medium text-zinc-900 dark:text-white">{s.student_id}</td>
+                              <td className="px-5 py-3 text-sm text-zinc-600 dark:text-zinc-300">{s.full_name}</td>
+                              <td className="px-5 py-3">
                                 {isExcluded && !isGuestType() && (
                                   <select 
                                     value={exclusion.reason}
                                     onChange={(e) => updateReason(s.student_id, e.target.value)}
-                                    className="bg-white dark:bg-zinc-950 p-2.5 rounded-xl text-[0.6rem] font-bold uppercase tracking-widest text-red-600 outline-none border border-red-200"
+                                    className="bg-white dark:bg-zinc-950 p-2 rounded-lg text-xs font-medium outline-none border border-zinc-200 dark:border-zinc-800"
                                   >
-                                    <option value="Finance issue">Finance Requirement</option>
-                                    <option value="Exam issue">Academic Integrity</option>
+                                    <option value="Finance issue">Finance issue</option>
+                                    <option value="Exam issue">Exam issue</option>
                                   </select>
-                                )}
-                                {isExcluded && isGuestType() && (
-                                  <span className="text-[0.6rem] font-bold uppercase text-red-500 tracking-widest">Excluded by Admin</span>
                                 )}
                               </td>
                             </tr>
@@ -795,10 +840,10 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                 </div>
               </div>
 
-              <div className="flex space-x-4">
-                <button onClick={() => assignmentMode === 'upload' ? setStep(4) : setStep(3)} className="flex-1 btn-secondary text-[0.65rem] uppercase">Back to Mapping</button>
-                <button onClick={finalizeParticipation} disabled={loading} className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest">
-                  {loading ? 'Storing manifest...' : 'Authorize Registry Entry'}
+              <div className="flex space-x-3">
+                <button onClick={() => assignmentMode === 'upload' ? setStep(4) : setStep(3)} className="flex-1 px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">Back</button>
+                <button onClick={finalizeParticipation} disabled={loading} className="flex-2 bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-2.5 px-8 rounded-lg shadow-sm shadow-primary/20 transition-all disabled:opacity-60">
+                  {loading ? 'Saving...' : 'Confirm list'}
                 </button>
               </div>
             </div>
@@ -807,61 +852,57 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
           {/* STEP 6: Success */}
           {step === 6 && (
             <div className="animate-in zoom-in duration-700">
-               <div className="text-center mb-10">
-                  <div className="w-24 h-24 bg-secondary/10 dark:bg-secondary/20 rounded-full mx-auto flex items-center justify-center mb-6 shadow-sm border border-secondary/20">
-                     <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+               <div className="text-center mb-8">
+                  <div className="w-20 h-20 bg-green-50 dark:bg-green-900/20 rounded-full mx-auto flex items-center justify-center mb-6 border border-green-100 dark:border-green-800">
+                     <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                      </svg>
                   </div>
-                  <h3 className="text-3xl font-bold text-zinc-900 dark:text-white uppercase italic tracking-tighter mb-2">Workflow Complete</h3>
-                  <p className="text-zinc-400 font-bold text-[0.6rem] uppercase tracking-widest">Master Synchronisation Successful</p>
+                   <h3 className="text-2xl font-semibold text-zinc-900 dark:text-white mb-1">Participants added</h3>
+                   <p className="text-sm text-zinc-500 dark:text-zinc-400">Import completed successfully.</p>
                </div>
 
                 {importSummary && (
-                 <div className="card-modern bg-zinc-50 dark:bg-zinc-900/30 p-10 border-zinc-100 shadow-sm mb-10 tracking-tight">
-                    <div className="flex items-center space-x-3 mb-8">
-                       <div className="w-1.5 h-6 bg-primary rounded-full"></div>
-                       <h4 className="text-[0.65rem] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Audit Intelligence Summary</h4>
+                  <div className="rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden mb-6">
+                    <div className="px-5 py-3 border-b border-zinc-100 dark:border-zinc-800">
+                      <h4 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Import summary</h4>
                     </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                       <div className="space-y-6">
-                          <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-zinc-400 uppercase tracking-widest shrink-0">Rows Processed</span>
-                             <span className="text-xl font-bold text-zinc-900 dark:text-white italic">{importSummary.totalRows}</span>
+                    <div className="grid grid-cols-2 divide-x divide-zinc-100 dark:divide-zinc-800">
+                      <div className="p-5 space-y-4">
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-zinc-500">Records processed</span>
+                          <span className="text-sm font-semibold text-zinc-900 dark:text-white">{importSummary.totalRows}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-zinc-500">{typeLabel} added</span>
+                          <span className="text-sm font-semibold text-secondary">+{importSummary.addedToEvent}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-zinc-500">Skipped (capacity)</span>
+                          <span className="text-sm font-semibold text-red-500">{importSummary.skippedDueToCapacity}</span>
+                        </div>
+                      </div>
+                      <div className="p-5 space-y-4">
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-zinc-500">Slots remaining</span>
+                          <span className="text-sm font-semibold text-secondary">{importSummary.remainingCapacity}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-zinc-500">Already registered</span>
+                          <span className="text-sm font-semibold text-primary">{importSummary.alreadyInEvent}</span>
+                        </div>
+                        {isStudentType() && (
+                          <div className="flex justify-between items-center">
+                            <span className="text-xs text-zinc-500">New faculties/depts</span>
+                            <span className="text-sm font-semibold text-primary">{importSummary.newFaculties + importSummary.newDepartments}</span>
                           </div>
-                          <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-secondary uppercase tracking-widest shrink-0">{typeLabel} Assigned</span>
-                             <span className="text-xl font-bold text-secondary italic tracking-tighter">+{importSummary.addedToEvent}</span>
-                          </div>
-                          <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-red-600 uppercase tracking-widest shrink-0">Capacity Skips</span>
-                             <span className="text-xl font-bold text-red-600 italic">{importSummary.skippedDueToCapacity}</span>
-                          </div>
-                       </div>
-                       
-                       <div className="space-y-6 md:border-l md:border-zinc-200/50 md:pl-8 dark:md:border-zinc-800/50">
-                          <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-secondary uppercase tracking-widest shrink-0">Venue Slots Left</span>
-                             <span className="text-xl font-bold text-secondary italic">{importSummary.remainingCapacity}</span>
-                          </div>
-                          <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-primary uppercase tracking-widest shrink-0">Existing Records</span>
-                             <span className="text-xl font-bold text-primary italic">{importSummary.alreadyInEvent}</span>
-                          </div>
-                          {isStudentType() && (
-                            <div className="flex justify-between items-center group">
-                               <span className="text-[0.65rem] font-bold text-primary uppercase tracking-widest shrink-0">New Registry Components</span>
-                               <span className="text-xl font-bold text-primary italic tracking-tighter">{importSummary.newFaculties + importSummary.newDepartments}</span>
-                            </div>
-                          )}
-                       </div>
+                        )}
+                      </div>
                     </div>
-                 </div>
-               )}
+                  </div>
+                )}
 
-               <p className="text-center text-zinc-400 font-bold text-[0.6rem] leading-relaxed mb-10 uppercase tracking-widest px-10">Data integrity has been verified. All relational mappings are stored in the secure system registry.</p>
-               <button onClick={handleFinalSave} className="w-full btn-primary py-6 text-sm uppercase tracking-widest shadow-sm shadow-primary/10">Save</button>
+               <button onClick={handleFinalSave} className="w-full bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-3 rounded-lg shadow-sm shadow-primary/20 transition-colors">Done</button>
             </div>
           )}
         </div>

@@ -2,7 +2,7 @@ import React from 'react';
 
 const Footer = () => {
   return (
-    <footer className="bg-white dark:bg-primary py-24 px-8 md:px-12 transition-colors duration-300 relative overflow-hidden border-t border-slate-200 dark:border-slate-800">
+    <footer className="bg-white dark:bg-zinc-950 py-24 px-8 md:px-12 transition-colors duration-300 relative overflow-hidden border-t border-zinc-200 dark:border-zinc-800">
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-20 lg:gap-32 mb-32">
           

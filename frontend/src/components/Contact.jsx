@@ -23,7 +23,7 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" className="bg-slate-50 dark:bg-primary py-28 md:py-36 px-8 md:px-12 transition-colors duration-300 relative overflow-hidden">
+    <section id="contact" className="bg-zinc-50 dark:bg-zinc-950 py-28 md:py-36 px-8 md:px-12 transition-colors duration-300 relative overflow-hidden">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 lg:gap-32 items-center">
           <div className="space-y-10">

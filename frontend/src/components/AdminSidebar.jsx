@@ -81,6 +81,13 @@ const MENU_SECTIONS = [
   }
 ];
 
+// Group sections into named categories for visual hierarchy
+const SECTION_GROUPS = [
+  { label: null, keys: ['Overview'] },
+  { label: 'Operations', keys: ['Events', 'Participants', 'Invitations'] },
+  { label: 'Analytics & Control', keys: ['Reports', 'Management'] },
+];
+
 const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeople }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -127,120 +134,160 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
     setIsOpen(false);
   };
 
+  const filteredSections = MENU_SECTIONS.filter(menu => {
+    if (user?.role === 'Admin') return true;
+    if (menu.title === 'Management' || menu.title === 'Reports') return false;
+    return true;
+  });
+
   return (
     <>
+      {/* Mobile overlay */}
       <div
-        className={`fixed inset-0 bg-slate-900/50 z-40 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
+        className={`fixed inset-0 bg-zinc-950/60 backdrop-blur-sm z-40 transition-opacity duration-300 lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         onClick={() => setIsOpen(false)}
       ></div>
 
       <aside
-        className={`fixed top-0 left-0 h-full w-72 bg-primary dark:bg-primary border-r border-slate-800 z-50 flex flex-col transform transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] lg:translate-x-0 ${isOpen ? 'translate-x-0 shadow-premium' : '-translate-x-full'
-          }`}
+        className={`fixed top-0 left-0 h-full w-72 z-50 flex flex-col transform transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] lg:translate-x-0
+          bg-white dark:bg-zinc-950
+          border-r border-zinc-200 dark:border-zinc-800
+          ${isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}
       >
-        {/* Header Section */}
-        <div className="px-5 py-6 border-b border-white/10">
-          <div className="flex items-center justify-between mb-6">
-            <Link to="/admin" className="flex items-center group">
-              <img src="/logo.png" alt="University Logo" className="h-10 w-auto" />
-            </Link>
+        {/* ── Header: Logo + Theme Toggle ── */}
+        <div className="px-6 pt-6 pb-5 border-b border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between flex-shrink-0">
+          <Link to="/admin" className="block">
+            <div className="bg-white dark:bg-zinc-100 rounded-lg px-3 py-2 inline-block shadow-sm border border-zinc-100 dark:border-zinc-200">
+              <img src="/logo.png" alt="University Logo" className="h-9 w-auto object-contain" />
+            </div>
+          </Link>
 
-            <button
-              onClick={toggleTheme}
-              className="p-2.5 rounded-lg bg-white/5 text-slate-200 hover:text-secondary border border-white/10 transition-colors active:scale-[0.98]"
-            >
-              {isDarkMode ? (
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
-                </svg>
-              ) : (
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-              )}
-            </button>
-          </div>
+          <button
+            onClick={toggleTheme}
+            className="p-2 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-primary dark:hover:text-primary hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {isDarkMode ? (
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+              </svg>
+            ) : (
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            )}
+          </button>
+        </div>
 
-          <div className="p-3 bg-white/5 rounded-lg border border-white/10 flex items-center space-x-3">
-            <div className="w-11 h-11 bg-white rounded-lg flex items-center justify-center text-primary font-black text-base shadow-sm border border-slate-200">
-              {user?.username?.[0] || 'A'}
+        {/* ── User Profile Card ── */}
+        <div className="px-4 py-4 flex-shrink-0">
+          <div className="flex items-center space-x-3 px-3 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+            <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-base flex-shrink-0 shadow-sm">
+              {user?.username?.[0]?.toUpperCase() || 'A'}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-black text-white truncate tracking-tight">{user?.username || 'Admin User'}</h3>
-              <p className="text-[10px] font-bold text-secondary uppercase tracking-wider">{user?.role || 'Manager'}</p>
+              <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{user?.username || 'Admin User'}</p>
+              <div className="flex items-center space-x-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-secondary flex-shrink-0"></span>
+                <p className="text-[10px] font-bold text-secondary uppercase tracking-wider">{user?.role || 'Manager'}</p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-4 custom-scrollbar">
-          {MENU_SECTIONS.filter(menu => {
-            if (user?.role === 'Admin') return true;
-            if (menu.title === 'Management' || menu.title === 'Reports') return false;
-            return true;
-          }).map((menu) => {
-            const isExpanded = expandedMenus.includes(menu.title);
-            const parentActive = isParentActive(menu);
+        {/* ── Navigation ── */}
+        <nav className="flex-1 overflow-y-auto px-4 pb-4 custom-scrollbar space-y-5">
+          {SECTION_GROUPS.map((group) => {
+            const groupSections = filteredSections.filter(s => group.keys.includes(s.title));
+            if (groupSections.length === 0) return null;
 
             return (
-              <div key={menu.title} className="space-y-1.5">
-                <button
-                  onClick={() => toggleMenu(menu.title)}
-                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg transition-colors duration-200 group ${parentActive
-                      ? 'bg-white text-primary shadow-sm'
-                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                    }`}
-                >
-                  <div className="flex items-center space-x-3.5">
-                    <span className={`w-5 h-5 flex items-center justify-center ${parentActive ? 'text-secondary' : 'text-slate-400 group-hover:text-secondary'} transition-colors`}>
-                      {Icons[menu.icon]}
+              <div key={group.label || 'root'}>
+                {group.label && (
+                  <div className="px-2 mb-2 flex items-center space-x-2">
+                    <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-600 whitespace-nowrap">
+                      {group.label}
                     </span>
-                    <span className="text-[13px] font-bold tracking-tight">
-                      {menu.title}
-                    </span>
+                    <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800"></div>
                   </div>
-                  <svg
-                    className={`h-4 w-4 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
-                    fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
+                )}
 
-                <div
-                  className={`space-y-1 overflow-hidden transition-all duration-500 ease-in-out ${isExpanded ? 'max-h-[500px] mt-1.5 opacity-100' : 'max-h-0 opacity-0'
-                    }`}
-                >
-                  {menu.children.map((child) => (
-                    <button
-                      key={`${menu.title}-${child.title}`}
-                      onClick={() => handleMenuAction(child)}
-                      className={`relative w-full flex items-center space-x-3 pl-11 pr-3 py-2.5 rounded-lg text-[12px] font-bold tracking-tight transition-colors duration-200 ${isActive(child.path)
-                          ? 'text-white bg-white/8'
-                          : 'text-slate-300 hover:text-white hover:bg-white/5'
-                        }`}
-                    >
-                      {isActive(child.path) && <span className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-1 rounded-full bg-secondary"></span>}
-                      <span>{child.title}</span>
-                    </button>
-                  ))}
+                <div className="space-y-0.5">
+                  {groupSections.map((menu) => {
+                    const isExpanded = expandedMenus.includes(menu.title);
+                    const parentActive = isParentActive(menu);
+
+                    return (
+                      <div key={menu.title}>
+                        {/* Parent Button */}
+                        <button
+                          onClick={() => toggleMenu(menu.title)}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-200 group
+                            ${parentActive
+                              ? 'bg-primary/8 dark:bg-primary/15 text-primary dark:text-primary'
+                              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/70'
+                            }`}
+                        >
+                          <div className="flex items-center space-x-3">
+                            <span className={`flex-shrink-0 transition-colors duration-200
+                              ${parentActive ? 'text-primary' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300'}`}>
+                              {Icons[menu.icon]}
+                            </span>
+                            <span className={`text-sm transition-all duration-200 ${parentActive ? 'font-semibold' : 'font-medium'}`}>
+                              {menu.title}
+                            </span>
+                          </div>
+                          <svg
+                            className={`h-4 w-4 flex-shrink-0 transition-transform duration-300 text-zinc-400 dark:text-zinc-600 ${isExpanded ? 'rotate-180' : ''}`}
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </button>
+
+                        {/* Children */}
+                        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                          <div className="mt-0.5 ml-4 pl-4 border-l border-zinc-200 dark:border-zinc-800 space-y-0.5 py-1">
+                            {menu.children.map((child) => {
+                              const active = isActive(child.path);
+                              return (
+                                <button
+                                  key={`${menu.title}-${child.title}`}
+                                  onClick={() => handleMenuAction(child)}
+                                  className={`relative w-full flex items-center space-x-2 px-3 py-2 rounded-md text-sm transition-all duration-200
+                                    ${active
+                                      ? 'bg-primary text-white font-semibold shadow-sm shadow-primary/20'
+                                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 font-medium'
+                                    }`}
+                                >
+                                  {active && (
+                                    <span className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-[17px] w-px h-5 bg-primary"></span>
+                                  )}
+                                  <span>{child.title}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             );
           })}
         </nav>
 
-        {/* Footer */}
-        <div className="p-5 mt-auto border-t border-white/10">
+        {/* ── Footer: Logout ── */}
+        <div className="px-4 py-4 border-t border-zinc-100 dark:border-zinc-800/80 flex-shrink-0">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center space-x-3 p-3.5 rounded-lg bg-white text-primary font-black text-[11px] uppercase tracking-wider hover:bg-secondary transition-colors active:scale-[0.99] border border-slate-200 shadow-sm"
+            className="w-full flex items-center justify-center space-x-2.5 px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-red-300 dark:hover:border-red-800 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all duration-200 text-sm font-medium"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
-            <span>Log Out</span>
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>

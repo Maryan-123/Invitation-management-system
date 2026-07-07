@@ -62,7 +62,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
         {/* Header */}
         <div className="px-10 py-8 border-b border-slate-50 dark:border-slate-800/50 flex justify-between items-center bg-white/50 dark:bg-slate-900/50 ">
           <div className="flex items-center space-x-4">
-             <div className="w-1.5 h-8 bg-primary-600 rounded-full animate-pulse"></div>
+             <div className="w-1.5 h-8 bg-primary rounded-full animate-pulse"></div>
              <div>
                 <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">
                   {event ? 'Edit Event' : 'Add Event'}
@@ -74,7 +74,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
           </div>
           <button 
             onClick={onClose}
-            className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-accent-600 transition-all border border-slate-100 dark:border-slate-700 active:scale-95"
+            className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-secondary transition-all border border-slate-100 dark:border-slate-700 active:scale-95"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
@@ -90,7 +90,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
               <input
                 type="text"
                 required
-                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
+                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
                 value={formData.event_name}
                 onChange={(e) => setFormData({...formData, event_name: e.target.value})}
                 placeholder="Graduation ceremony"
@@ -102,7 +102,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
                 type="datetime-local"
                 required
                 min={minDate}
-                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white cursor-pointer"
+                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-slate-900 dark:text-white cursor-pointer"
                 value={formData.event_date}
                 onChange={(e) => setFormData({...formData, event_date: e.target.value})}
               />
@@ -112,7 +112,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
           <div className="space-y-3">
             <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Location</label>
             <div className="relative group">
-              <div className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-600 transition-colors">
+              <div className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -121,7 +121,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
               <input
                 type="text"
                 required
-                className="w-full pl-14 pr-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
+                className="w-full pl-14 pr-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
                 value={formData.location}
                 onChange={(e) => setFormData({...formData, location: e.target.value})}
                 placeholder="Central Auditorium"
@@ -134,7 +134,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
               <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Status</label>
               <div className="relative">
                 <select
-                  className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white appearance-none cursor-pointer"
+                  className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-slate-900 dark:text-white appearance-none cursor-pointer"
                   value={formData.status}
                   onChange={(e) => setFormData({...formData, status: e.target.value})}
                 >
@@ -153,7 +153,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
               <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Maximum Capacity</label>
               <input
                 type="number"
-                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
+                className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400/50"
                 value={formData.max_capacity}
                 onChange={(e) => setFormData({...formData, max_capacity: e.target.value})}
                 placeholder="Maximum number of people"
@@ -164,7 +164,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
           <div className="space-y-3">
             <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] ml-1">Description</label>
             <textarea
-              className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-bold text-[13px] text-slate-900 dark:text-white h-32 resize-none placeholder:text-slate-400/50 italic"
+              className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-slate-900 dark:text-white h-32 resize-none placeholder:text-slate-400/50 italic"
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
               placeholder="Add a short event description..."
@@ -177,7 +177,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
           <button
             type="button"
             onClick={handleSubmit}
-            className="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-bold text-[12px] uppercase tracking-wider transition-colors"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-primary hover:bg-primary text-white font-bold text-[12px] uppercase tracking-wider transition-colors"
           >
             Save
           </button>

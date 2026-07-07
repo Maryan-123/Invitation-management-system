@@ -38,7 +38,7 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
           <button 
             type="button" 
             onClick={addRow}
-            className="px-4 py-2 bg-primary-600 text-white text-[0.6rem] font-black uppercase tracking-widest rounded-xl hover:bg-primary-700 transition-all shadow-lg shadow-primary-600/20"
+            className="px-4 py-2 bg-primary text-white text-[0.6rem] font-black uppercase tracking-widest rounded-xl hover:bg-primary transition-all shadow-lg shadow-primary/20"
           >
             + Add Category
           </button>
@@ -46,13 +46,13 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
 
         <div className="space-y-4">
           {groups.map((group, index) => (
-            <div key={index} className="grid grid-cols-12 gap-4 items-end bg-white dark:bg-slate-950 p-4 rounded-lg border border-slate-100 dark:border-slate-800 group transition-all hover:border-primary-500/30">
+            <div key={index} className="grid grid-cols-12 gap-4 items-end bg-white dark:bg-slate-950 p-4 rounded-lg border border-slate-100 dark:border-slate-800 group transition-all hover:border-primary/30">
               <div className="col-span-4 space-y-1">
                 <label className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-widest ml-1">Group Name</label>
                 <input 
                   type="text" 
                   placeholder="e.g. VIP Section"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500/20"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
                   value={group.name}
                   onChange={(e) => handleChange(index, 'name', e.target.value)}
                 />
@@ -60,7 +60,7 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
               <div className="col-span-3 space-y-1">
                 <label className="text-[0.55rem] font-bold text-slate-400 uppercase tracking-widest ml-1">Target</label>
                 <select 
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500/20"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
                   value={group.target_type}
                   onChange={(e) => handleChange(index, 'target_type', e.target.value)}
                 >
@@ -74,7 +74,7 @@ const SeatDefinitionForm = ({ onSave, onCancel, isProcessing }) => {
                 <input 
                   type="number" 
                   placeholder="0"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500/20"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border-none p-3 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20"
                   value={group.quantity}
                   onChange={(e) => handleChange(index, 'quantity', e.target.value)}
                 />

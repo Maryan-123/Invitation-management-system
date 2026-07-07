@@ -121,7 +121,7 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
             <select 
               value={selectedEventId}
               onChange={(e) => setSelectedEventId(e.target.value)}
-              className="w-full sm:w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-6 py-3.5 text-[13px] font-black text-slate-700 dark:text-slate-200 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all cursor-pointer appearance-none uppercase tracking-tight"
+              className="w-full sm:w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-6 py-3.5 text-[13px] font-black text-slate-700 dark:text-slate-200 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all cursor-pointer appearance-none uppercase tracking-tight"
             >
               <option value="" disabled>Select Event</option>
               {events.map(e => (
@@ -138,7 +138,7 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
           {selectedEventId && (
             <button 
               onClick={handleGenerateClick}
-              className="px-8 py-3.5 bg-primary-600 text-white rounded-lg font-black text-[11px] uppercase tracking-[0.2em] shadow-premium shadow-primary-600/20 hover:bg-primary-700 active:scale-95 transition-all flex items-center justify-center gap-3"
+              className="px-8 py-3.5 bg-primary text-white rounded-lg font-black text-[11px] uppercase tracking-[0.2em] shadow-premium shadow-primary/20 hover:bg-primary active:scale-95 transition-all flex items-center justify-center gap-3"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h2M4 8h12" />
@@ -184,16 +184,16 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10 animate-in fade-in slide-in-from-bottom-8 duration-700">
             {reportingGroups.filter(rg => rg.assigned_count > 0).map(rg => (
               <div key={rg.id} className="group p-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium hover:shadow-premium-hover transition-all duration-500 flex flex-col justify-between relative overflow-hidden">
-                <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary-600 rounded-full blur-[50px] opacity-0 group-hover:opacity-10 transition-opacity duration-700"></div>
+                <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary rounded-full blur-[50px] opacity-0 group-hover:opacity-10 transition-opacity duration-700"></div>
                 
                 <div className="relative z-10">
                   <div className="flex justify-between items-start mb-10">
-                    <div className="w-14 h-14 rounded-[1.3rem] bg-slate-50 dark:bg-slate-800/50 text-slate-400 group-hover:bg-primary-600 group-hover:text-white transition-all duration-500 flex items-center justify-center border border-slate-100 dark:border-slate-800">
+                    <div className="w-14 h-14 rounded-[1.3rem] bg-slate-50 dark:bg-slate-800/50 text-slate-400 group-hover:bg-primary group-hover:text-white transition-all duration-500 flex items-center justify-center border border-slate-100 dark:border-slate-800">
                       <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                       </svg>
                     </div>
-                    <span className="px-4 py-2 rounded-lg bg-primary-50 text-primary-600 text-[10px] font-black uppercase tracking-[0.2em] dark:bg-primary-950/30 dark:border-primary-900/30 border border-primary-100/50">
+                    <span className="px-4 py-2 rounded-lg bg-slate-50 text-primary text-[10px] font-black uppercase tracking-[0.2em] dark:bg-primary/30 dark:border-primary/30 border border-primary-100/50">
                       {rg.assigned_count} People
                     </span>
                   </div>
@@ -220,14 +220,14 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
             <div className="p-12 border-b border-slate-50 dark:border-slate-800/50 flex items-center justify-between bg-white/50 dark:bg-slate-900/50 ">
               <div>
                 <div className="flex items-center space-x-4 mb-3">
-                  <div className="w-1.5 h-8 bg-primary-600 rounded-full animate-pulse"></div>
+                  <div className="w-1.5 h-8 bg-primary rounded-full animate-pulse"></div>
                   <h3 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">{modalConfig.groupName}</h3>
                 </div>
                 <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.3em] pl-6 italic">Seat group list</p>
               </div>
               <button 
                 onClick={() => setModalConfig({ ...modalConfig, isOpen: false })}
-                className="w-14 h-14 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-accent-600 transition-all duration-500 border border-slate-100 dark:border-slate-700 active:scale-90"
+                className="w-14 h-14 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-secondary transition-all duration-500 border border-slate-100 dark:border-slate-700 active:scale-90"
               >
                 <svg className="w-6 h-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M6 18L18 6M6 6l12 12" />
@@ -238,7 +238,7 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
             <div className="flex-1 overflow-y-auto p-12 custom-scrollbar space-y-8">
               {modalConfig.loading ? (
                 <div className="flex flex-col items-center justify-center py-24 space-y-8">
-                  <div className="w-16 h-16 border-[4px] border-primary-600 border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-16 h-16 border-[4px] border-primary border-t-transparent rounded-full animate-spin"></div>
                   <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.4em] animate-pulse italic">Loading list...</span>
                 </div>
               ) : modalConfig.participants.length === 0 ? (
@@ -253,14 +253,14 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   {modalConfig.participants.map(p => (
-                    <div key={p.eventparticipant_id} className="group flex items-center space-x-6 p-8 rounded-xl bg-slate-50/50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800/50 hover:bg-white dark:hover:bg-slate-800 hover:shadow-premium hover:shadow-slate-200/50 dark:hover:shadow-none transition-all duration-500">
-                      <div className={`w-16 h-16 rounded-[1.3rem] flex-shrink-0 flex items-center justify-center text-xl font-black transition-transform duration-500 group-hover:scale-105 shadow-sm border ${p.type_name === 'Graduates' ? 'bg-primary-50 text-primary-600 border-primary-100 dark:bg-primary-950/30 dark:border-primary-900/30' : 'bg-primary-50 text-primary-600 border-primary-100 dark:bg-primary-950/30 dark:border-primary-900/30'}`}>
+                    <div key={p.eventparticipant_id} className="group flex items-center space-x-6 p-8 rounded-xl bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800/50 hover:bg-white dark:hover:bg-slate-800 hover:shadow-premium hover:shadow-slate-200/50 dark:hover:shadow-none transition-all duration-500">
+                      <div className={`w-16 h-16 rounded-[1.3rem] flex-shrink-0 flex items-center justify-center text-xl font-black transition-transform duration-500 group-hover:scale-105 shadow-sm border ${p.type_name === 'Graduates' ? 'bg-slate-50 text-primary border-primary-100 dark:bg-primary/30 dark:border-primary/30' : 'bg-slate-50 text-primary border-primary-100 dark:bg-primary/30 dark:border-primary/30'}`}>
                         {p.full_name ? p.full_name.charAt(0).toUpperCase() : '?'}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-2">
                           <h6 className="font-black text-slate-900 dark:text-slate-100 truncate text-[15px] tracking-tight uppercase">{p.full_name}</h6>
-                          <span className={`px-3 py-1 rounded-xl text-[8px] font-black uppercase tracking-widest border ${p.type_name === 'Graduates' ? 'bg-primary-50 text-primary-500 border-primary-100 dark:bg-primary-900/30 dark:border-primary-800/50' : 'bg-primary-50 text-primary-500 border-primary-100 dark:bg-primary-950/30 dark:border-primary-800/50'}`}>
+                          <span className={`px-3 py-1 rounded-xl text-[8px] font-black uppercase tracking-widest border ${p.type_name === 'Graduates' ? 'bg-slate-50 text-slate-500 border-primary-100 dark:bg-primary/30 dark:border-primary/50' : 'bg-slate-50 text-slate-500 border-primary-100 dark:bg-primary/30 dark:border-primary/50'}`}>
                             {p.type_name === 'Graduates' ? 'Grad' : 'Guest'}
                           </span>
                         </div>
@@ -269,7 +269,7 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
                             <>
                               <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">UID: <span className="text-slate-700 dark:text-slate-300">{p.student_id}</span></span>
                               <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">GPA: <span className="text-slate-700 dark:text-slate-300">{p.gpa}</span></span>
-                              <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Rank: <span className="text-primary-600">{p.grade}</span></span>
+                              <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Rank: <span className="text-primary">{p.grade}</span></span>
                             </>
                           ) : (
                             <>
@@ -306,7 +306,7 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-tighter">Send Invitations</h3>
                 <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] italic pl-1">Invitation settings</p>
               </div>
-              <button onClick={() => setInvitationModal({ ...invitationModal, isOpen: false })} className="w-12 h-12 flex items-center justify-center bg-slate-50 dark:bg-slate-800 rounded-[1.2rem] text-slate-400 hover:text-accent-600 transition-all active:scale-90 border border-slate-100 dark:border-slate-700">
+              <button onClick={() => setInvitationModal({ ...invitationModal, isOpen: false })} className="w-12 h-12 flex items-center justify-center bg-slate-50 dark:bg-slate-800 rounded-[1.2rem] text-slate-400 hover:text-secondary transition-all active:scale-90 border border-slate-100 dark:border-slate-700">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
@@ -321,7 +321,7 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
                     max="5"
                     value={invitationModal.qtyPerPerson}
                     onChange={(e) => setInvitationModal({ ...invitationModal, qtyPerPerson: parseInt(e.target.value) || 1 })}
-                    className="w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-4 text-2xl font-black text-center outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-sans text-slate-900 dark:text-white"
+                    className="w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-4 text-2xl font-black text-center outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-sans text-slate-900 dark:text-white"
                   />
                   <p className="text-[11px] font-bold text-slate-500 italic max-w-xs leading-relaxed opacity-80">Set how many invitations each person should receive.</p>
                 </div>
@@ -344,22 +344,22 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
                           <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mt-1">{new Date(batch.created_at).toLocaleString().toUpperCase()}</p>
                         </div>
                         <span className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border ${
-                          batch.status === 'Completed' ? 'bg-accent-50 text-accent-600 border-accent-100' :
-                          batch.status === 'Failed' ? 'bg-accent-50 text-accent-600 border-accent-100' :
-                          'bg-primary-50 text-primary-600 border-primary-100 animate-pulse'
+                          batch.status === 'Completed' ? 'bg-secondary/10 text-secondary border-secondary/20' :
+                          batch.status === 'Failed' ? 'bg-secondary/10 text-secondary border-secondary/20' :
+                          'bg-slate-50 text-primary border-primary-100 animate-pulse'
                         }`}>
                           {batch.status}
                         </span>
                       </div>
                       <div className="h-3 bg-slate-50 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-100 dark:border-slate-800">
                         <div 
-                          className="h-full bg-primary-600 transition-all duration-1000 shadow-[0_0_20px_rgba(37,99,235,0.4)]" 
+                          className="h-full bg-primary transition-all duration-1000 shadow-[0_0_20px_rgba(37,99,235,0.4)]" 
                           style={{ width: `${(batch.processed_count / (batch.total_count || 1)) * 100}%` }}
                         ></div>
                       </div>
                       <div className="flex justify-between mt-4">
                         <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{batch.processed_count} <span className="mx-1 opacity-30">/</span> {batch.total_count} people done</span>
-                        {batch.status === 'Failed' && <span className="text-[9px] font-black text-accent-500 uppercase tracking-widest">Error: {batch.error_message}</span>}
+                        {batch.status === 'Failed' && <span className="text-[9px] font-black text-secondary uppercase tracking-widest">Error: {batch.error_message}</span>}
                       </div>
                     </div>
                   ))}
@@ -371,7 +371,7 @@ const AssignedSeatGroups = ({ user, setIsSidebarOpen }) => {
               <button 
                 onClick={startGeneration}
                 disabled={invitationModal.loading || (invitationModal.batches[0]?.status === 'Pending' || invitationModal.batches[0]?.status === 'Processing')}
-                className="px-12 py-5 bg-primary-600 text-white rounded-[1.5rem] text-[11px] font-black uppercase tracking-[0.3em] shadow-premium shadow-primary-600/20 hover:bg-primary-700 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-12 py-5 bg-primary text-white rounded-[1.5rem] text-[11px] font-black uppercase tracking-[0.3em] shadow-premium shadow-primary/20 hover:bg-primary active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {invitationModal.loading ? 'Starting...' : 'Start Sending'}
               </button>

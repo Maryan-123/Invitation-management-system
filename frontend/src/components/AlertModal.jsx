@@ -12,8 +12,8 @@ const AlertModal = ({ isOpen, onClose, type = 'success', message, buttonText }) 
         {/* Icon Container */}
         <div className={`w-20 h-20 mx-auto mb-8 rounded-xl flex items-center justify-center shadow-sm border transition-all duration-500 ${
           isSuccess 
-            ? 'bg-accent-50 dark:bg-accent-950/30 text-accent-600 border-accent-100/50 dark:border-accent-800/50 shadow-accent-500/5' 
-            : 'bg-accent-50 dark:bg-accent-950/30 text-accent-600 border-accent-100/50 dark:border-accent-800/50 shadow-accent-500/5'
+            ? 'bg-secondary/10 dark:bg-secondary/30 text-secondary border-secondary/20/50 dark:border-secondary/50 shadow-secondary/5' 
+            : 'bg-secondary/10 dark:bg-secondary/30 text-secondary border-secondary/20/50 dark:border-secondary/50 shadow-secondary/5'
         }`}>
           {isSuccess ? (
             <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -39,7 +39,7 @@ const AlertModal = ({ isOpen, onClose, type = 'success', message, buttonText }) 
           onClick={onClose}
           className={`w-full py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.2em] transition-all active:scale-95 shadow-premium ${
             isSuccess 
-              ? 'bg-primary-600 text-white shadow-primary-600/20 hover:bg-primary-700' 
+              ? 'bg-primary text-white shadow-primary/20 hover:bg-primary' 
               : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90'
           }`}
         >

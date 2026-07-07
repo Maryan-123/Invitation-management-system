@@ -75,7 +75,7 @@ const ParticipantViewModal = ({ typeSlug, eventId, participantId, onClose }) => 
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
+            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-secondary transition-colors flex items-center justify-center"
             aria-label="Close participant details"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -86,19 +86,19 @@ const ParticipantViewModal = ({ typeSlug, eventId, participantId, onClose }) => 
 
         {loading ? (
           <div className="py-24 flex flex-col items-center gap-4">
-            <div className="w-10 h-10 rounded-full border-[3px] border-primary-600 border-t-transparent animate-spin"></div>
+            <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading details</span>
           </div>
         ) : error ? (
-          <div className="py-24 text-center text-sm font-bold text-accent-600">{error}</div>
+          <div className="py-24 text-center text-sm font-bold text-secondary">{error}</div>
         ) : participant && (
           <div className="p-6 md:p-8">
             <div className="flex items-start gap-5 mb-8">
-              <div className="w-16 h-16 rounded-lg bg-primary-600 text-white flex items-center justify-center text-xl font-black shadow-lg shadow-primary-600/20">
+              <div className="w-16 h-16 rounded-lg bg-primary text-white flex items-center justify-center text-xl font-black shadow-lg shadow-primary/20">
                 {getInitials(participant.full_name)}
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] font-black uppercase tracking-widest text-primary-600 mb-2">
+                <p className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">
                   Student ID: {participant.student_id || participant.username}
                 </p>
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{participant.full_name}</h3>
@@ -164,7 +164,7 @@ const PasswordModal = ({ credential, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
+            className="w-10 h-10 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-secondary transition-colors flex items-center justify-center"
             aria-label="Close credential"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -177,12 +177,12 @@ const PasswordModal = ({ credential, onClose }) => {
           <button
             type="button"
             onClick={() => copyValue('username', credential.username)}
-            className="w-full text-left p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:ring-4 hover:ring-primary-600/10 transition-all"
+            className="w-full text-left p-4 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:ring-4 hover:ring-primary/10 transition-all"
           >
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Username</p>
             <div className="flex items-center justify-between gap-4">
               <p className="text-xl font-black text-slate-900 dark:text-white">{credential.username}</p>
-              <span className="text-[10px] font-black uppercase tracking-widest text-primary-600">
+              <span className="text-[10px] font-black uppercase tracking-widest text-primary">
                 {copiedField === 'username' ? 'Copied' : 'Copy'}
               </span>
             </div>
@@ -190,12 +190,12 @@ const PasswordModal = ({ credential, onClose }) => {
           <button
             type="button"
             onClick={() => copyValue('password', credential.password)}
-            className="w-full text-left p-4 rounded-lg bg-primary-50 dark:bg-primary-950/30 border border-primary-100 dark:border-primary-900/40 hover:ring-4 hover:ring-primary-600/10 transition-all"
+            className="w-full text-left p-4 rounded-lg bg-slate-50 dark:bg-primary/30 border border-primary-100 dark:border-primary/40 hover:ring-4 hover:ring-primary/10 transition-all"
           >
-            <p className="text-[10px] font-black uppercase tracking-widest text-primary-600 mb-1">Password</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-1">Password</p>
             <div className="flex items-center justify-between gap-4">
-              <p className="text-4xl font-black tracking-[0.25em] text-primary-700 dark:text-primary-300">{credential.password}</p>
-              <span className="text-[10px] font-black uppercase tracking-widest text-primary-600">
+              <p className="text-4xl font-black tracking-[0.25em] text-primary dark:text-primary">{credential.password}</p>
+              <span className="text-[10px] font-black uppercase tracking-widest text-primary">
                 {copiedField === 'password' ? 'Copied' : 'Copy'}
               </span>
             </div>
@@ -272,7 +272,7 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
+            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-secondary transition-colors flex items-center justify-center"
             aria-label="Close edit form"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -283,12 +283,12 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
 
         {loading ? (
           <div className="py-20 flex flex-col items-center gap-4">
-            <div className="w-10 h-10 rounded-full border-[3px] border-primary-600 border-t-transparent animate-spin"></div>
+            <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading form</span>
           </div>
         ) : (
           <form onSubmit={saveChanges} className="p-6 md:p-8 space-y-5">
-            {error && <div className="rounded-lg bg-accent-50 border border-accent-100 px-5 py-3 text-sm font-bold text-accent-700">{error}</div>}
+            {error && <div className="rounded-lg bg-secondary/10 border border-secondary/20 px-5 py-3 text-sm font-bold text-secondary">{error}</div>}
 
             {fields.map(field => (
               <label key={field.name} className="block">
@@ -298,7 +298,7 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
                     required={Boolean(field.required)}
                     value={formData[field.name] ?? ''}
                     onChange={(event) => setFormData(current => ({ ...current, [field.name]: event.target.value }))}
-                    className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                    className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
                   >
                     <option value="">Select {field.label}</option>
                     {(field.options || []).map(option => (
@@ -314,7 +314,7 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
                     step={field.type === 'number' ? '0.01' : undefined}
                     value={formData[field.name] ?? ''}
                     onChange={(event) => setFormData(current => ({ ...current, [field.name]: event.target.value }))}
-                    className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                    className="w-full px-5 py-3.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
                   />
                 )}
               </label>
@@ -324,7 +324,7 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-3.5 rounded-lg bg-primary-600 text-white font-bold text-[12px] uppercase tracking-wider hover:bg-primary-700 transition-colors disabled:opacity-50"
+                className="px-6 py-3.5 rounded-lg bg-primary text-white font-bold text-[12px] uppercase tracking-wider hover:bg-primary transition-colors disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save'}
               </button>
@@ -488,7 +488,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -501,13 +501,13 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
       </section>
 
       {error && (
-        <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">
+        <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">
           {error}
         </div>
       )}
 
       {successMessage && (
-        <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700 shadow-sm">
+        <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary shadow-sm">
           {successMessage}
         </div>
       )}
@@ -523,12 +523,12 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
 
           {loadingParticipants ? (
             <div className="py-24 flex flex-col items-center gap-4">
-              <div className="w-10 h-10 rounded-full border-[3px] border-primary-600 border-t-transparent animate-spin"></div>
+              <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
               <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading participants</span>
             </div>
           ) : (
             <>
-            <div className="px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/20">
+            <div className="px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/20">
               <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">
                 Search
               </label>
@@ -536,13 +536,13 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Name, Student ID / User ID, or email"
-                className="w-full max-w-2xl px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                className="w-full max-w-2xl px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
               />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/80 dark:bg-slate-800/40">
+                  <tr className="bg-slate-50 dark:bg-slate-800/40">
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Name</th>
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Email</th>
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{usernameLabel}</th>
@@ -559,17 +559,17 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                       </td>
                     </tr>
                   ) : participants.map(participant => (
-                    <tr key={participant.eventparticipant_id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
+                    <tr key={participant.eventparticipant_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
                       <td className="px-6 md:px-8 py-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xs font-black">
+                          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-primary dark:text-primary flex items-center justify-center text-xs font-black">
                             {getInitials(participant.full_name)}
                           </div>
                           <div>
                             <span className="block text-sm font-black text-slate-900 dark:text-white">{participant.full_name}</span>
                             <span className={`inline-flex mt-1 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border ${
                               participant.status === 'eligible'
-                                ? 'bg-accent-50 text-accent-600 border-accent-100'
+                                ? 'bg-secondary/10 text-secondary border-secondary/20'
                                 : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
                             }`}>
                               {participant.status === 'eligible' ? 'Eligible' : 'Non-eligible'}
@@ -598,21 +598,21 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                           <button
                             type="button"
                             onClick={() => setEditingParticipantId(participant.eventparticipant_id)}
-                            className="px-4 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest hover:text-primary-600 transition-colors"
+                            className="px-4 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest hover:text-primary transition-colors"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => showCredential(participant)}
-                            className="px-4 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest hover:text-primary-600 transition-colors"
+                            className="px-4 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-[11px] font-black uppercase tracking-widest hover:text-primary transition-colors"
                           >
                             Show
                           </button>
                           <button
                             type="button"
                             onClick={() => generatePassword(participant)}
-                            className="px-4 py-2.5 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors"
+                            className="px-4 py-2.5 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary transition-colors"
                           >
                             Generate Password
                           </button>

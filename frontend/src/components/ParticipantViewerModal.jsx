@@ -102,7 +102,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
     <div className="mb-12 last:mb-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between mb-6 px-2">
         <div className="flex items-center space-x-3">
-          <div className={`w-1.5 h-6 rounded-full ${type === 'eligible' ? 'bg-accent-500' : 'bg-accent-500'}`}></div>
+          <div className={`w-1.5 h-6 rounded-full ${type === 'eligible' ? 'bg-secondary' : 'bg-secondary'}`}></div>
           <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
             {type === 'eligible' ? 'Eligible People' : 'Excluded People'}
           </h3>
@@ -119,7 +119,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/50 dark:bg-slate-800/50">
+              <tr className="bg-slate-50 dark:bg-slate-800/50">
                 <th className="px-8 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Person</th>
                 <th className="px-8 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">
                   {activeTab === 'graduate' ? 'Academic Background' : 'Contact Details'}
@@ -141,14 +141,14 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                 </tr>
               ) : (
                 participants.map((p, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-all group cursor-default">
+                  <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all group cursor-default">
                     <td className="px-8 py-5">
                       <div className="flex items-center space-x-4">
                         <div className="w-10 h-10 bg-slate-100/80 dark:bg-slate-800 rounded-xl flex items-center justify-center text-slate-500 font-bold text-[0.7rem] group-hover:scale-105 transition-transform">
                           {p.full_name?.[0]?.toUpperCase() || 'P'}
                         </div>
                         <div className="flex flex-col">
-                          <span className="font-bold text-slate-900 dark:text-white tracking-tight text-sm group-hover:text-primary-600 transition-colors uppercase">{p.full_name}</span>
+                          <span className="font-bold text-slate-900 dark:text-white tracking-tight text-sm group-hover:text-primary transition-colors uppercase">{p.full_name}</span>
                           <span className="text-[0.6rem] text-slate-400 font-bold tracking-widest uppercase">ID: {p.student_id}</span>
                         </div>
                       </div>
@@ -158,16 +158,16 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                         <div className="flex flex-col space-y-1">
                           <span className="text-[0.8rem] font-bold text-slate-700 dark:text-slate-200 leading-none">{p.department_name || 'General Studies'}</span>
                           <div className="flex items-center space-x-1.5 opacity-60">
-                             <div className="w-1 h-1 rounded-full bg-primary-500"></div>
-                             <span className="text-[0.6rem] font-black text-primary-600 dark:text-primary-400 uppercase tracking-[0.2em]">{p.faculty_name || 'N/A'}</span>
+                             <div className="w-1 h-1 rounded-full bg-slate-500"></div>
+                             <span className="text-[0.6rem] font-black text-primary dark:text-primary uppercase tracking-[0.2em]">{p.faculty_name || 'N/A'}</span>
                           </div>
                         </div>
                       ) : (
                         <div className="flex flex-col space-y-1">
                           <span className="text-[0.8rem] font-bold text-slate-700 dark:text-slate-200 leading-none">{p.email || 'No Email'}</span>
                           <div className="flex items-center space-x-1.5 opacity-60">
-                             <div className="w-1 h-1 rounded-full bg-primary-500"></div>
-                             <span className="text-[0.6rem] font-black text-primary-600 dark:text-primary-400 uppercase tracking-[0.2em]">{p.phone || 'No Phone'}</span>
+                             <div className="w-1 h-1 rounded-full bg-slate-500"></div>
+                             <span className="text-[0.6rem] font-black text-primary dark:text-primary uppercase tracking-[0.2em]">{p.phone || 'No Phone'}</span>
                           </div>
                         </div>
                       )}
@@ -180,7 +180,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                              studentId: p.student_id, 
                              studentName: p.full_name 
                            })}
-                           className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-all border border-transparent hover:border-primary-100"
+                           className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-primary/20 transition-all border border-transparent hover:border-primary-100"
                            title="Transfer to another event"
                          >
                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -191,8 +191,8 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                            onClick={() => handleToggleParticipation(p.student_id, p.full_name, type === 'eligible', p.type_id)}
                            className={`px-4 py-2 rounded-xl text-[0.65rem] font-bold uppercase tracking-widest transition-all border shadow-sm active:scale-95 ${
                               type === 'eligible' 
-                              ? 'bg-accent-50 text-accent-600 border-accent-100 hover:bg-accent-500 hover:text-white' 
-                              : 'bg-accent-50 text-accent-600 border-accent-100 hover:bg-accent-500 hover:text-white'
+                              ? 'bg-secondary/10 text-secondary border-secondary/20 hover:bg-secondary hover:text-white' 
+                              : 'bg-secondary/10 text-secondary border-secondary/20 hover:bg-secondary hover:text-white'
                            }`}
                          >
                            {type === 'eligible' ? 'Exclude' : 'Include'}
@@ -218,7 +218,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
         {/* Modal Header */}
         <div className="px-8 py-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-slate-900">
           <div className="flex items-center space-x-4">
-             <div className="w-1.5 h-10 bg-primary-600 rounded-full"></div>
+             <div className="w-1.5 h-10 bg-primary rounded-full"></div>
              <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-none mb-1.5">
                   {viewState === 'prompt' ? 'Review Participants' : 'Participant List'}
@@ -230,7 +230,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
           </div>
           <button 
             onClick={handleClose}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-accent-600 hover:bg-accent-50 dark:hover:bg-accent-900/20 transition-all border border-transparent hover:border-accent-100"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/20 transition-all border border-transparent hover:border-secondary/20"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -247,9 +247,9 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
             
             <button
               onClick={handleAudit}
-              className="group relative w-full p-10 bg-slate-50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-primary-500 rounded-xl transition-all hover:shadow-premium hover:shadow-primary-100/50 dark:hover:shadow-none hover:-translate-y-1 flex flex-col items-center"
+              className="group relative w-full p-10 bg-slate-50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-primary rounded-xl transition-all hover:shadow-premium hover:shadow-primary-100/50 dark:hover:shadow-none hover:-translate-y-1 flex flex-col items-center"
             >
-              <div className="w-20 h-20 bg-primary-50 dark:bg-primary-900/20 text-primary-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-lg shadow-primary-500/10">
+              <div className="w-20 h-20 bg-slate-50 dark:bg-primary/20 text-primary rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-lg shadow-primary/10">
                 <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
@@ -258,8 +258,8 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
               <p className="text-[0.7rem] text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
                 Load eligible and excluded people for this event.
               </p>
-              <div className="mt-8 flex items-center space-x-2 text-primary-600">
-                 <div className="w-1 h-1 bg-primary-600 rounded-full animate-ping"></div>
+              <div className="mt-8 flex items-center space-x-2 text-primary">
+                 <div className="w-1 h-1 bg-primary rounded-full animate-ping"></div>
                  <span className="text-[0.65rem] font-bold uppercase tracking-[0.2em]">Load List</span>
               </div>
             </button>
@@ -270,20 +270,20 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
         {viewState === 'data' && (
           <div className="flex flex-col flex-1 min-h-0 animate-in slide-in-from-right-8 duration-500">
             {/* Quick Actions / Monitor */}
-            <div className="px-8 py-3.5 bg-slate-50/50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+            <div className="px-8 py-3.5 bg-slate-50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
               <div className="flex items-center space-x-6">
                  <div className="flex items-center space-x-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent-500"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                     <span className="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest">{data.eligible.length} Approved</span>
                  </div>
                  <div className="flex items-center space-x-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent-500"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                     <span className="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest">{data.rejected.length} Excluded</span>
                  </div>
               </div>
               <button 
                 onClick={() => setViewState('prompt')}
-                className="group w-9 h-9 flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-primary-600 transition-all font-bold"
+                className="group w-9 h-9 flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-primary transition-all font-bold"
                 title="Back"
               >
                 <svg className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -298,7 +298,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                 onClick={() => handleTabChange('graduate')}
                 className={`text-sm font-bold uppercase tracking-widest transition-all ${
                   activeTab === 'graduate' 
-                    ? 'text-primary-600 border-b-2 border-primary-600 pb-2' 
+                    ? 'text-primary border-b-2 border-primary pb-2' 
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 pb-2'
                 }`}
               >
@@ -308,7 +308,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
                 onClick={() => handleTabChange('guest')}
                 className={`text-sm font-bold uppercase tracking-widest transition-all ${
                   activeTab === 'guest' 
-                    ? 'text-primary-600 border-b-2 border-primary-600 pb-2' 
+                    ? 'text-primary border-b-2 border-primary pb-2' 
                     : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 pb-2'
                 }`}
               >
@@ -319,7 +319,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
             <div className="flex-1 overflow-auto custom-scrollbar p-8">
               {loading ? (
                 <div className="h-64 flex flex-col items-center justify-center space-y-4">
-                  <div className="w-12 h-12 border-4 border-primary-600 border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                   <span className="text-[0.7rem] font-bold text-slate-400 uppercase tracking-[0.3em] mt-2">Loading people...</span>
                 </div>
               ) : (
@@ -332,7 +332,7 @@ const ParticipantViewerModal = ({ isOpen, onClose, event }) => {
             </div>
             
             {/* Context Footer */}
-            <div className="px-8 py-4 bg-slate-50/50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 flex justify-center">
+            <div className="px-8 py-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 flex justify-center">
                <p className="text-[0.6rem] font-bold text-slate-300 dark:text-slate-600 uppercase tracking-[0.4em]">Official event list - private data</p>
             </div>
           </div>

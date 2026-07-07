@@ -136,20 +136,19 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
       ></div>
 
       <aside
-        className={`fixed top-0 left-0 h-full w-72 bg-primary-600 dark:bg-primary-800 border-r border-slate-800 z-50 flex flex-col transform transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] lg:translate-x-0 ${isOpen ? 'translate-x-0 shadow-premium' : '-translate-x-full'
+        className={`fixed top-0 left-0 h-full w-72 bg-primary dark:bg-primary border-r border-slate-800 z-50 flex flex-col transform transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] lg:translate-x-0 ${isOpen ? 'translate-x-0 shadow-premium' : '-translate-x-full'
           }`}
       >
         {/* Header Section */}
         <div className="px-5 py-6 border-b border-white/10">
           <div className="flex items-center justify-between mb-6">
-            <Link to="/admin" className="flex items-center space-x-3 group">
-              <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-primary-600 font-black text-lg shadow-sm">G</div>
-              <span className="text-lg font-black text-white">Graduation<span className="text-accent-300">.</span></span>
+            <Link to="/admin" className="flex items-center group">
+              <img src="/logo.png" alt="University Logo" className="h-10 w-auto" />
             </Link>
 
             <button
               onClick={toggleTheme}
-              className="p-2.5 rounded-lg bg-white/5 text-slate-200 hover:text-accent-300 border border-white/10 transition-colors active:scale-[0.98]"
+              className="p-2.5 rounded-lg bg-white/5 text-slate-200 hover:text-secondary border border-white/10 transition-colors active:scale-[0.98]"
             >
               {isDarkMode ? (
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -164,12 +163,12 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
           </div>
 
           <div className="p-3 bg-white/5 rounded-lg border border-white/10 flex items-center space-x-3">
-            <div className="w-11 h-11 bg-white rounded-lg flex items-center justify-center text-primary-600 font-black text-base shadow-sm border border-slate-200">
+            <div className="w-11 h-11 bg-white rounded-lg flex items-center justify-center text-primary font-black text-base shadow-sm border border-slate-200">
               {user?.username?.[0] || 'A'}
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-sm font-black text-white truncate tracking-tight">{user?.username || 'Admin User'}</h3>
-              <p className="text-[10px] font-bold text-accent-300 uppercase tracking-wider">{user?.role || 'Manager'}</p>
+              <p className="text-[10px] font-bold text-secondary uppercase tracking-wider">{user?.role || 'Manager'}</p>
             </div>
           </div>
         </div>
@@ -189,12 +188,12 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
                 <button
                   onClick={() => toggleMenu(menu.title)}
                   className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg transition-colors duration-200 group ${parentActive
-                      ? 'bg-white text-primary-600 shadow-sm'
+                      ? 'bg-white text-primary shadow-sm'
                       : 'text-slate-300 hover:bg-white/5 hover:text-white'
                     }`}
                 >
                   <div className="flex items-center space-x-3.5">
-                    <span className={`w-5 h-5 flex items-center justify-center ${parentActive ? 'text-accent-500' : 'text-slate-400 group-hover:text-accent-300'} transition-colors`}>
+                    <span className={`w-5 h-5 flex items-center justify-center ${parentActive ? 'text-secondary' : 'text-slate-400 group-hover:text-secondary'} transition-colors`}>
                       {Icons[menu.icon]}
                     </span>
                     <span className="text-[13px] font-bold tracking-tight">
@@ -222,7 +221,7 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
                           : 'text-slate-300 hover:text-white hover:bg-white/5'
                         }`}
                     >
-                      {isActive(child.path) && <span className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-1 rounded-full bg-accent-300"></span>}
+                      {isActive(child.path) && <span className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-1 rounded-full bg-secondary"></span>}
                       <span>{child.title}</span>
                     </button>
                   ))}
@@ -236,7 +235,7 @@ const AdminSidebar = ({ isOpen, setIsOpen, user, handleLogout, onOpenAssignPeopl
         <div className="p-5 mt-auto border-t border-white/10">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center space-x-3 p-3.5 rounded-lg bg-white text-primary-600 font-black text-[11px] uppercase tracking-wider hover:bg-accent-300 transition-colors active:scale-[0.99] border border-slate-200 shadow-sm"
+            className="w-full flex items-center justify-center space-x-3 p-3.5 rounded-lg bg-white text-primary font-black text-[11px] uppercase tracking-wider hover:bg-secondary transition-colors active:scale-[0.99] border border-slate-200 shadow-sm"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

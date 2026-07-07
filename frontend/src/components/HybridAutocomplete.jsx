@@ -71,7 +71,7 @@ const HybridAutocomplete = ({
   return (
     <div ref={wrapperRef} className="relative w-full group">
       {label && (
-        <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5 transition-colors group-focus-within:text-primary-600">
+        <label className="block text-[0.6rem] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5 transition-colors group-focus-within:text-primary">
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
         </label>
@@ -85,7 +85,7 @@ const HybridAutocomplete = ({
           onFocus={() => setIsOpen(true)}
           disabled={disabled}
           placeholder={placeholder}
-          className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all ${
+          className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
             error ? 'border-red-400' : 'border-slate-200 dark:border-slate-700'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-text'}`}
         />
@@ -104,15 +104,15 @@ const HybridAutocomplete = ({
                   key={opt.id}
                   type="button"
                   onClick={() => handleOptionSelect(opt)}
-                  className="w-full text-left px-4 py-3 text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-primary-50 dark:hover:bg-primary-900/10 hover:text-primary-600 transition-all flex items-center justify-between group/opt"
+                  className="w-full text-left px-4 py-3 text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-primary/10 hover:text-primary transition-all flex items-center justify-between group/opt"
                 >
                   {opt.name}
-                  <span className="opacity-0 group-hover/opt:opacity-100 text-[0.6rem] font-black uppercase tracking-widest text-primary-400">Select</span>
+                  <span className="opacity-0 group-hover/opt:opacity-100 text-[0.6rem] font-black uppercase tracking-widest text-primary">Select</span>
                 </button>
               ))
             ) : searchTerm.trim() ? (
               <div className="px-4 py-3">
-                <p className="text-[0.6rem] font-black uppercase tracking-widest text-accent-500 mb-1">New Entry Detected</p>
+                <p className="text-[0.6rem] font-black uppercase tracking-widest text-secondary mb-1">New Entry Detected</p>
                 <p className="text-sm font-bold text-slate-900 dark:text-white italic">"{searchTerm}"</p>
               </div>
             ) : (

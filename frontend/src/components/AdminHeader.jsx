@@ -7,7 +7,7 @@ const AdminHeader = ({ title, subtitle, setIsOpen, user, children }) => {
         {/* Mobile Toggle */}
         <button 
           onClick={() => setIsOpen(true)}
-          className="lg:hidden p-3 rounded-lg bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 text-slate-500 shadow-sm hover:text-accent-500 transition-colors active:scale-[0.99]"
+          className="lg:hidden p-3 rounded-lg bg-white dark:bg-primary border border-slate-200 dark:border-slate-800 text-slate-500 shadow-sm hover:text-secondary transition-colors active:scale-[0.99]"
         >
           <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16m-7 6h7" />
@@ -16,10 +16,10 @@ const AdminHeader = ({ title, subtitle, setIsOpen, user, children }) => {
 
         <div className="flex flex-col">
           <div className="flex items-center space-x-2">
-            <h1 className="text-3xl font-bold tracking-tight text-primary-600 dark:text-white">
+            <h1 className="text-3xl font-bold tracking-tight text-primary dark:text-white">
               {title}
             </h1>
-            <div className="w-1.5 h-1.5 bg-accent-300 rounded-full mt-2"></div>
+            <div className="w-1.5 h-1.5 bg-secondary rounded-full mt-2"></div>
           </div>
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
             {subtitle}
@@ -41,11 +41,11 @@ const AdminHeader = ({ title, subtitle, setIsOpen, user, children }) => {
              <span className="text-[11px] font-black text-slate-900 dark:text-white leading-none mb-1 tracking-tight">
                 {user?.username || 'Administrator'}
              </span>
-             <span className="text-[9px] font-bold text-accent-500 dark:text-accent-300 uppercase tracking-widest opacity-90">
+             <span className="text-[9px] font-bold text-secondary dark:text-secondary uppercase tracking-widest opacity-90">
                 Active Session
              </span>
           </div>
-          <div className="w-10 h-10 bg-primary-600 dark:bg-slate-800 rounded-lg flex items-center justify-center text-accent-300 font-black text-sm border border-slate-200 dark:border-slate-700">
+          <div className="w-10 h-10 bg-primary dark:bg-slate-800 rounded-lg flex items-center justify-center text-secondary font-black text-sm border border-slate-200 dark:border-slate-700">
             {user?.username?.[0]?.toUpperCase() || 'A'}
           </div>
         </div>

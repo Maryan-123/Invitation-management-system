@@ -190,11 +190,11 @@ const AttendancePortal = () => {
       <header className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary-600">Attendance Portal</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary">Attendance Portal</p>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">QR Attendance Scanner</h1>
             <p className="text-xs font-bold text-slate-400 mt-1">{user?.username || 'Attendance Staff'}</p>
           </div>
-          <button onClick={logout} className="px-5 py-3 rounded-lg bg-accent-50 text-accent-600 text-[11px] font-black uppercase tracking-widest border border-accent-100">
+          <button onClick={logout} className="px-5 py-3 rounded-lg bg-secondary/10 text-secondary text-[11px] font-black uppercase tracking-widest border border-secondary/20">
             Log out
           </button>
         </div>
@@ -222,14 +222,14 @@ const AttendancePortal = () => {
           </div>
         </section>
 
-        {error && <div className="rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{error}</div>}
-        {message && <div className="rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{message}</div>}
+        {error && <div className="rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{error}</div>}
+        {message && <div className="rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{message}</div>}
 
         {selectedEventId && (
           <>
             <section className="grid lg:grid-cols-[420px_1fr] gap-8">
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-premium p-6 sm:p-8">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-600 mb-2">Selected Event</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-2">Selected Event</p>
                 <h2 className="text-2xl font-black mb-6">{selectedEvent?.event_name || 'Event'}</h2>
                 <form onSubmit={validateScan} className="space-y-4">
                   <label className="block">
@@ -245,7 +245,7 @@ const AttendancePortal = () => {
                   <button
                     type="submit"
                     disabled={loadingScan || !qrToken.trim()}
-                    className="w-full px-5 py-4 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
+                    className="w-full px-5 py-4 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
                   >
                     {loadingScan ? 'Validating...' : 'Validate QR'}
                   </button>
@@ -298,7 +298,7 @@ const AttendancePortal = () => {
                       onClick={() => setActiveList(key)}
                       className={`px-4 py-2.5 rounded-lg text-[11px] font-black uppercase tracking-widest border ${
                         activeList === key
-                          ? 'bg-primary-600 text-white border-primary-600'
+                          ? 'bg-primary text-white border-primary'
                           : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'
                       }`}
                     >
@@ -317,7 +317,7 @@ const AttendancePortal = () => {
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60  px-4">
           <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-premium overflow-hidden">
             <div className="px-6 sm:px-8 py-7 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-2xl font-black text-accent-600">Eligible Attended Successfully</h2>
+              <h2 className="text-2xl font-black text-secondary">Eligible Attended Successfully</h2>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-2">Confirm to save attendance</p>
             </div>
             <div className="p-6 sm:p-8 space-y-6">
@@ -331,7 +331,7 @@ const AttendancePortal = () => {
                   type="button" 
                   onClick={confirmAttendance} 
                   disabled={loadingScan} 
-                  className="px-6 py-3.5 rounded-lg bg-accent-600 text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors"
+                  className="px-6 py-3.5 rounded-lg bg-secondary text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors"
                 >
                   {loadingScan ? 'Saving...' : 'Confirm'}
                 </button>

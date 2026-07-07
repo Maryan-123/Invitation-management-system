@@ -103,7 +103,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
         {/* Modal Header */}
         <div className="px-8 py-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-slate-900">
           <div className="flex items-center space-x-4">
-             <div className="w-1.5 h-10 bg-primary-600 rounded-full"></div>
+             <div className="w-1.5 h-10 bg-primary rounded-full"></div>
              <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-none mb-1.5">
                   Event Attendance Staff
@@ -115,7 +115,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
           </div>
           <button 
             onClick={onClose}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-accent-600 hover:bg-accent-50 dark:hover:bg-accent-900/20 transition-all border border-transparent hover:border-accent-100"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/20 transition-all border border-transparent hover:border-secondary/20"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -130,7 +130,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
               onClick={() => setActiveTab('list')}
               className={`text-sm font-bold uppercase tracking-widest transition-all pb-2 border-b-2 ${
                 activeTab === 'list' 
-                  ? 'text-primary-600 border-primary-600' 
+                  ? 'text-primary border-primary' 
                   : 'text-slate-400 border-transparent hover:text-slate-600 dark:hover:text-slate-300'
               }`}
             >
@@ -140,7 +140,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
               onClick={() => setActiveTab('assign')}
               className={`text-sm font-bold uppercase tracking-widest transition-all pb-2 border-b-2 ${
                 activeTab === 'assign' 
-                  ? 'text-primary-600 border-primary-600' 
+                  ? 'text-primary border-primary' 
                   : 'text-slate-400 border-transparent hover:text-slate-600 dark:hover:text-slate-300'
               }`}
             >
@@ -154,7 +154,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search staff..."
-              className="w-full px-4 py-2 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:border-primary-500 transition-colors"
+              className="w-full px-4 py-2 text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:border-primary transition-colors"
             />
           </div>
         </div>
@@ -163,7 +163,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
         <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
           {loading && (
             <div className="h-64 flex flex-col items-center justify-center space-y-4">
-              <div className="w-12 h-12 border-4 border-primary-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
               <span className="text-[0.7rem] font-bold text-slate-400 uppercase tracking-[0.3em]">Loading staff data...</span>
             </div>
           )}
@@ -173,7 +173,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
               <div className="overflow-x-auto border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50/50 dark:bg-slate-800/50">
+                    <tr className="bg-slate-50 dark:bg-slate-800/50">
                       <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Staff Member</th>
                       <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Contact Details</th>
                       <th className="px-6 py-4 text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800 text-right">Actions</th>
@@ -193,7 +193,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
                       </tr>
                     ) : (
                       assignedStaff.map(staff => (
-                        <tr key={staff.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-all group">
+                        <tr key={staff.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all group">
                           <td className="px-6 py-5">
                             <div className="flex items-center space-x-4">
                               <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-slate-500 font-bold text-[0.7rem] uppercase">
@@ -208,13 +208,13 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
                           <td className="px-6 py-5">
                             <div className="flex flex-col space-y-1">
                               <span className="text-[0.8rem] font-bold text-slate-700 dark:text-slate-200 leading-none">{staff.email || 'No email'}</span>
-                              <span className="text-[0.6rem] font-black text-primary-600 dark:text-primary-400 uppercase tracking-[0.2em]">{staff.phone || 'No phone'}</span>
+                              <span className="text-[0.6rem] font-black text-primary dark:text-primary uppercase tracking-[0.2em]">{staff.phone || 'No phone'}</span>
                             </div>
                           </td>
                           <td className="px-6 py-5 text-right">
                             <button
                               onClick={() => handleUnassign(staff)}
-                              className="px-4 py-2 rounded-xl bg-accent-50 text-accent-600 border border-accent-100 hover:bg-accent-500 hover:text-white text-[0.65rem] font-bold uppercase tracking-widest transition-all active:scale-95 shadow-sm"
+                              className="px-4 py-2 rounded-xl bg-secondary/10 text-secondary border border-secondary/20 hover:bg-secondary hover:text-white text-[0.65rem] font-bold uppercase tracking-widest transition-all active:scale-95 shadow-sm"
                             >
                               Remove
                             </button>
@@ -233,7 +233,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
               <div className="overflow-x-auto border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium mb-6 flex-1">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50/50 dark:bg-slate-800/50">
+                    <tr className="bg-slate-50 dark:bg-slate-800/50">
                       <th className="px-6 py-4 w-12 text-center border-b border-slate-100 dark:border-slate-800">
                         Select
                       </th>
@@ -255,13 +255,13 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
                       </tr>
                     ) : (
                       availableStaff.map(staff => (
-                        <tr key={staff.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-all group">
+                        <tr key={staff.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all group">
                           <td className="px-6 py-5 text-center">
                             <input
                               type="checkbox"
                               checked={selectedStaffIds.includes(staff.id)}
                               onChange={() => handleToggleSelect(staff.id)}
-                              className="w-4 h-4 rounded text-primary-600 focus:ring-primary-500 border-slate-300 cursor-pointer"
+                              className="w-4 h-4 rounded text-primary focus:ring-primary border-slate-300 cursor-pointer"
                             />
                           </td>
                           <td className="px-6 py-5">
@@ -278,7 +278,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
                           <td className="px-6 py-5">
                             <div className="flex flex-col space-y-1">
                               <span className="text-[0.8rem] font-bold text-slate-700 dark:text-slate-200 leading-none">{staff.email || 'No email'}</span>
-                              <span className="text-[0.6rem] font-black text-primary-600 dark:text-primary-400 uppercase tracking-[0.2em]">{staff.phone || 'No phone'}</span>
+                              <span className="text-[0.6rem] font-black text-primary dark:text-primary uppercase tracking-[0.2em]">{staff.phone || 'No phone'}</span>
                             </div>
                           </td>
                         </tr>
@@ -294,7 +294,7 @@ const AssignedStaffModal = ({ isOpen, onClose, event }) => {
                     type="button"
                     disabled={saving || selectedStaffIds.length === 0}
                     onClick={handleAssignSelected}
-                    className="px-6 py-3.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors shadow-sm"
+                    className="px-6 py-3.5 rounded-lg bg-primary hover:bg-primary text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors shadow-sm"
                   >
                     {saving ? 'Assigning...' : `Assign Selected (${selectedStaffIds.length})`}
                   </button>

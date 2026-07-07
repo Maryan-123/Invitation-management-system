@@ -482,7 +482,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
 
       <div className="relative w-full max-w-4xl bg-white dark:bg-slate-950 rounded-xl shadow-premium border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden animate-in zoom-in-95 max-h-[90vh]">
         
-        <div className="px-10 py-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="px-10 py-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
           <div>
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               Assign Participants
@@ -500,14 +500,14 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
           {Array.from({ length: totalSteps }).map((_, i) => (
             <div key={i+1} className="flex flex-col items-center relative z-10">
               <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm transition-all shadow-lg ${
-                currentStepLabel >= i+1 ? 'bg-primary-600 text-white shadow-primary-600/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                currentStepLabel >= i+1 ? 'bg-primary text-white shadow-primary/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
               }`}>
                 {i+1}
               </div>
             </div>
           ))}
           <div className="absolute top-1/2 left-0 h-0.5 bg-slate-100 dark:bg-slate-800 w-full z-0 px-20"></div>
-          <div className="absolute top-1/2 left-0 h-0.5 bg-primary-600 transition-all duration-700 z-0 px-20 transform -translate-y-1/2 ml-20" 
+          <div className="absolute top-1/2 left-0 h-0.5 bg-primary transition-all duration-700 z-0 px-20 transform -translate-y-1/2 ml-20" 
                style={{ width: `${Math.max(0, ((currentStepLabel - 1) / (totalSteps - 1)) * 75)}%` }}></div>
         </div>
 
@@ -517,7 +517,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
               <div className="space-y-2">
                 <label className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-2">Registry Event</label>
                 <select 
-                  className="w-full bg-slate-50 dark:bg-slate-900/50 p-5 rounded-lg text-slate-900 dark:text-white font-bold outline-none border border-slate-200 dark:border-slate-800 focus:border-primary-600 appearance-none transition-all"
+                  className="w-full bg-slate-50 dark:bg-slate-900/50 p-5 rounded-lg text-slate-900 dark:text-white font-bold outline-none border border-slate-200 dark:border-slate-800 focus:border-primary appearance-none transition-all"
                   value={selectedEventId}
                   onChange={(e) => setSelectedEventId(e.target.value)}
                 >
@@ -526,10 +526,10 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                 </select>
 
                 {selectedEventId && (
-                  <div className="mt-4 p-5 rounded-lg border bg-accent-50/50 dark:bg-accent-950/20 border-accent-100 dark:border-accent-900/30">
+                  <div className="mt-4 p-5 rounded-lg border bg-secondary/10/50 dark:bg-secondary/20 border-secondary/20 dark:border-secondary/30">
                     <div className="flex items-center space-x-3">
-                      <div className="w-2 h-2 rounded-full bg-accent-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
-                      <span className="text-[0.65rem] font-black uppercase tracking-widest text-accent-600">
+                      <div className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
+                      <span className="text-[0.65rem] font-black uppercase tracking-widest text-secondary">
                         Unified flow: classification, seat grouping, invitations, and email are handled on final authorization
                       </span>
                     </div>
@@ -546,8 +546,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                       onClick={() => setSelectedTypeId(type.id)}
                       className={`p-6 rounded-xl border transition-all text-left ${
                         selectedTypeId === type.id 
-                          ? 'bg-primary-600 border-primary-500 text-white shadow-premium shadow-primary-600/20' 
-                          : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-500 hover:border-primary-500/50'
+                          ? 'bg-primary border-primary text-white shadow-premium shadow-primary/20' 
+                          : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-500 hover:border-primary/50'
                       }`}
                     >
                       <span className="block text-xl font-bold italic tracking-tighter">{type.type_name}</span>
@@ -556,7 +556,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                 </div>
               </div>
 
-              <button onClick={proceedToChoiceScreen} disabled={loading} className="w-full btn-primary py-5 text-sm uppercase tracking-widest shadow-premium shadow-primary-600/10">
+              <button onClick={proceedToChoiceScreen} disabled={loading} className="w-full btn-primary py-5 text-sm uppercase tracking-widest shadow-premium shadow-primary/10">
                 {loading ? 'Processing...' : 'Authorize & Continue'}
               </button>
             </div>
@@ -574,10 +574,10 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                 {/* Option A: Upload File */}
                 <button
                   onClick={proceedToUpload}
-                  className="group relative flex flex-col items-center gap-5 p-8 rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-primary-500 hover:shadow-premium hover:shadow-primary-600/10 transition-all text-left active:scale-95"
+                  className="group relative flex flex-col items-center gap-5 p-8 rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 hover:border-primary hover:shadow-premium hover:shadow-primary/10 transition-all text-left active:scale-95"
                 >
-                  <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-lg flex items-center justify-center shadow-md border border-slate-100 dark:border-slate-700 group-hover:bg-primary-600 group-hover:border-primary-500 transition-all">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary-600 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-lg flex items-center justify-center shadow-md border border-slate-100 dark:border-slate-700 group-hover:bg-primary group-hover:border-primary transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                   </div>
@@ -585,7 +585,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                     <span className="block text-base font-black uppercase italic tracking-tighter text-slate-900 dark:text-white mb-1">Upload File</span>
                     <span className="text-[0.6rem] font-bold uppercase tracking-widest text-slate-400">Excel / CSV bulk import</span>
                   </div>
-                  <span className="absolute top-4 right-4 px-2 py-1 bg-accent-50 dark:bg-accent-900/20 text-accent-600 text-[0.5rem] font-black uppercase tracking-widest rounded-full border border-accent-100 dark:border-accent-900/30">
+                  <span className="absolute top-4 right-4 px-2 py-1 bg-secondary/10 dark:bg-secondary/20 text-secondary text-[0.5rem] font-black uppercase tracking-widest rounded-full border border-secondary/20 dark:border-secondary/30">
                     Existing Flow
                   </span>
                 </button>
@@ -593,10 +593,10 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                 {/* Option B: Register New */}
                 <button
                   onClick={proceedToManual}
-                  className="group relative flex flex-col items-center gap-5 p-8 rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-primary-500 hover:shadow-premium hover:shadow-primary-600/10 transition-all text-left active:scale-95"
+                  className="group relative flex flex-col items-center gap-5 p-8 rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 hover:border-primary hover:shadow-premium hover:shadow-primary/10 transition-all text-left active:scale-95"
                 >
-                  <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-lg flex items-center justify-center shadow-md border border-slate-100 dark:border-slate-700 group-hover:bg-primary-600 group-hover:border-primary-500 transition-all">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary-600 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-lg flex items-center justify-center shadow-md border border-slate-100 dark:border-slate-700 group-hover:bg-primary group-hover:border-primary transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                   </div>
@@ -604,13 +604,13 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                     <span className="block text-base font-black uppercase italic tracking-tighter text-slate-900 dark:text-white mb-1">Register New</span>
                     <span className="text-[0.6rem] font-bold uppercase tracking-widest text-slate-400">Manual entry via form</span>
                   </div>
-                  <span className="absolute top-4 right-4 px-2 py-1 bg-primary-50 dark:bg-primary-900/20 text-primary-600 text-[0.5rem] font-black uppercase tracking-widest rounded-full border border-primary-100 dark:border-primary-900/30">
+                  <span className="absolute top-4 right-4 px-2 py-1 bg-slate-50 dark:bg-primary/20 text-primary text-[0.5rem] font-black uppercase tracking-widest rounded-full border border-primary-100 dark:border-primary/30">
                     New
                   </span>
                 </button>
               </div>
 
-              <button onClick={() => setStep(1)} className="w-full text-primary-600 font-bold text-[0.65rem] uppercase tracking-widest underline underline-offset-8 decoration-primary-500/30">
+              <button onClick={() => setStep(1)} className="w-full text-primary font-bold text-[0.65rem] uppercase tracking-widest underline underline-offset-8 decoration-primary/30">
                 Back to Selection
               </button>
             </div>
@@ -620,7 +620,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
           {step === 3 && assignmentMode === 'upload' && (
             <div className="text-center space-y-10 animate-in zoom-in-95">
                <div className="w-24 h-24 bg-slate-50 dark:bg-slate-900 rounded-xl mx-auto flex items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-800">
-                 <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                 <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                  </svg>
                </div>
@@ -630,11 +630,11 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                </div>
                <label className="block w-full">
                  <input type="file" className="hidden" accept=".xlsx,.xls,.csv" onChange={handleFileUpload} />
-                 <div className="w-full btn-primary py-5 cursor-pointer active:scale-95 shadow-premium shadow-primary-600/10 text-sm">
+                 <div className="w-full btn-primary py-5 cursor-pointer active:scale-95 shadow-premium shadow-primary/10 text-sm">
                    {loading ? 'Analyzing Manifest...' : 'Access Local File'}
                  </div>
                </label>
-               <button onClick={() => setStep(2)} className="text-primary-600 font-bold text-[0.65rem] uppercase tracking-widest underline underline-offset-8 decoration-primary-500/30">Back to Choice</button>
+               <button onClick={() => setStep(2)} className="text-primary font-bold text-[0.65rem] uppercase tracking-widest underline underline-offset-8 decoration-primary/30">Back to Choice</button>
             </div>
           )}
 
@@ -661,9 +661,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                    {(() => {
                      const missing = schemaFields.filter(f => f.required && !Object.values(mapping).includes(f.column));
                      if (missing.length > 0) {
-                       return <span className="text-[0.6rem] font-bold text-accent-600 uppercase tracking-widest border border-accent-200 px-3 py-1 rounded-full bg-accent-50 dark:bg-accent-900/20">⚠️ Required: {missing.map(m => m.label).join(', ')}</span>;
+                       return <span className="text-[0.6rem] font-bold text-secondary uppercase tracking-widest border border-secondary/20 px-3 py-1 rounded-full bg-secondary/10 dark:bg-secondary/20">⚠️ Required: {missing.map(m => m.label).join(', ')}</span>;
                      }
-                     return <span className="text-[0.6rem] font-bold text-accent-600 uppercase tracking-widest">✅ Valid Mapping Configuration</span>;
+                     return <span className="text-[0.6rem] font-bold text-secondary uppercase tracking-widest">✅ Valid Mapping Configuration</span>;
                    })()}
                  </div>
                </div>
@@ -673,14 +673,14 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                    const isLookup = mappedField?.type === 'lookup';
                    return (
                      <div key={header} className={`bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border flex items-center justify-between group transition-all ${
-                       isLookup ? 'border-accent-400/60 shadow-sm' : 'border-slate-100 dark:border-slate-800'
+                       isLookup ? 'border-secondary/60 shadow-sm' : 'border-slate-100 dark:border-slate-800'
                      }`}>
                         <div className="flex flex-col gap-1">
                           <span className="text-[0.65rem] font-bold text-slate-900 dark:text-white uppercase tracking-widest">{header}</span>
-                          {isLookup && <span className="text-[0.5rem] font-bold text-accent-600 uppercase tracking-widest">🔗 Resource Link: {mappedField.label}</span>}
+                          {isLookup && <span className="text-[0.5rem] font-bold text-secondary uppercase tracking-widest">🔗 Resource Link: {mappedField.label}</span>}
                         </div>
                         <select 
-                          className="bg-white dark:bg-slate-950 p-3 rounded-xl text-[0.6rem] font-bold uppercase tracking-widest outline-none border border-slate-200 dark:border-slate-800 focus:border-primary-500 transition-all"
+                          className="bg-white dark:bg-slate-950 p-3 rounded-xl text-[0.6rem] font-bold uppercase tracking-widest outline-none border border-slate-200 dark:border-slate-800 focus:border-primary transition-all"
                           value={mapping[header] || ''}
                           onChange={(e) => setMapping({...mapping, [header]: e.target.value})}
                          >
@@ -701,7 +701,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                    const missing = schemaFields.filter(f => f.required && !Object.values(mapping).includes(f.column));
                    const isValid = missing.length === 0 && Object.keys(mapping).length > 0;
                     return (
-                      <button id="btn-run-import" onClick={() => runImport()} disabled={loading || !isValid} className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-premium shadow-primary-600/10">
+                      <button id="btn-run-import" onClick={() => runImport()} disabled={loading || !isValid} className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-premium shadow-primary/10">
                         {loading ? 'Processing...' : 'Initialize Synchronization'}
                      </button>
                    );
@@ -733,7 +733,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                    type="text"
                    value={searchTerm}
                    onChange={(e) => setSearchTerm(e.target.value)}
-                   className="block w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all shadow-sm"
+                   className="block w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm"
                    placeholder="Search by ID or Name..."
                  />
               </div>
@@ -765,9 +765,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                           const exclusion = exclusions.find(e => e.student_id === s.student_id);
                           const isExcluded = !!exclusion;
                           return (
-                            <tr key={s.student_id} className={`transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30 ${isExcluded ? 'bg-red-50/50 dark:bg-red-900/10' : ''}`}>
+                            <tr key={s.student_id} className={`transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/30 ${isExcluded ? 'bg-red-50/50 dark:bg-red-900/10' : ''}`}>
                               <td className="px-8 py-4">
-                                <input type="checkbox" checked={!isExcluded} onChange={() => toggleExclusion(s.student_id)} className="w-5 h-5 rounded-md accent-primary-600 grayscale hover:grayscale-0 transition-all cursor-pointer" />
+                                <input type="checkbox" checked={!isExcluded} onChange={() => toggleExclusion(s.student_id)} className="w-5 h-5 rounded-md accent-primary grayscale hover:grayscale-0 transition-all cursor-pointer" />
                               </td>
                               <td className="px-8 py-4 text-xs font-bold text-slate-900 dark:text-white uppercase tracking-tighter">{s.student_id}</td>
                               <td className="px-8 py-4 text-xs font-bold text-slate-900 dark:text-white tracking-tight uppercase">{s.full_name}</td>
@@ -808,8 +808,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
           {step === 6 && (
             <div className="animate-in zoom-in duration-700">
                <div className="text-center mb-10">
-                  <div className="w-24 h-24 bg-accent-50 dark:bg-accent-900/20 rounded-full mx-auto flex items-center justify-center mb-6 shadow-sm border border-accent-100">
-                     <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-accent-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <div className="w-24 h-24 bg-secondary/10 dark:bg-secondary/20 rounded-full mx-auto flex items-center justify-center mb-6 shadow-sm border border-secondary/20">
+                     <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                      </svg>
                   </div>
@@ -818,9 +818,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                </div>
 
                 {importSummary && (
-                 <div className="card-modern bg-slate-50/50 dark:bg-slate-900/30 p-10 border-slate-100 shadow-sm mb-10 tracking-tight">
+                 <div className="card-modern bg-slate-50 dark:bg-slate-900/30 p-10 border-slate-100 shadow-sm mb-10 tracking-tight">
                     <div className="flex items-center space-x-3 mb-8">
-                       <div className="w-1.5 h-6 bg-primary-600 rounded-full"></div>
+                       <div className="w-1.5 h-6 bg-primary rounded-full"></div>
                        <h4 className="text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Audit Intelligence Summary</h4>
                     </div>
                     
@@ -831,8 +831,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                              <span className="text-xl font-bold text-slate-900 dark:text-white italic">{importSummary.totalRows}</span>
                           </div>
                           <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-accent-600 uppercase tracking-widest shrink-0">{typeLabel} Assigned</span>
-                             <span className="text-xl font-bold text-accent-600 italic tracking-tighter">+{importSummary.addedToEvent}</span>
+                             <span className="text-[0.65rem] font-bold text-secondary uppercase tracking-widest shrink-0">{typeLabel} Assigned</span>
+                             <span className="text-xl font-bold text-secondary italic tracking-tighter">+{importSummary.addedToEvent}</span>
                           </div>
                           <div className="flex justify-between items-center group">
                              <span className="text-[0.65rem] font-bold text-red-600 uppercase tracking-widest shrink-0">Capacity Skips</span>
@@ -842,17 +842,17 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                        
                        <div className="space-y-6 md:border-l md:border-slate-200/50 md:pl-8 dark:md:border-slate-800/50">
                           <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-accent-600 uppercase tracking-widest shrink-0">Venue Slots Left</span>
-                             <span className="text-xl font-bold text-accent-600 italic">{importSummary.remainingCapacity}</span>
+                             <span className="text-[0.65rem] font-bold text-secondary uppercase tracking-widest shrink-0">Venue Slots Left</span>
+                             <span className="text-xl font-bold text-secondary italic">{importSummary.remainingCapacity}</span>
                           </div>
                           <div className="flex justify-between items-center group">
-                             <span className="text-[0.65rem] font-bold text-primary-600 uppercase tracking-widest shrink-0">Existing Records</span>
-                             <span className="text-xl font-bold text-primary-600 italic">{importSummary.alreadyInEvent}</span>
+                             <span className="text-[0.65rem] font-bold text-primary uppercase tracking-widest shrink-0">Existing Records</span>
+                             <span className="text-xl font-bold text-primary italic">{importSummary.alreadyInEvent}</span>
                           </div>
                           {isStudentType() && (
                             <div className="flex justify-between items-center group">
-                               <span className="text-[0.65rem] font-bold text-primary-600 uppercase tracking-widest shrink-0">New Registry Components</span>
-                               <span className="text-xl font-bold text-primary-600 italic tracking-tighter">{importSummary.newFaculties + importSummary.newDepartments}</span>
+                               <span className="text-[0.65rem] font-bold text-primary uppercase tracking-widest shrink-0">New Registry Components</span>
+                               <span className="text-xl font-bold text-primary italic tracking-tighter">{importSummary.newFaculties + importSummary.newDepartments}</span>
                             </div>
                           )}
                        </div>
@@ -861,7 +861,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                )}
 
                <p className="text-center text-slate-400 font-bold text-[0.6rem] leading-relaxed mb-10 uppercase tracking-widest px-10">Data integrity has been verified. All relational mappings are stored in the secure system registry.</p>
-               <button onClick={handleFinalSave} className="w-full btn-primary py-6 text-sm uppercase tracking-widest shadow-premium shadow-primary-600/10">Save</button>
+               <button onClick={handleFinalSave} className="w-full btn-primary py-6 text-sm uppercase tracking-widest shadow-premium shadow-primary/10">Save</button>
             </div>
           )}
         </div>

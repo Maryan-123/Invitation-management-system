@@ -62,7 +62,7 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
+            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-secondary transition-colors flex items-center justify-center"
             aria-label="Close participant details"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -73,16 +73,16 @@ const ParticipantDetailsModal = ({ eventId, participantId, onClose }) => {
 
         {loading ? (
           <div className="py-24 flex flex-col items-center gap-4">
-            <div className="w-10 h-10 rounded-full border-[3px] border-primary-600 border-t-transparent animate-spin"></div>
+            <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading details</span>
           </div>
         ) : error ? (
-          <div className="py-24 text-center text-sm font-bold text-accent-600">{error}</div>
+          <div className="py-24 text-center text-sm font-bold text-secondary">{error}</div>
         ) : participant && (
           <div className="grid md:grid-cols-[1fr_360px]">
             <section className="p-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-100 dark:border-slate-800">
               <div className="flex items-start gap-5 mb-8">
-                <div className="w-16 h-16 rounded-lg bg-primary-600 text-white flex items-center justify-center text-xl font-black shadow-lg shadow-primary-600/20">
+                <div className="w-16 h-16 rounded-lg bg-primary text-white flex items-center justify-center text-xl font-black shadow-lg shadow-primary/20">
                   {getInitials(participant.full_name)}
                 </div>
                 <div className="min-w-0">
@@ -265,7 +265,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
             value={selectedEventId}
             onChange={(event) => setSelectedEventId(event.target.value)}
             disabled={loadingEvents}
-            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
           >
             <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
             {events.map(event => (
@@ -278,14 +278,14 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
       </section>
 
       {error && (
-        <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">
+        <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">
           {error}
         </div>
       )}
 
       {loadingLists && (
         <div className="py-24 flex flex-col items-center gap-4">
-          <div className="w-10 h-10 rounded-full border-[3px] border-primary-600 border-t-transparent animate-spin"></div>
+          <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
           <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading participant lists</span>
         </div>
       )}
@@ -307,8 +307,8 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                   onClick={() => setActiveTypeId(tab.type_id)}
                   className={`px-5 py-3 rounded-lg text-[11px] font-black uppercase tracking-widest border transition-all ${
                     activeTypeId === tab.type_id
-                      ? 'bg-primary-600 text-white border-primary-600 shadow-lg shadow-primary-600/20'
-                      : 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-100 dark:border-slate-700 hover:border-primary-300'
+                      ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-100 dark:border-slate-700 hover:border-primary'
                   }`}
                 >
                   {tab.type_name}
@@ -327,7 +327,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
             <>
             <form
               onSubmit={applyFilters}
-              className="px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/20"
+              className="px-6 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/20"
             >
               <div className="flex flex-col xl:flex-row gap-4 xl:items-end">
                 <div className="flex-1">
@@ -339,7 +339,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                       value={searchDraft}
                       onChange={(event) => setSearchDraft(event.target.value)}
                       placeholder="Name, phone number, or email"
-                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
                     />
                     <button
                       type="submit"
@@ -358,7 +358,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                     <select
                       value={filters.gpaRange}
                       onChange={(event) => updateGpaFilter(event.target.value)}
-                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                      className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
                     >
                       <option value="">All GPA ranges</option>
                       {(listData.gpaFilters || []).map(option => (
@@ -372,7 +372,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 text-[11px] font-black uppercase tracking-widest hover:text-accent-600 transition-colors"
+                    className="px-5 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 text-[11px] font-black uppercase tracking-widest hover:text-secondary transition-colors"
                   >
                     Clear
                   </button>
@@ -383,7 +383,7 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/80 dark:bg-slate-800/40">
+                  <tr className="bg-slate-50 dark:bg-slate-800/40">
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Name</th>
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Email</th>
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Phone</th>
@@ -401,10 +401,10 @@ const ParticipantLists = ({ user, setIsSidebarOpen }) => {
                       </td>
                     </tr>
                   ) : activeTab.participants.map(participant => (
-                    <tr key={participant.eventparticipant_id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
+                    <tr key={participant.eventparticipant_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
                       <td className="px-6 md:px-8 py-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xs font-black">
+                          <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-primary dark:text-primary flex items-center justify-center text-xs font-black">
                             {getInitials(participant.full_name)}
                           </div>
                           <span className="text-sm font-black text-slate-900 dark:text-white">{participant.full_name}</span>

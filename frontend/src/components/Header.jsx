@@ -46,7 +46,7 @@ const Header = () => {
   return (
     <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
       scrolled 
-        ? 'h-20 bg-white/95 dark:bg-primary-800/95 border-b border-slate-200 dark:border-slate-800 shadow-premium' 
+        ? 'h-20 bg-white/95 dark:bg-primary/95 border-b border-slate-200 dark:border-slate-800 shadow-premium' 
         : 'h-24 bg-transparent'
     }`}>
       <div className="max-w-7xl mx-auto h-full px-8 md:px-12 flex items-center justify-between">
@@ -55,12 +55,12 @@ const Header = () => {
           className="flex items-center space-x-3 cursor-pointer group" 
           onClick={() => navigate('/')}
         >
-          <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center text-accent-300 font-black text-lg shadow-sm transition-colors duration-300">
+          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-secondary font-black text-lg shadow-sm transition-colors duration-300">
             D
           </div>
           <div className="flex flex-col -space-y-1">
-            <span className="text-lg font-black text-primary-600 dark:text-white uppercase">Ceremony</span>
-            <span className="text-[9px] font-black text-accent-500 dark:text-accent-300 uppercase tracking-[0.25em]">Digital.</span>
+            <span className="text-lg font-black text-primary dark:text-white uppercase">Ceremony</span>
+            <span className="text-[9px] font-black text-secondary dark:text-secondary uppercase tracking-[0.25em]">Digital.</span>
           </div>
         </div>
 
@@ -74,7 +74,7 @@ const Header = () => {
                 className="text-[10px] font-black text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white uppercase tracking-[0.25em] transition-all relative group py-2"
               >
                 {link.name}
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-accent-300 transition-all duration-300 group-hover:w-full"></span>
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-secondary transition-all duration-300 group-hover:w-full"></span>
               </button>
             ))}
           </div>
@@ -82,7 +82,7 @@ const Header = () => {
           <div className="flex items-center space-x-6 pl-10 border-l border-slate-100 dark:border-slate-800">
             <button 
               onClick={toggleTheme}
-              className="p-3 rounded-lg bg-white dark:bg-primary-600 text-slate-500 hover:text-accent-500 dark:hover:text-accent-300 transition-colors border border-slate-200 dark:border-slate-700 active:scale-[0.98]"
+              className="p-3 rounded-lg bg-white dark:bg-primary text-slate-500 hover:text-secondary dark:hover:text-secondary transition-colors border border-slate-200 dark:border-slate-700 active:scale-[0.98]"
             >
               {isDark ? (
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -97,7 +97,7 @@ const Header = () => {
 
             <button
               onClick={() => navigate('/login')}
-              className="px-8 py-3.5 bg-primary-600 dark:bg-white text-white dark:text-primary-600 rounded-lg text-[10px] font-black uppercase tracking-[0.18em] shadow-sm hover:bg-accent-300 hover:text-primary-600 dark:hover:bg-accent-300 transition-colors active:scale-[0.99] border border-transparent"
+              className="px-8 py-3.5 bg-primary dark:bg-white text-white dark:text-primary rounded-lg text-[10px] font-black uppercase tracking-[0.18em] shadow-sm hover:bg-secondary hover:text-primary dark:hover:bg-secondary transition-colors active:scale-[0.99] border border-transparent"
             >
               Login
             </button>
@@ -108,7 +108,7 @@ const Header = () => {
         <div className="md:hidden flex items-center space-x-4">
            <button 
               onClick={toggleTheme}
-              className="p-3 rounded-lg bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-700 text-slate-500"
+              className="p-3 rounded-lg bg-white dark:bg-primary border border-slate-200 dark:border-slate-700 text-slate-500"
             >
               {isDark ? (
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -122,7 +122,7 @@ const Header = () => {
             </button>
             <button
               onClick={toggleMenu}
-              className="p-3 rounded-lg bg-primary-600 text-white active:scale-[0.98] transition-all"
+              className="p-3 rounded-lg bg-primary text-white active:scale-[0.98] transition-all"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d={isOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16"} />
@@ -139,7 +139,7 @@ const Header = () => {
         onClick={toggleMenu}
       >
         <div
-          className={`absolute top-0 right-0 h-full w-[85%] bg-white dark:bg-primary-600 shadow-premium p-10 transform transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`absolute top-0 right-0 h-full w-[85%] bg-white dark:bg-primary shadow-premium p-10 transform transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             isOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
           onClick={(e) => e.stopPropagation()}
@@ -147,7 +147,7 @@ const Header = () => {
           <div className="flex flex-col h-full">
             <div className="flex justify-between items-center mb-16">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-primary-600 dark:bg-primary-800 rounded-lg flex items-center justify-center text-accent-300 font-black text-lg uppercase leading-none">D</div>
+                <div className="w-10 h-10 bg-primary dark:bg-primary rounded-lg flex items-center justify-center text-secondary font-black text-lg uppercase leading-none">D</div>
                 <span className="text-lg font-black tracking-tighter uppercase dark:text-white leading-none">Ceremony</span>
               </div>
               <button onClick={toggleMenu} className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400">
@@ -162,7 +162,7 @@ const Header = () => {
                 <button
                   key={link.name}
                   onClick={() => handleNavClick(link.href)}
-                  className="w-full text-left p-5 rounded-lg bg-slate-50 dark:bg-slate-800/50 text-[11px] font-black uppercase tracking-[0.2em] text-primary-600 dark:text-white transition-all active:scale-[0.98]"
+                  className="w-full text-left p-5 rounded-lg bg-slate-50 dark:bg-slate-800/50 text-[11px] font-black uppercase tracking-[0.2em] text-primary dark:text-white transition-all active:scale-[0.98]"
                 >
                   {link.name}
                 </button>
@@ -175,7 +175,7 @@ const Header = () => {
                   setIsOpen(false);
                   navigate('/login');
                 }}
-                className="w-full bg-primary-600 dark:bg-white text-white dark:text-primary-600 py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.25em] shadow-sm active:scale-[0.99]"
+                className="w-full bg-primary dark:bg-white text-white dark:text-primary py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.25em] shadow-sm active:scale-[0.99]"
               >
                 Open Login
               </button>

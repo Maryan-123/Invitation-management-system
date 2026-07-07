@@ -23,7 +23,7 @@ const AdminLayout = ({ children }) => {
   };
 
   return (
-    <div className="min-h-screen bg-primary-50 dark:bg-primary-800 flex font-sans transition-colors duration-300 overflow-x-hidden selection:bg-accent-100 selection:text-primary-600">
+    <div className="min-h-screen bg-slate-50 dark:bg-primary flex font-sans transition-colors duration-300 overflow-x-hidden selection:bg-secondary/10 selection:text-primary">
       <AdminSidebar 
         isOpen={isSidebarOpen} 
         setIsOpen={setIsSidebarOpen} 

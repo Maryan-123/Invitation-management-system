@@ -8,12 +8,12 @@ import { logService } from '../services/api';
 
 const ActionBadge = ({ type }) => {
   const styles = {
-    USER_LOGIN: 'bg-primary-50 text-primary-600 dark:bg-primary-950/30 dark:text-primary-400',
-    EVENT_CREATED: 'bg-accent-50 text-accent-600 dark:bg-accent-950/30 dark:text-accent-400',
-    EVENT_UPDATED: 'bg-accent-50 text-accent-600 dark:bg-accent-950/30 dark:text-accent-400',
-    INVITATION_RESENT: 'bg-accent-50 text-accent-600 dark:bg-accent-950/30 dark:text-accent-400',
+    USER_LOGIN: 'bg-slate-50 text-primary dark:bg-primary/30 dark:text-primary',
+    EVENT_CREATED: 'bg-secondary/10 text-secondary dark:bg-secondary/30 dark:text-secondary',
+    EVENT_UPDATED: 'bg-secondary/10 text-secondary dark:bg-secondary/30 dark:text-secondary',
+    INVITATION_RESENT: 'bg-secondary/10 text-secondary dark:bg-secondary/30 dark:text-secondary',
     ATTENDANCE_SCANNED: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-950/30 dark:text-cyan-400',
-    USER_PASSWORD_RESET: 'bg-accent-50 text-accent-600 dark:bg-accent-950/30 dark:text-accent-400',
+    USER_PASSWORD_RESET: 'bg-secondary/10 text-secondary dark:bg-secondary/30 dark:text-secondary',
     DEFAULT: 'bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
   };
 
@@ -74,13 +74,13 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
             placeholder="Search logs by action or description..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-            className="w-full pl-12 pr-4 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary-600/20 transition-all shadow-sm"
+            className="w-full pl-12 pr-4 py-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
           />
         </div>
         <div className="flex items-center space-x-3">
           <button 
             onClick={loadLogs}
-            className="p-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500 hover:text-primary-600 transition-all shadow-sm"
+            className="p-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500 hover:text-primary transition-all shadow-sm"
           >
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -92,7 +92,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
       </div>
 
       {error && (
-        <div className="mb-8 p-4 rounded-lg bg-accent-50 dark:bg-accent-950/20 border border-accent-100 dark:border-accent-900/30 text-accent-700 dark:text-accent-400 text-sm font-bold flex items-center space-x-3">
+        <div className="mb-8 p-4 rounded-lg bg-secondary/10 dark:bg-secondary/20 border border-secondary/20 dark:border-secondary/30 text-secondary dark:text-secondary text-sm font-bold flex items-center space-x-3">
           <AlertCircle size={18} />
           <span>{error}</span>
         </div>
@@ -129,7 +129,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
                   </td>
                 </tr>
               ) : logs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
                   <td className="px-8 py-5">
                     <div className="flex items-center space-x-3">
                       <Clock size={14} className="text-slate-400" />
@@ -140,7 +140,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
                   </td>
                   <td className="px-8 py-5">
                     <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 rounded-full bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center text-primary-600 dark:text-primary-400 font-black text-[10px]">
+                      <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-primary/20 flex items-center justify-center text-primary dark:text-primary font-black text-[10px]">
                         {log.actor_name?.[0] || 'S'}
                       </div>
                       <div>
@@ -192,7 +192,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
                     onClick={() => setPage(pageNum)}
                     className={`w-10 h-10 rounded-xl text-xs font-black transition-all ${
                       page === pageNum 
-                        ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/20' 
+                        ? 'bg-primary text-white shadow-lg shadow-primary/20' 
                         : 'border border-slate-100 dark:border-slate-800 text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >

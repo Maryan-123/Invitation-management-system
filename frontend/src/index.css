@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply text-primary-600 bg-primary-50 dark:bg-primary-800 dark:text-primary-50 transition-colors duration-300 antialiased;
+    @apply text-primary bg-slate-50 dark:bg-primary dark:text-slate-50 transition-colors duration-300 antialiased;
   }
 
   h1, h2, h3, h4 {
@@ -14,23 +14,23 @@
 
 @layer components {
   .card-modern {
-    @apply bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 rounded-lg shadow-premium transition-colors duration-300;
+    @apply bg-white dark:bg-primary border border-slate-200 dark:border-slate-800 rounded-lg shadow-premium transition-colors duration-300;
   }
 
   .card-modern-hover {
-    @apply hover:shadow-premium-hover hover:border-accent-300/60 dark:hover:border-accent-300/50;
+    @apply hover:shadow-premium-hover hover:border-secondary/60 dark:hover:border-secondary/50;
   }
 
   .nav-link {
-    @apply flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors duration-200 text-slate-500 dark:text-slate-300 font-semibold text-[13px] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary-600 dark:hover:text-white;
+    @apply flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors duration-200 text-slate-500 dark:text-slate-300 font-semibold text-[13px] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary dark:hover:text-white;
   }
 
   .nav-link-active {
-    @apply bg-white dark:bg-slate-800 text-primary-600 dark:text-accent-300 shadow-sm border border-accent-300/50;
+    @apply bg-white dark:bg-slate-800 text-primary dark:text-secondary shadow-sm border border-secondary/50;
   }
 
   .table-container {
-    @apply overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-primary-600 shadow-premium;
+    @apply overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-primary shadow-premium;
   }
 
   .table-modern {
@@ -46,23 +46,23 @@
   }
 
   .table-modern tbody tr {
-    @apply hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors;
+    @apply hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors;
   }
 
   .btn-primary {
-    @apply px-6 py-3.5 min-h-11 bg-primary-600 text-white font-bold text-[12px] uppercase tracking-wider rounded-lg shadow-sm hover:bg-primary-700 transition-colors active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply px-6 py-3.5 min-h-11 bg-primary text-white font-bold text-[12px] uppercase tracking-wider rounded-lg shadow-sm hover:bg-primary transition-colors active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply px-6 py-3.5 min-h-11 bg-white dark:bg-primary-600 text-primary-600 dark:text-white font-bold text-[12px] uppercase tracking-wider rounded-lg border border-slate-300 dark:border-slate-700 hover:border-accent-300 hover:text-accent-500 dark:hover:text-accent-300 transition-colors active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply px-6 py-3.5 min-h-11 bg-white dark:bg-primary text-primary dark:text-white font-bold text-[12px] uppercase tracking-wider rounded-lg border border-slate-300 dark:border-slate-700 hover:border-secondary hover:text-secondary dark:hover:text-secondary transition-colors active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-action {
-    @apply px-6 py-3.5 min-h-11 bg-accent-300 text-primary-600 font-bold text-[12px] uppercase tracking-wider rounded-lg shadow-sm hover:bg-accent-400 transition-colors active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply px-6 py-3.5 min-h-11 bg-secondary text-primary font-bold text-[12px] uppercase tracking-wider rounded-lg shadow-sm hover:bg-secondary transition-colors active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .input-modern {
-    @apply w-full px-4 py-3.5 min-h-12 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-accent-300/25 focus:border-accent-300 transition-colors font-medium text-[14px] text-primary-600 dark:text-white placeholder:text-slate-400 disabled:opacity-60 disabled:cursor-not-allowed;
+    @apply w-full px-4 py-3.5 min-h-12 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-secondary/25 focus:border-secondary transition-colors font-medium text-[14px] text-primary dark:text-white placeholder:text-slate-400 disabled:opacity-60 disabled:cursor-not-allowed;
   }
 
   .form-label {
@@ -70,7 +70,7 @@
   }
 
   .form-panel {
-    @apply bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 rounded-lg shadow-premium;
+    @apply bg-white dark:bg-primary border border-slate-200 dark:border-slate-800 rounded-lg shadow-premium;
   }
 
   .status-message {

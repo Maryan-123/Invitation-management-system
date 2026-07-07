@@ -8,7 +8,7 @@ import Footer from '../components/Footer';
 
 const LandingPage = () => {
   return (
-    <div className="bg-slate-50 dark:bg-slate-950 min-h-screen font-sans selection:bg-primary-200 selection:text-primary-900 transition-colors duration-500">
+    <div className="bg-slate-50 dark:bg-slate-950 min-h-screen font-sans selection:bg-slate-50 selection:text-primary transition-colors duration-500">
       <Header />
       <main>
         <Hero />

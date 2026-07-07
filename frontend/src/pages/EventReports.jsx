@@ -37,8 +37,8 @@ const displayValue = (value) => {
 
 const StatCard = ({ label, value, icon: Icon, tone = 'primary' }) => {
   const toneClass = {
-    primary: 'bg-primary-50 text-primary-700 border-primary-100 dark:bg-primary-950/20 dark:text-primary-300 dark:border-primary-900/40',
-    success: 'bg-accent-50 text-accent-700 border-accent-100 dark:bg-accent-950/20 dark:text-accent-300 dark:border-accent-900/40',
+    primary: 'bg-slate-50 text-primary border-primary-100 dark:bg-primary/20 dark:text-primary dark:border-primary/40',
+    success: 'bg-secondary/10 text-secondary border-secondary/20 dark:bg-secondary/20 dark:text-secondary dark:border-secondary/40',
     neutral: 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800/50 dark:text-slate-200 dark:border-slate-700'
   };
 
@@ -85,7 +85,7 @@ const Table = ({ title, rows, columns, onView }) => (
               </td>
             </tr>
           ) : rows.map((row, index) => (
-            <tr key={`${row.id || row.eventparticipant_id || row.attendance_id || index}`} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+            <tr key={`${row.id || row.eventparticipant_id || row.attendance_id || index}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
               {columns.map((column) => (
                 <td key={column.key} className="px-5 py-4 text-sm font-bold text-slate-600 dark:text-slate-300">
                   {column.render ? column.render(row) : displayValue(row[column.key])}
@@ -95,7 +95,7 @@ const Table = ({ title, rows, columns, onView }) => (
                 <button
                   type="button"
                   onClick={() => onView(row)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-primary-600 hover:border-primary-200"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-primary hover:border-primary-200"
                   aria-label="View details"
                 >
                   <Eye size={16} />
@@ -118,7 +118,7 @@ const DetailsModal = ({ record, onClose }) => {
       <div className="w-full max-w-3xl max-h-[86vh] overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl">
         <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-600">Record Details</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Record Details</p>
             <h3 className="text-xl font-black text-slate-900 dark:text-white">{record.full_name || record.name || record.id || 'Details'}</h3>
           </div>
           <button type="button" onClick={onClose} className="h-10 w-10 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500">X</button>
@@ -240,7 +240,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
       <AdminHeader title="Event Reports" subtitle="Event totals, invitation delivery, and attendance details." setIsOpen={setIsSidebarOpen} user={user} />
 
       {error && (
-        <div className="mt-6 rounded-lg border border-accent-200 bg-accent-50 px-5 py-4 text-sm font-bold text-accent-700">
+        <div className="mt-6 rounded-lg border border-secondary/20 bg-secondary/10 px-5 py-4 text-sm font-bold text-secondary">
           {error}
         </div>
       )}
@@ -286,7 +286,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
                   setSelectedEventId('');
                   setReport(null);
                 }}
-                className="mb-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-primary-600"
+                className="mb-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-primary"
               >
                 <ArrowLeft size={16} />
                 Back to event list
@@ -299,7 +299,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
             </div>
             <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4">
               <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Attendance Rate</p>
-              <p className="mt-1 text-2xl font-black text-primary-600">{summary.attendance_percentage || 0}%</p>
+              <p className="mt-1 text-2xl font-black text-primary">{summary.attendance_percentage || 0}%</p>
             </div>
           </div>
 
@@ -325,7 +325,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
                   onClick={() => setActiveTable(key)}
                   className={`px-4 py-2.5 rounded-lg text-[11px] font-black uppercase tracking-widest border ${
                     activeTable === key
-                      ? 'bg-primary-600 border-primary-600 text-white'
+                      ? 'bg-primary border-primary text-white'
                       : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500'
                   }`}
                 >

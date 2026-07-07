@@ -72,7 +72,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
               <input
                 type="text"
                 placeholder="Search people by name..."
-                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 pl-12 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all font-medium"
+                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 pl-12 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-medium"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -88,8 +88,8 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
                   onClick={() => setActiveCategory(cat)}
                   className={`px-4 py-1.5 rounded-lg text-[0.65rem] font-bold uppercase tracking-wider transition-all border ${
                     activeCategory === cat 
-                      ? 'bg-primary-600 text-white border-primary-500 shadow-lg shadow-primary-600/20' 
-                      : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700 hover:border-primary-500/50'
+                      ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' 
+                      : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700 hover:border-primary/50'
                   }`}
                 >
                   {cat}s
@@ -108,7 +108,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
             <div className="flex space-x-3">
               <button 
                 onClick={selectAll} 
-                className="text-[0.65rem] font-bold text-primary-600 hover:text-primary-700 uppercase tracking-widest transition-colors"
+                className="text-[0.65rem] font-bold text-primary hover:text-primary uppercase tracking-widest transition-colors"
               >
                 Select All
               </button>
@@ -129,14 +129,14 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
                 onClick={() => togglePerson(person.id)}
                 className={`p-4 rounded-lg border transition-all cursor-pointer flex items-center justify-between group ${
                   selectedPeople.includes(person.id)
-                    ? 'bg-primary-50/50 dark:bg-primary-900/10 border-primary-200 dark:border-primary-800'
+                    ? 'bg-slate-50 dark:bg-primary/10 border-primary-200 dark:border-primary'
                     : 'bg-slate-50 dark:bg-slate-800/30 border-slate-100 dark:border-slate-800/50 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-200 shadow-sm'
                 }`}
               >
                 <div className="flex items-center space-x-4">
                   <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm transition-colors ${
                     selectedPeople.includes(person.id) 
-                      ? 'bg-primary-600 text-white' 
+                      ? 'bg-primary text-white' 
                       : 'bg-white dark:bg-slate-800 text-slate-400 border border-slate-100 dark:border-slate-700'
                   }`}>
                     {person.name[0]}
@@ -151,7 +151,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
                 
                 <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${
                   selectedPeople.includes(person.id)
-                    ? 'bg-primary-600 border-primary-600'
+                    ? 'bg-primary border-primary'
                     : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
                 }`}>
                   {selectedPeople.includes(person.id) && (
@@ -183,7 +183,7 @@ const AssignPeopleModal = ({ isOpen, onClose, onAssign, event }) => {
               disabled={selectedPeople.length === 0}
               className={`px-8 py-3 rounded-xl font-bold text-sm transition-all active:scale-[0.98] shadow-lg ${
                 selectedPeople.length > 0 
-                  ? 'bg-primary-600 text-white shadow-primary-600/25 hover:bg-primary-700' 
+                  ? 'bg-primary text-white shadow-primary/25 hover:bg-primary' 
                   : 'bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-500 cursor-not-allowed shadow-none'
               }`}
             >

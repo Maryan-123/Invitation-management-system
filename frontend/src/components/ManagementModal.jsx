@@ -45,7 +45,7 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
         <div className="p-10 pb-6">
           <div className="flex justify-between items-start">
             <div className="flex items-center space-x-4">
-              <div className="w-14 h-14 rounded-lg bg-primary-600 flex items-center justify-center text-white shadow-premium shadow-primary-600/20">
+              <div className="w-14 h-14 rounded-lg bg-primary flex items-center justify-center text-white shadow-premium shadow-primary/20">
                 <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
@@ -74,11 +74,11 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
         {/* Progress Tracker */}
         <div className="px-10 mb-8">
            <div className="flex items-center space-x-4 h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div className={`h-full bg-primary-600 transition-all duration-700 ${step === 1 ? 'w-1/2' : 'w-full'}`}></div>
+              <div className={`h-full bg-primary transition-all duration-700 ${step === 1 ? 'w-1/2' : 'w-full'}`}></div>
            </div>
            <div className="flex justify-between mt-3">
-              <span className={`text-[0.6rem] font-black uppercase tracking-widest ${step === 1 ? 'text-primary-600' : 'text-slate-400'}`}>01 Seats</span>
-              <span className={`text-[0.6rem] font-black uppercase tracking-widest ${step === 2 ? 'text-primary-600' : 'text-slate-400'}`}>02 Invitations</span>
+              <span className={`text-[0.6rem] font-black uppercase tracking-widest ${step === 1 ? 'text-primary' : 'text-slate-400'}`}>01 Seats</span>
+              <span className={`text-[0.6rem] font-black uppercase tracking-widest ${step === 2 ? 'text-primary' : 'text-slate-400'}`}>02 Invitations</span>
            </div>
         </div>
 
@@ -86,26 +86,26 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
         <div className="px-10 py-4 flex-1">
           {step === 1 ? (
             <div className="animate-in slide-in-from-right-8 duration-500">
-               <div className="bg-primary-50 dark:bg-primary-900/10 p-8 rounded-xl border border-primary-100 dark:border-primary-800/50 mb-8">
-                  <h3 className="text-lg font-bold text-primary-900 dark:text-primary-100 mb-3 flex items-center">
+               <div className="bg-slate-50 dark:bg-primary/10 p-8 rounded-xl border border-primary-100 dark:border-primary/50 mb-8">
+                  <h3 className="text-lg font-bold text-primary dark:text-slate-50 mb-3 flex items-center">
                     <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                     Seat Order
                   </h3>
-                  <p className="text-sm text-primary-700 dark:text-primary-300/80 leading-relaxed font-medium">
+                  <p className="text-sm text-primary dark:text-primary/80 leading-relaxed font-medium">
                     The system will order eligible graduates by degree level first, then by overall GPA.
                   </p>
                </div>
                
                <div className="grid grid-cols-2 gap-4">
-                  <div className="card-modern p-6 bg-slate-50/50 dark:bg-slate-800/20 border-dashed border-2">
+                  <div className="card-modern p-6 bg-slate-50 dark:bg-slate-800/20 border-dashed border-2">
                      <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mb-1">Target Pool</p>
                      <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter">Event Eligible</p>
                   </div>
-                  <div className="card-modern p-6 bg-slate-50/50 dark:bg-slate-800/20 border-dashed border-2">
+                  <div className="card-modern p-6 bg-slate-50 dark:bg-slate-800/20 border-dashed border-2">
                      <p className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mb-1">Category</p>
-                     <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter text-primary-600">Graduates First</p>
+                     <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter text-primary">Graduates First</p>
                   </div>
                </div>
             </div>
@@ -116,22 +116,22 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                     <label className="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest mb-2 block ml-1">Batch Name</label>
                     <input 
                       type="text"
-                      className="w-full bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 p-4 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-600 transition-all font-bold placeholder:text-slate-300"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 p-4 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold placeholder:text-slate-300"
                       placeholder="Enter batch name..."
                       value={batchName}
                       onChange={(e) => setBatchName(e.target.value)}
                     />
                   </div>
 
-                  <div className="bg-accent-50 dark:bg-accent-900/10 p-6 rounded-lg border border-accent-100 dark:border-accent-800 flex items-start space-x-4">
-                     <div className="w-10 h-10 rounded-full bg-accent-100 dark:bg-accent-800 flex flex-shrink-0 items-center justify-center text-accent-600">
+                  <div className="bg-secondary/10 dark:bg-secondary/10 p-6 rounded-lg border border-secondary/20 dark:border-secondary flex items-start space-x-4">
+                     <div className="w-10 h-10 rounded-full bg-secondary/10 dark:bg-secondary flex flex-shrink-0 items-center justify-center text-secondary">
                         <svg className="w-5 h-5 font-bold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                         </svg>
                      </div>
                      <div>
-                        <p className="text-sm font-bold text-accent-800 dark:text-accent-200">Seats Ready</p>
-                        <p className="text-[0.7rem] text-accent-600 dark:text-accent-400/80 font-medium">{seatingStats?.assigned || 'Calculated'} people were placed by GPA order.</p>
+                        <p className="text-sm font-bold text-secondary dark:text-slate-500">Seats Ready</p>
+                        <p className="text-[0.7rem] text-secondary dark:text-secondary/80 font-medium">{seatingStats?.assigned || 'Calculated'} people were placed by GPA order.</p>
                      </div>
                   </div>
                </div>
@@ -173,7 +173,7 @@ const ManagementModal = ({ isOpen, onClose, event, onActionComplete }) => {
                <button 
                 onClick={handleGenerateBatch}
                 disabled={isProcessing}
-                className="flex-1 h-16 bg-primary-600 text-white rounded-[1.5rem] font-black text-sm uppercase tracking-[0.2em] shadow-premium shadow-primary-600/30 hover:bg-primary-700 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center space-x-3 disabled:opacity-50"
+                className="flex-1 h-16 bg-primary text-white rounded-[1.5rem] font-black text-sm uppercase tracking-[0.2em] shadow-premium shadow-primary/30 hover:bg-primary hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center space-x-3 disabled:opacity-50"
                >
                 {isProcessing ? (
                   <>

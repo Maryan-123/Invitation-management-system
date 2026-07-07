@@ -54,7 +54,7 @@ const InvitationDetailsModal = ({ invitationId, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-accent-600 transition-colors flex items-center justify-center"
+            className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-secondary transition-colors flex items-center justify-center"
             aria-label="Close invitation details"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -65,11 +65,11 @@ const InvitationDetailsModal = ({ invitationId, onClose }) => {
 
         {loading ? (
           <div className="py-24 flex flex-col items-center gap-4">
-            <div className="w-10 h-10 rounded-full border-[3px] border-primary-600 border-t-transparent animate-spin"></div>
+            <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading invitation</span>
           </div>
         ) : error ? (
-          <div className="py-24 text-center text-sm font-bold text-accent-600">{error}</div>
+          <div className="py-24 text-center text-sm font-bold text-secondary">{error}</div>
         ) : invitation && (
           <div className="grid md:grid-cols-[1fr_340px]">
             <section className="p-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-100 dark:border-slate-800">

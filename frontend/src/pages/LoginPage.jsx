@@ -38,25 +38,25 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-primary-50 dark:bg-primary-800 p-6 relative overflow-hidden transition-colors duration-300 selection:bg-accent-100">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-primary p-6 relative overflow-hidden transition-colors duration-300 selection:bg-secondary/10">
       <div className="absolute inset-0 bg-grid-pattern opacity-50 dark:opacity-20"></div>
       
       <div className="w-full max-w-md relative z-10">
         {/* Header Section */}
         <div className="text-center mb-12">
-          <Link to="/" className="inline-flex items-center justify-center w-16 h-16 bg-primary-600 dark:bg-white border border-slate-200 dark:border-slate-800 rounded-xl shadow-premium mb-8 group transition-colors duration-300">
-            <span className="text-accent-300 dark:text-primary-600 text-3xl font-bold">G</span>
+          <Link to="/" className="inline-flex items-center justify-center mb-8 group transition-colors duration-300">
+            <img src="/logo.png" alt="University Logo" className="h-16 w-auto" />
           </Link>
-          <h1 className="text-4xl font-bold tracking-tight text-primary-600 dark:text-white mb-2">Login</h1>
+          <h1 className="text-4xl font-bold tracking-tight text-primary dark:text-white mb-2">Login</h1>
           <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 mt-2">Graduation Management Portal</p>
         </div>
 
-        <div className="bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 rounded-xl shadow-premium p-8 md:p-10 relative overflow-hidden group">
-          <div className="absolute top-0 left-0 h-1 w-full bg-accent-300"></div>
+        <div className="bg-white dark:bg-primary border border-slate-200 dark:border-slate-800 rounded-xl shadow-premium p-8 md:p-10 relative overflow-hidden group">
+          <div className="absolute top-0 left-0 h-1 w-full bg-secondary"></div>
           <form onSubmit={handleLogin} className="space-y-6 relative z-10">
             {error && (
-              <div className="p-4 bg-white border border-accent-300/60 dark:bg-slate-800 dark:border-accent-300/50 text-primary-600 dark:text-accent-300 text-xs font-semibold rounded-lg flex items-center gap-3">
-                <div className="w-1.5 h-1.5 rounded-full bg-accent-300"></div>
+              <div className="p-4 bg-white border border-secondary/60 dark:bg-slate-800 dark:border-secondary/50 text-primary dark:text-secondary text-xs font-semibold rounded-lg flex items-center gap-3">
+                <div className="w-1.5 h-1.5 rounded-full bg-secondary"></div>
                 {error}
               </div>
             )}
@@ -74,7 +74,7 @@ const LoginPage = () => {
                   placeholder="Enter your username"
                   required
                 />
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-500 group-focus-within/input:text-accent-300 transition-colors">
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-500 group-focus-within/input:text-secondary transition-colors">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
@@ -95,7 +95,7 @@ const LoginPage = () => {
                   placeholder="Enter your password"
                   required
                 />
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-500 group-focus-within/input:text-accent-300 transition-colors">
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-500 group-focus-within/input:text-secondary transition-colors">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
@@ -106,7 +106,7 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold text-[12px] uppercase tracking-wider rounded-lg shadow-sm active:scale-[0.99] transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[56px]"
+              className="w-full bg-primary hover:bg-primary text-white font-bold text-[12px] uppercase tracking-wider rounded-lg shadow-sm active:scale-[0.99] transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[56px]"
             >
               {loading ? (
                 <div className="flex items-center space-x-4">

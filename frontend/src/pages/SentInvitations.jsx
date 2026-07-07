@@ -113,8 +113,8 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
         </div>
       </section>
 
-      {error && <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{error}</div>}
-      {message && <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{message}</div>}
+      {error && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{error}</div>}
+      {message && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{message}</div>}
 
       {selectedEventId && (
         <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden">
@@ -160,7 +160,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
                           type="button"
                           onClick={() => resend(participant)}
                           disabled={busyId === participant.eventparticipant_id}
-                          className="px-4 py-2.5 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
+                          className="px-4 py-2.5 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50"
                         >
                           {busyId === participant.eventparticipant_id ? 'Sending...' : 'Resend Invitation'}
                         </button>

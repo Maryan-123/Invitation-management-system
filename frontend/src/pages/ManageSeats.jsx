@@ -113,7 +113,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
             <select 
               value={selectedEventId}
               onChange={(e) => setSelectedEventId(e.target.value)}
-              className="w-full sm:w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-6 py-3.5 text-[13px] font-bold text-slate-700 dark:text-slate-200 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all cursor-pointer appearance-none uppercase tracking-tight"
+              className="w-full sm:w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-6 py-3.5 text-[13px] font-bold text-slate-700 dark:text-slate-200 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all cursor-pointer appearance-none uppercase tracking-tight"
             >
               <option value="" disabled>Select Event</option>
               {events.map(e => (
@@ -133,7 +133,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
             className={`px-6 py-3.5 rounded-lg font-bold text-[12px] uppercase tracking-wider transition-colors flex items-center justify-center space-x-2 ${
               !selectedEventId 
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed opacity-50 dark:bg-slate-800' 
-                : 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm'
+                : 'bg-primary text-white hover:bg-primary shadow-sm'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -157,7 +157,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
           </div>
         ) : loading ? (
           <div className="col-span-full flex flex-col items-center justify-center py-32 space-y-6">
-            <div className="w-12 h-12 border-[3px] border-primary-600 border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-12 h-12 border-[3px] border-primary border-t-transparent rounded-full animate-spin"></div>
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">Loading seat groups</span>
           </div>
         ) : seatGroups.length === 0 ? (
@@ -174,25 +174,25 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
           seatGroups.map(group => (
             <div key={group.id} className="group p-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-premium hover:shadow-premium-hover transition-all duration-500 relative overflow-hidden animate-in fade-in slide-in-from-bottom-4">
               <div className={`absolute -top-10 -right-10 w-32 h-32 rounded-full blur-[40px] opacity-10 transition-opacity duration-700 group-hover:opacity-20 ${
-                group.target_type === 'Student' ? 'bg-primary-600' : 
-                group.target_type === 'Guest' ? 'bg-primary-600' : 'bg-accent-600'
+                group.target_type === 'Student' ? 'bg-primary' : 
+                group.target_type === 'Guest' ? 'bg-primary' : 'bg-secondary'
               }`}></div>
               
               <div className="flex justify-between items-start mb-10 relative z-10">
                 <span className={`px-4 py-2 rounded-lg text-[9px] font-black uppercase tracking-[0.2em] shadow-sm border ${
-                  group.target_type === 'Student' ? 'bg-primary-50 text-primary-600 border-primary-100 dark:bg-primary-950/30 dark:border-primary-900/30' :
-                  group.target_type === 'Guest' ? 'bg-primary-50 text-primary-600 border-primary-100 dark:bg-primary-950/30 dark:border-primary-900/30' :
-                  'bg-accent-50 text-accent-600 border-accent-100 dark:bg-accent-950/30 dark:border-accent-900/30'
+                  group.target_type === 'Student' ? 'bg-slate-50 text-primary border-primary-100 dark:bg-primary/30 dark:border-primary/30' :
+                  group.target_type === 'Guest' ? 'bg-slate-50 text-primary border-primary-100 dark:bg-primary/30 dark:border-primary/30' :
+                  'bg-secondary/10 text-secondary border-secondary/20 dark:bg-secondary/30 dark:border-secondary/30'
                 }`}>
                   {group.target_type}
                 </span>
                 <div className="flex space-x-1 translate-x-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-                  <button onClick={() => handleOpenModal(group)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary-600 hover:bg-white dark:hover:bg-slate-700 transition-all shadow-sm">
+                  <button onClick={() => handleOpenModal(group)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary hover:bg-white dark:hover:bg-slate-700 transition-all shadow-sm">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                     </svg>
                   </button>
-                  <button onClick={() => handleDelete(group.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-accent-600 hover:bg-white dark:hover:bg-slate-700 transition-all shadow-sm">
+                  <button onClick={() => handleDelete(group.id)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-secondary hover:bg-white dark:hover:bg-slate-700 transition-all shadow-sm">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
@@ -214,7 +214,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/60  animate-in fade-in duration-500">
           <div className="bg-white dark:bg-slate-900 w-full max-w-xl rounded-xl p-12 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] animate-in zoom-in-95 duration-500 border border-slate-100 dark:border-slate-800">
              <div className="flex items-center space-x-4 mb-10">
-                <div className="w-1.5 h-8 bg-primary-600 rounded-full animate-pulse"></div>
+                <div className="w-1.5 h-8 bg-primary rounded-full animate-pulse"></div>
                 <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">
                   {editingGroup ? 'Edit Group' : 'Add Group'}
                 </h2>
@@ -228,7 +228,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
                   placeholder="e.g. Platinum VIP-1"
                   value={formData.name}
                   onChange={e => setFormData({...formData, name: e.target.value})}
-                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 p-5 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-600 transition-all font-black text-[13px] tracking-tight text-slate-900 dark:text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 p-5 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-black text-[13px] tracking-tight text-slate-900 dark:text-white"
                 />
               </div>
               
@@ -241,7 +241,7 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
                       onClick={() => setFormData({...formData, target_type: type})}
                       className={`py-4 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all border shadow-sm ${
                         formData.target_type === type 
-                          ? 'bg-primary-600 text-white border-primary-600 shadow-primary-600/20' 
+                          ? 'bg-primary text-white border-primary shadow-primary/20' 
                           : 'bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-100 dark:border-slate-800 hover:border-slate-200'
                       }`}
                     >
@@ -258,12 +258,12 @@ const ManageSeats = ({ user, setIsSidebarOpen }) => {
                   placeholder="Describe this section..."
                   value={formData.description}
                   onChange={e => setFormData({...formData, description: e.target.value})}
-                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 p-5 rounded-lg outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-600 transition-all font-bold text-[13px] text-slate-900 dark:text-white h-32 resize-none italic"
+                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 p-5 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-slate-900 dark:text-white h-32 resize-none italic"
                 ></textarea>
               </div>
 
               <div className="flex flex-col sm:flex-row items-center gap-3 pt-6">
-                <button type="submit" className="w-full sm:flex-1 py-4 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-bold text-[12px] uppercase tracking-wider transition-colors">
+                <button type="submit" className="w-full sm:flex-1 py-4 rounded-lg bg-primary hover:bg-primary text-white font-bold text-[12px] uppercase tracking-wider transition-colors">
                   Save
                 </button>
                 <button type="button" onClick={() => setIsModalOpen(false)} className="w-full sm:w-auto px-6 py-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] uppercase tracking-wider rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">

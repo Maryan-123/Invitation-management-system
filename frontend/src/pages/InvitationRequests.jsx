@@ -76,7 +76,7 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
           <div className="py-20 text-center text-sm font-black text-slate-400 uppercase tracking-widest">Loading request</div>
         ) : (
           <div className="p-6 md:p-8 space-y-8">
-            {error && <div className="rounded-lg bg-accent-50 border border-accent-100 px-5 py-3 text-sm font-bold text-accent-700">{error}</div>}
+            {error && <div className="rounded-lg bg-secondary/10 border border-secondary/20 px-5 py-3 text-sm font-bold text-secondary">{error}</div>}
             {request && (
               <>
                 <section>
@@ -113,7 +113,7 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
                     type="button"
                     onClick={approve}
                     disabled={saving || request.status !== 'PENDING'}
-                    className="px-6 py-3.5 rounded-lg bg-primary-600 text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors"
+                    className="px-6 py-3.5 rounded-lg bg-primary text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors"
                   >
                     {saving ? 'Sending...' : 'Send Invitation'}
                   </button>
@@ -206,8 +206,8 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
         </div>
       </section>
 
-      {error && <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{error}</div>}
-      {message && <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">{message}</div>}
+      {error && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{error}</div>}
+      {message && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{message}</div>}
 
       {selectedEventId && (
         <section className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-premium overflow-hidden">

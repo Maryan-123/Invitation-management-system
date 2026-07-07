@@ -33,20 +33,20 @@ const Detail = ({ label, value }) => (
 const StatusNotice = ({ isEligible, reason }) => (
   <div className={`rounded-lg border p-5 ${
     isEligible
-      ? 'border-primary-100 bg-primary-50/70 dark:border-primary-900/40 dark:bg-primary-950/20'
-      : 'border-accent-200 bg-accent-50 dark:border-accent-900/40 dark:bg-accent-950/20'
+      ? 'border-primary-100 bg-slate-50 dark:border-primary/40 dark:bg-primary/20'
+      : 'border-secondary/20 bg-secondary/10 dark:border-secondary/40 dark:bg-secondary/20'
   }`}>
     <div className="flex items-start gap-4">
       <div className={`mt-0.5 h-10 w-10 rounded-lg flex items-center justify-center text-sm font-black ${
-        isEligible ? 'bg-primary-600 text-white' : 'bg-accent-600 text-white'
+        isEligible ? 'bg-primary text-white' : 'bg-secondary text-white'
       }`}>
         {isEligible ? 'OK' : '!'}
       </div>
       <div>
-        <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${isEligible ? 'text-primary-700 dark:text-primary-300' : 'text-accent-700 dark:text-accent-300'}`}>
+        <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${isEligible ? 'text-primary dark:text-primary' : 'text-secondary dark:text-secondary'}`}>
           {isEligible ? 'Eligible for this event' : 'Not eligible for this event'}
         </p>
-        <p className={`mt-2 text-sm font-bold leading-6 ${isEligible ? 'text-primary-800 dark:text-primary-200' : 'text-accent-800 dark:text-accent-200'}`}>
+        <p className={`mt-2 text-sm font-bold leading-6 ${isEligible ? 'text-primary dark:text-slate-50' : 'text-secondary dark:text-slate-500'}`}>
           {isEligible
             ? 'Your invitation is ready for entry verification.'
             : (reason || 'No reason has been recorded yet. Please contact the administration office for clarification.')}
@@ -97,7 +97,7 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
         </div>
 
         <form onSubmit={submit} className="p-6 space-y-5">
-          {error && <div className="rounded-lg bg-accent-50 border border-accent-100 px-5 py-3 text-sm font-bold text-accent-700">{error}</div>}
+          {error && <div className="rounded-lg bg-secondary/10 border border-secondary/20 px-5 py-3 text-sm font-bold text-secondary">{error}</div>}
 
           <label className="block">
             <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Who will receive this invitation?</span>
@@ -139,7 +139,7 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
 
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={onClose} className="px-5 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black uppercase tracking-widest">Cancel</button>
-            <button type="submit" disabled={saving} className="px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
+            <button type="submit" disabled={saving} className="px-5 py-3 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
               {saving ? 'Submitting...' : 'Submit Request'}
             </button>
           </div>
@@ -247,12 +247,12 @@ const ParticipantPortal = () => {
       <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary-600">Invitation Portal</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary">Invitation Portal</p>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Welcome, {fullName || user?.username || 'Participant'}</h1>
           </div>
           <button
             onClick={handleLogout}
-            className="px-5 py-3 rounded-lg bg-white dark:bg-slate-950 text-accent-600 dark:text-accent-300 text-[11px] font-black uppercase tracking-widest border border-accent-200 dark:border-accent-900/40"
+            className="px-5 py-3 rounded-lg bg-white dark:bg-slate-950 text-secondary dark:text-secondary text-[11px] font-black uppercase tracking-widest border border-secondary/20 dark:border-secondary/40"
           >
             Log out
           </button>
@@ -271,7 +271,7 @@ const ParticipantPortal = () => {
                 value={selectedEventId}
                 onChange={(event) => setSelectedEventId(event.target.value)}
                 disabled={loadingEvents}
-                className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-4 focus:ring-primary-600/10 focus:border-primary-600 transition-all"
+                className="w-full max-w-2xl px-5 py-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
               >
                 <option value="">{loadingEvents ? 'Loading your events...' : 'Choose an event'}</option>
                 {events.map(event => (
@@ -282,7 +282,7 @@ const ParticipantPortal = () => {
               </select>
             ) : (
               <div className="grid md:grid-cols-[56px_1fr] gap-5 items-start rounded-lg border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 p-6">
-                <div className="w-14 h-14 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-primary-600">
+                <div className="w-14 h-14 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-primary">
                   <span className="text-2xl font-black">QR</span>
                 </div>
                 <div>
@@ -297,20 +297,20 @@ const ParticipantPortal = () => {
         </section>
 
         {error && (
-          <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">
+          <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">
             {error}
           </div>
         )}
 
         {successMessage && (
-          <div className="mb-8 rounded-lg border border-accent-100 bg-accent-50 px-6 py-4 text-sm font-bold text-accent-700">
+          <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">
             {successMessage}
           </div>
         )}
 
         {loadingInvitation && (
           <div className="py-20 flex flex-col items-center gap-4">
-            <div className="w-10 h-10 rounded-full border-[3px] border-primary-600 border-t-transparent animate-spin"></div>
+            <div className="w-10 h-10 rounded-full border-[3px] border-primary border-t-transparent animate-spin"></div>
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading your invitation</span>
           </div>
         )}
@@ -321,14 +321,14 @@ const ParticipantPortal = () => {
               <div className="p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary-600 mb-2">Your Invitation</p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary mb-2">Your Invitation</p>
                     <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-2">{invitation.event_name}</h2>
                     <p className="text-sm font-bold text-slate-500 dark:text-slate-400">{invitation.location || 'Location pending'}</p>
                   </div>
                   <span className={`w-fit rounded-lg px-4 py-2 text-[10px] font-black uppercase tracking-[0.18em] border ${
                     isEligible
-                      ? 'bg-primary-50 text-primary-700 border-primary-100 dark:bg-primary-950/20 dark:text-primary-300 dark:border-primary-900/40'
-                      : 'bg-accent-50 text-accent-700 border-accent-200 dark:bg-accent-950/20 dark:text-accent-300 dark:border-accent-900/40'
+                      ? 'bg-slate-50 text-primary border-primary-100 dark:bg-primary/20 dark:text-primary dark:border-primary/40'
+                      : 'bg-secondary/10 text-secondary border-secondary/20 dark:bg-secondary/20 dark:text-secondary dark:border-secondary/40'
                   }`}>
                     {isEligible ? 'Eligible' : 'Non-eligible'}
                   </span>
@@ -367,7 +367,7 @@ const ParticipantPortal = () => {
                   <button
                     type="button"
                     onClick={() => setRequestModalOpen(true)}
-                    className="mt-8 px-5 py-3 rounded-lg bg-primary-600 text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary-700 transition-colors"
+                    className="mt-8 px-5 py-3 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary transition-colors"
                   >
                     Request More Invitation
                   </button>
@@ -379,9 +379,9 @@ const ParticipantPortal = () => {
                   {isEligible ? 'Entrance QR Code' : 'Invitation Status'}
                 </h3>
                 {!isEligible ? (
-                  <div className="w-60 min-h-60 rounded-lg border border-accent-200 bg-accent-50 dark:bg-accent-950/20 flex flex-col items-center justify-center text-center px-7 py-8">
-                    <span className="text-xs font-black text-accent-600 uppercase tracking-widest">No invitation issued</span>
-                    <span className="mt-3 text-xs font-bold text-accent-700 leading-relaxed">
+                  <div className="w-60 min-h-60 rounded-lg border border-secondary/20 bg-secondary/10 dark:bg-secondary/20 flex flex-col items-center justify-center text-center px-7 py-8">
+                    <span className="text-xs font-black text-secondary uppercase tracking-widest">No invitation issued</span>
+                    <span className="mt-3 text-xs font-bold text-secondary leading-relaxed">
                       {statusReason || 'This event is currently marked as non-eligible for you.'}
                     </span>
                   </div>

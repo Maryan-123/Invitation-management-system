@@ -23,16 +23,16 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" className="bg-primary-50 dark:bg-primary-800 py-28 md:py-36 px-8 md:px-12 transition-colors duration-300 relative overflow-hidden">
+    <section id="contact" className="bg-slate-50 dark:bg-primary py-28 md:py-36 px-8 md:px-12 transition-colors duration-300 relative overflow-hidden">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 lg:gap-32 items-center">
           <div className="space-y-10">
-            <div className="inline-flex items-center space-x-3 px-4 py-2 rounded-lg bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 shadow-sm">
-              <span className="text-accent-500 dark:text-accent-300 font-black uppercase tracking-[0.3em] text-[9px]">Support</span>
+            <div className="inline-flex items-center space-x-3 px-4 py-2 rounded-lg bg-white dark:bg-primary border border-slate-200 dark:border-slate-800 shadow-sm">
+              <span className="text-secondary dark:text-secondary font-black uppercase tracking-[0.3em] text-[9px]">Support</span>
             </div>
             <h2 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter uppercase leading-[0.9]">
               Secure <br/> 
-              <span className="text-accent-500 dark:text-accent-300">Support.</span>
+              <span className="text-secondary dark:text-secondary">Support.</span>
             </h2>
             <p className="text-slate-500 dark:text-slate-400 font-medium text-xl leading-relaxed max-w-lg">
               Have questions about setup or daily use? 
@@ -44,9 +44,9 @@ const Contact = () => {
             {contactInfo.map((info, i) => (
               <div 
                 key={i} 
-                className="group p-8 rounded-xl bg-white dark:bg-primary-600 border border-slate-200 dark:border-slate-800 shadow-premium hover:shadow-premium-hover transition-colors duration-300 flex items-center space-x-8 relative overflow-hidden"
+                className="group p-8 rounded-xl bg-white dark:bg-primary border border-slate-200 dark:border-slate-800 shadow-premium hover:shadow-premium-hover transition-colors duration-300 flex items-center space-x-8 relative overflow-hidden"
               >
-                <div className="bg-slate-50 dark:bg-primary-800 w-16 h-16 rounded-lg flex items-center justify-center text-primary-600 dark:text-accent-300 border border-slate-200 dark:border-slate-800 flex-shrink-0 relative z-10">
+                <div className="bg-slate-50 dark:bg-primary w-16 h-16 rounded-lg flex items-center justify-center text-primary dark:text-secondary border border-slate-200 dark:border-slate-800 flex-shrink-0 relative z-10">
                   {info.icon}
                 </div>
                 <div className="relative z-10">

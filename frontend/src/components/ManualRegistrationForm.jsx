@@ -226,7 +226,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
       </label>
     );
 
-    const inputClass = `w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all ${
+    const inputClass = `w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
       err ? 'border-red-400' : 'border-slate-200 dark:border-slate-700'
     }`;
 
@@ -359,7 +359,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -377,7 +377,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
               Fill in details and add to staging list
             </p>
           </div>
-          <span className="px-4 py-2 bg-primary-50 dark:bg-primary-900/20 text-primary-600 text-[0.6rem] font-black uppercase tracking-widest rounded-full border border-primary-100 dark:border-primary-900/40">
+          <span className="px-4 py-2 bg-slate-50 dark:bg-primary/20 text-primary text-[0.6rem] font-black uppercase tracking-widest rounded-full border border-primary-100 dark:border-primary/40">
             {stagedEntries.length} Staged
           </span>
         </div>
@@ -388,7 +388,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
 
         <button
           onClick={handleAddToStaging}
-          className="w-full py-4 border-2 border-dashed border-primary-400 dark:border-primary-700 text-primary-600 text-[0.65rem] font-black uppercase tracking-widest rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-all active:scale-95 flex items-center justify-center gap-2"
+          className="w-full py-4 border-2 border-dashed border-primary dark:border-primary text-primary text-[0.65rem] font-black uppercase tracking-widest rounded-lg hover:bg-slate-50 dark:hover:bg-primary/10 transition-all active:scale-95 flex items-center justify-center gap-2"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
@@ -410,7 +410,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
               return (
                 <div
                   key={idx}
-                  className="flex items-center justify-between px-5 py-3 bg-accent-50/60 dark:bg-accent-900/10 border border-accent-100 dark:border-accent-900/30 rounded-xl"
+                  className="flex items-center justify-between px-5 py-3 bg-secondary/10/60 dark:bg-secondary/10 border border-secondary/20 dark:border-secondary/30 rounded-xl"
                 >
                   <div>
                     <span className="block text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">
@@ -447,7 +447,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
         <button
           onClick={handleSubmitAll}
           disabled={submitting || stagedEntries.length === 0}
-          className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-premium shadow-primary-600/10 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-2 btn-primary py-5 px-10 text-[0.65rem] uppercase tracking-widest shadow-premium shadow-primary/10 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {submitting
             ? 'Registering...'

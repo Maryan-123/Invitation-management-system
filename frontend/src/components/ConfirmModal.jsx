@@ -12,8 +12,8 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, type = 'primary', title, mes
         {/* Icon Container */}
         <div className={`w-20 h-20 mx-auto mb-8 rounded-xl flex items-center justify-center shadow-sm border transition-all duration-500 ${
           isDanger 
-            ? 'bg-accent-50 dark:bg-accent-950/30 text-accent-600 border-accent-100/50 dark:border-accent-800/50 shadow-accent-500/5' 
-            : 'bg-primary-50 dark:bg-primary-950/30 text-primary-600 border-primary-100/50 dark:border-primary-800/50 shadow-primary-500/5'
+            ? 'bg-secondary/10 dark:bg-secondary/30 text-secondary border-secondary/20/50 dark:border-secondary/50 shadow-secondary/5' 
+            : 'bg-slate-50 dark:bg-primary/30 text-primary border-primary-100/50 dark:border-primary/50 shadow-primary/5'
         }`}>
           {isDanger ? (
             <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -40,8 +40,8 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, type = 'primary', title, mes
             onClick={onConfirm}
             className={`w-full py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.2em] transition-all active:scale-95 shadow-premium ${
               isDanger 
-                ? 'bg-accent-600 text-white shadow-accent-600/20 hover:bg-accent-700' 
-                : 'bg-primary-600 text-white shadow-primary-600/20 hover:bg-primary-700'
+                ? 'bg-secondary text-white shadow-secondary/20 hover:bg-secondary' 
+                : 'bg-primary text-white shadow-primary/20 hover:bg-primary'
             }`}
           >
             {isDanger ? 'Execute Action' : 'Confirm & Proceed'}

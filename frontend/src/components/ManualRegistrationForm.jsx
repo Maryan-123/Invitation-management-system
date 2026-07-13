@@ -25,8 +25,8 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
       if (f.column === 'department_id') f.label = 'Department';
     });
 
-    const hasFacultyLookup = schemaFields.some(f => f.type === 'lookup' && f.lookupTable === 'faculties');
-    const hasDepartmentLookup = schemaFields.some(f => f.type === 'lookup' && f.lookupTable === 'departments');
+    const hasFacultyLookup = schemaFields.some(f => f.column === 'faculty_id' || (f.type === 'lookup' && f.lookupTable === 'faculties'));
+    const hasDepartmentLookup = schemaFields.some(f => f.column === 'department_id' || (f.type === 'lookup' && f.lookupTable === 'departments'));
 
     if (hasFacultyLookup) {
       setLookupLoading(prev => ({ ...prev, faculties: true }));
@@ -174,8 +174,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
     const val = formData[field.column] || '';
     const err = fieldErrors[field.column];
 
-    // Hybrid Autocomplete: Faculty
-    if (field.type === 'lookup' && field.lookupTable === 'faculties') {
+    if (field.column === 'faculty_id' || (field.type === 'lookup' && field.lookupTable === 'faculties')) {
       const selectedFacultyId = val && typeof val === 'object' ? val.id : '';
       const faculties = lookupData.faculties || [];
 
@@ -206,7 +205,7 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
       );
     }
 
-    if (field.type === 'lookup' && field.lookupTable === 'departments') {
+    if (field.column === 'department_id' || (field.type === 'lookup' && field.lookupTable === 'departments')) {
       const facultyObj = formData['faculty_id'];
       const filteredDepts = getFilteredDepartments();
       const selectedDepartmentId = val && typeof val === 'object' ? val.id : '';

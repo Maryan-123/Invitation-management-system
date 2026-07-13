@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { peopleService } from '../services/api';
-import HybridAutocomplete from './HybridAutocomplete';
 
 /**
  * ManualRegistrationForm
@@ -13,63 +12,68 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
   const [formData, setFormData] = useState({});
   const [stagedEntries, setStagedEntries] = useState([]);
   const [lookupData, setLookupData] = useState({});
-  const [loading, setLoading] = useState(false);
+  const [lookupLoading, setLookupLoading] = useState({ faculties: false, departments: false });
+  const [lookupErrors, setLookupErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
 
-  // Fetch lookup data (faculties) on mount
+  // Fetch lookup data for dropdowns on mount
   useEffect(() => {
-    const fetchFaculties = async () => {
-      setLoading(true);
-      
-      // Sanitize labels in schemaFields for cleaner error messages
-      schemaFields.forEach(f => {
-        if (f.column === 'faculty_id') f.label = 'Faculty';
-        if (f.column === 'department_id') f.label = 'Department';
-      });
+    // Sanitize labels in schemaFields for cleaner error messages
+    schemaFields.forEach(f => {
+      if (f.column === 'faculty_id') f.label = 'Faculty';
+      if (f.column === 'department_id') f.label = 'Department';
+    });
 
-      const hasFacultyLookup = schemaFields.some(f => f.type === 'lookup' && f.lookupTable === 'faculties');
-      if (!hasFacultyLookup) {
-        setLoading(false);
-        return;
-      }
+    const hasFacultyLookup = schemaFields.some(f => f.type === 'lookup' && f.lookupTable === 'faculties');
+    const hasDepartmentLookup = schemaFields.some(f => f.type === 'lookup' && f.lookupTable === 'departments');
 
+    if (hasFacultyLookup) {
+      setLookupLoading(prev => ({ ...prev, faculties: true }));
       try {
-        const faculties = await peopleService.getLookupData('faculties');
-        setLookupData(prev => ({ ...prev, faculties }));
+        peopleService.getLookupData('faculties')
+          .then(faculties => {
+            setLookupData(prev => ({ ...prev, faculties }));
+            setLookupErrors(prev => ({ ...prev, faculties: '' }));
+          })
+          .catch(err => {
+            console.error('Faculty fetch failed:', err);
+            setLookupErrors(prev => ({ ...prev, faculties: 'Could not load faculties.' }));
+          })
+          .finally(() => setLookupLoading(prev => ({ ...prev, faculties: false })));
       } catch (err) {
         console.error('Faculty fetch failed:', err);
-      } finally {
-        setLoading(false);
+        setLookupErrors(prev => ({ ...prev, faculties: 'Could not load faculties.' }));
+        setLookupLoading(prev => ({ ...prev, faculties: false }));
       }
-    };
-    fetchFaculties();
+    }
+
+    if (hasDepartmentLookup) {
+      setLookupLoading(prev => ({ ...prev, departments: true }));
+      try {
+        peopleService.getLookupData('departments')
+          .then(departments => {
+            setLookupData(prev => ({ ...prev, departments }));
+            setLookupErrors(prev => ({ ...prev, departments: '' }));
+          })
+          .catch(err => {
+            console.error('Department fetch failed:', err);
+            setLookupErrors(prev => ({ ...prev, departments: 'Could not load departments.' }));
+          })
+          .finally(() => setLookupLoading(prev => ({ ...prev, departments: false })));
+      } catch (err) {
+        console.error('Department fetch failed:', err);
+        setLookupErrors(prev => ({ ...prev, departments: 'Could not load departments.' }));
+        setLookupLoading(prev => ({ ...prev, departments: false }));
+      }
+    }
   }, [schemaFields]);
 
-  // Dependent Fetch: Fetch departments from API when faculty changes
-  useEffect(() => {
-    const facultyObj = formData['faculty_id'];
-    if (facultyObj && !facultyObj.isNew && facultyObj.id) {
-      const fetchDepts = async () => {
-        try {
-          console.log(`[DEBUG] Fetching departments for Faculty ID: ${facultyObj.id}`);
-          const depts = await peopleService.getDepartmentsByFaculty(facultyObj.id);
-          console.log(`[DEBUG] Received ${depts.length} departments:`, depts);
-          setLookupData(prev => ({ ...prev, departments: depts }));
-        } catch (err) {
-          console.error('Failed to fetch filtered departments:', err);
-          setLookupData(prev => ({ ...prev, departments: [] }));
-        }
-      };
-      fetchDepts();
-    } else {
-      // If faculty is new or empty, clear departments list
-      setLookupData(prev => ({ ...prev, departments: [] }));
-    }
-  }, [formData['faculty_id']?.id, formData['faculty_id']?.isNew]);
-
   const getFilteredDepartments = () => {
-    return lookupData.departments || [];
+    const facultyObj = formData['faculty_id'];
+    const departments = lookupData.departments || [];
+    if (!facultyObj?.id) return departments;
+    return departments.filter(department => String(department.faculty_id) === String(facultyObj.id));
   };
 
   const validate = () => {
@@ -172,50 +176,72 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
 
     // Hybrid Autocomplete: Faculty
     if (field.type === 'lookup' && field.lookupTable === 'faculties') {
+      const selectedFacultyId = val && typeof val === 'object' ? val.id : '';
+      const faculties = lookupData.faculties || [];
+
       return (
-        <HybridAutocomplete
-          key={field.column}
-          label="Faculty"
-          required={field.required}
-          options={lookupData.faculties || []}
-          value={val}
-          onChange={(newVal) => handleChange(field.column, newVal)}
-          placeholder="Search or type new faculty..."
-          error={err}
-        />
+        <div key={field.column} className="flex flex-col">
+          <label className="block text-[0.6rem] font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-1.5">
+            Faculty
+            {field.required && <span className="text-red-500 ml-1">*</span>}
+          </label>
+          <select
+            value={selectedFacultyId}
+            onChange={(e) => {
+              const selected = faculties.find(faculty => String(faculty.id) === e.target.value);
+              handleChange(field.column, selected ? { id: selected.id, name: selected.name, isNew: false } : '');
+            }}
+            className={`w-full px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border text-sm font-bold text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
+              err ? 'border-red-400' : 'border-zinc-200 dark:border-zinc-700'
+            }`}
+          >
+            <option value="">{lookupLoading.faculties ? 'Loading faculties...' : 'Select Faculty'}</option>
+            {faculties.map(faculty => (
+              <option key={faculty.id} value={faculty.id}>{faculty.name}</option>
+            ))}
+          </select>
+          {lookupErrors.faculties && <p className="text-red-500 text-[0.6rem] mt-1">{lookupErrors.faculties}</p>}
+          {err && <p className="text-red-500 text-[0.6rem] mt-1">{err}</p>}
+        </div>
       );
     }
 
-    // Hybrid Autocomplete: Department (Strict Transformation Logic)
     if (field.type === 'lookup' && field.lookupTable === 'departments') {
       const facultyObj = formData['faculty_id'];
-      const facultyEntered = !!(facultyObj?.name?.trim());
-      const isNewFaculty = !!(facultyObj?.isNew);
       const filteredDepts = getFilteredDepartments();
-      
-      // Target Behavior Logic
-      // - Faculty selected + departments exist => Hybrid Dropdown
-      // - Faculty selected + no departments => Text input only
-      // - Faculty typed (new) => Text input only
-      const showDropdown = facultyEntered && !isNewFaculty && filteredDepts.length > 0;
+      const selectedDepartmentId = val && typeof val === 'object' ? val.id : '';
 
       return (
-        <HybridAutocomplete
-          key={field.column}
-          label="Department"
-          required={field.required}
-          options={showDropdown ? filteredDepts : []}
-          value={val}
-          onChange={(newVal) => handleChange(field.column, newVal)}
-          disabled={!facultyEntered}
-          placeholder={
-            !facultyEntered ? "Select faculty first..." : 
-            isNewFaculty ? "Type new department name..." :
-            filteredDepts.length === 0 ? "No departments found. Type new one..." :
-            "Search or type new department..."
-          }
-          error={err}
-        />
+        <div key={field.column} className="flex flex-col">
+          <label className="block text-[0.6rem] font-black uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-1.5">
+            Department
+            {field.required && <span className="text-red-500 ml-1">*</span>}
+          </label>
+          <select
+            value={selectedDepartmentId}
+            onChange={(e) => {
+              const selected = filteredDepts.find(department => String(department.id) === e.target.value);
+              handleChange(field.column, selected ? { id: selected.id, name: selected.name, isNew: false } : '');
+            }}
+            disabled={lookupLoading.departments}
+            className={`w-full px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border text-sm font-bold text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
+              err ? 'border-red-400' : 'border-zinc-200 dark:border-zinc-700'
+            } ${lookupLoading.departments ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            <option value="">
+              {lookupLoading.departments
+                ? 'Loading departments...'
+                : facultyObj?.id && filteredDepts.length === 0
+                  ? 'No departments found'
+                  : 'Select Department'}
+            </option>
+            {filteredDepts.map(department => (
+              <option key={department.id} value={department.id}>{department.name}</option>
+            ))}
+          </select>
+          {lookupErrors.departments && <p className="text-red-500 text-[0.6rem] mt-1">{lookupErrors.departments}</p>}
+          {err && <p className="text-red-500 text-[0.6rem] mt-1">{err}</p>}
+        </div>
       );
     }
 
@@ -355,14 +381,6 @@ const ManualRegistrationForm = ({ schemaFields, typeName, typeId, onRegistered, 
       </div>
     );
   };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="animate-in fade-in space-y-8">

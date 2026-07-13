@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
+  const allowedStatuses = ['active', 'closed', 'finished'];
   const [formData, setFormData] = useState({
     event_name: '',
     description: '',
@@ -9,6 +10,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
     status: 'active',
     max_capacity: ''
   });
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     if (event) {
@@ -30,12 +32,67 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
         max_capacity: ''
       });
     }
+    setFieldErrors({});
   }, [event, isOpen]);
 
   if (!isOpen) return null;
 
+  const validateField = (field, value) => {
+    const trimmedValue = String(value ?? '').trim();
+
+    if (field === 'event_name') {
+      if (!trimmedValue) return 'Event name is required.';
+      if (!/^[A-Za-z]/.test(trimmedValue)) return 'Event name must start with a letter.';
+    }
+
+    if (field === 'location') {
+      if (!trimmedValue) return 'Location is required.';
+      if (!/^[A-Za-z]/.test(trimmedValue)) return 'Location must start with a letter.';
+    }
+
+    if (field === 'status' && !allowedStatuses.includes(trimmedValue)) {
+      return 'Status must be Active, Closed, or Finished.';
+    }
+
+    if (field === 'max_capacity') {
+      if (!trimmedValue) return 'Maximum capacity is required.';
+      if (!/^[1-9]\d*$/.test(trimmedValue)) return 'Maximum capacity must be a positive number.';
+    }
+
+    return '';
+  };
+
+  const validateForm = () => {
+    const errors = {
+      event_name: validateField('event_name', formData.event_name),
+      location: validateField('location', formData.location),
+      status: validateField('status', formData.status),
+      max_capacity: validateField('max_capacity', formData.max_capacity)
+    };
+    const activeErrors = Object.fromEntries(Object.entries(errors).filter(([, message]) => message));
+    setFieldErrors(activeErrors);
+    return Object.keys(activeErrors).length === 0;
+  };
+
+  const handleFieldChange = (field, value) => {
+    setFormData({ ...formData, [field]: value });
+    setFieldErrors((current) => ({
+      ...current,
+      [field]: validateField(field, value)
+    }));
+  };
+
+  const handleFieldBlur = (field) => {
+    setFieldErrors((current) => ({
+      ...current,
+      [field]: validateField(field, formData[field])
+    }));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!validateForm()) return;
     
     // Strict Date Check: event_date >= today
     const now = new Date();
@@ -50,7 +107,13 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
       return;
     }
 
-    onSave(formData);
+    onSave({
+      ...formData,
+      event_name: formData.event_name.trim(),
+      location: formData.location.trim(),
+      status: formData.status.trim(),
+      max_capacity: formData.max_capacity.trim()
+    });
   };
 
   const minDate = new Date().toISOString().slice(0, 16);
@@ -92,9 +155,11 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
                 required
                 className="w-full px-6 py-4 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-zinc-900 dark:text-white placeholder:text-zinc-400/50"
                 value={formData.event_name}
-                onChange={(e) => setFormData({...formData, event_name: e.target.value})}
+                onChange={(e) => handleFieldChange('event_name', e.target.value)}
+                onBlur={() => handleFieldBlur('event_name')}
                 placeholder="Graduation ceremony"
               />
+              {fieldErrors.event_name && <p className="text-red-500 text-[0.6rem] mt-1 font-bold italic">{fieldErrors.event_name}</p>}
             </div>
             <div className="space-y-3">
               <label className="text-[10px] font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Date and Time</label>
@@ -123,10 +188,12 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
                 required
                 className="w-full pl-14 pr-6 py-4 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-zinc-900 dark:text-white placeholder:text-zinc-400/50"
                 value={formData.location}
-                onChange={(e) => setFormData({...formData, location: e.target.value})}
+                onChange={(e) => handleFieldChange('location', e.target.value)}
+                onBlur={() => handleFieldBlur('location')}
                 placeholder="Central Auditorium"
               />
             </div>
+            {fieldErrors.location && <p className="text-red-500 text-[0.6rem] mt-1 font-bold italic">{fieldErrors.location}</p>}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -136,7 +203,8 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
                 <select
                   className="w-full px-6 py-4 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-zinc-900 dark:text-white appearance-none cursor-pointer"
                   value={formData.status}
-                  onChange={(e) => setFormData({...formData, status: e.target.value})}
+                  onChange={(e) => handleFieldChange('status', e.target.value)}
+                  onBlur={() => handleFieldBlur('status')}
                 >
                   <option value="active">Active</option>
                   <option value="closed">Closed</option>
@@ -148,16 +216,25 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
                   </svg>
                 </div>
               </div>
+              {fieldErrors.status && <p className="text-red-500 text-[0.6rem] mt-1 font-bold italic">{fieldErrors.status}</p>}
             </div>
             <div className="space-y-3">
               <label className="text-[10px] font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.2em] ml-1">Maximum Capacity</label>
               <input
                 type="number"
+                required
+                inputMode="numeric"
+                pattern="[0-9]*"
                 className="w-full px-6 py-4 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800 rounded-lg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-[13px] text-zinc-900 dark:text-white placeholder:text-zinc-400/50"
                 value={formData.max_capacity}
-                onChange={(e) => setFormData({...formData, max_capacity: e.target.value})}
+                onChange={(e) => handleFieldChange('max_capacity', e.target.value)}
+                onBlur={() => handleFieldBlur('max_capacity')}
+                onKeyDown={(e) => {
+                  if (['e', 'E', '+', '-', '.'].includes(e.key)) e.preventDefault();
+                }}
                 placeholder="Maximum number of people"
               />
+              {fieldErrors.max_capacity && <p className="text-red-500 text-[0.6rem] mt-1 font-bold italic">{fieldErrors.max_capacity}</p>}
             </div>
           </div>
 

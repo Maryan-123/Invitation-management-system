@@ -77,7 +77,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
       if ((result.sent || 0) > 0) {
         setMessage('Changes saved successfully.');
       } else {
-        setMessage(result.reason || 'No invitation was sent for this participant.');
+        setMessage(result.error || result.reason || 'No invitation was sent for this participant.');
       }
       setRefreshKey(current => current + 1);
     } catch (err) {
@@ -154,7 +154,12 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
                       <td className="px-6 py-5 text-sm font-black text-zinc-900 dark:text-white">{participant.full_name}</td>
                       <td className="px-6 py-5 text-sm font-bold text-zinc-500">{participant.role}</td>
                       <td className="px-6 py-5 text-sm font-bold text-zinc-500">{participant.email || 'No email stored'}</td>
-                      <td className="px-6 py-5 text-sm font-black text-zinc-700 dark:text-zinc-200">{participant.invitation_status}</td>
+                      <td className="px-6 py-5">
+                        <p className="text-sm font-black text-zinc-700 dark:text-zinc-200">{participant.invitation_status}</p>
+                        {participant.invitation_error && (
+                          <p className="mt-1 max-w-xs text-xs font-semibold text-red-500">{participant.invitation_error}</p>
+                        )}
+                      </td>
                       <td className="px-6 py-5 text-right">
                         <button
                           type="button"

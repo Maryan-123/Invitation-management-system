@@ -652,12 +652,12 @@ const PeopleService = {
           VALUES ($1, $2, $3, $4, $5, $6, $7)
           ON CONFLICT (student_id) 
           DO UPDATE SET
-            full_name = COALESCE(students.full_name, EXCLUDED.full_name),
-            department_id = COALESCE(students.department_id, EXCLUDED.department_id),
-            faculty_id = COALESCE(students.faculty_id, EXCLUDED.faculty_id),
-            phone = COALESCE(students.phone, EXCLUDED.phone),
-            email = COALESCE(students.email, EXCLUDED.email),
-            gpa = COALESCE(students.gpa, EXCLUDED.gpa)
+            full_name = COALESCE(NULLIF(EXCLUDED.full_name, ''), students.full_name),
+            department_id = COALESCE(EXCLUDED.department_id, students.department_id),
+            faculty_id = COALESCE(EXCLUDED.faculty_id, students.faculty_id),
+            phone = COALESCE(NULLIF(EXCLUDED.phone, ''), students.phone),
+            email = COALESCE(NULLIF(EXCLUDED.email, ''), students.email),
+            gpa = COALESCE(EXCLUDED.gpa, students.gpa)
           RETURNING (xmax = 0) AS is_new
         `, [studentId, name, dId, fId, phone, email, gpa || null]);
 

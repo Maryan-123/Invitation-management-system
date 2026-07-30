@@ -70,6 +70,18 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
     setAlertConfig({ isOpen: true, type, message });
   };
 
+  const resetUploadState = () => {
+    setFile(null);
+    setFileHeaders([]);
+    setServerFilePath('');
+    setMapping({});
+    setImportedStudents([]);
+    setExclusions([]);
+    setImportSummary(null);
+    setSearchTerm('');
+    setFilteredData(null);
+  };
+
    useEffect(() => {
     if (step !== 5) {
       setSearchTerm('');
@@ -129,6 +141,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
   };
 
   const proceedToUpload = () => {
+    resetUploadState();
     setAssignmentMode('upload');
     setStep(3); // Step 3 is the file upload screen
   };
@@ -184,6 +197,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
   const handleFileUpload = async (e) => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
+    resetUploadState();
     setFile(selectedFile);
     
     setLoading(true);
@@ -547,7 +561,10 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                   <select
                     className="w-full appearance-none bg-white dark:bg-zinc-900 px-4 py-3 pr-10 rounded-lg text-sm text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     value={selectedEventId}
-                    onChange={(e) => setSelectedEventId(e.target.value)}
+                    onChange={(e) => {
+                      resetUploadState();
+                      setSelectedEventId(e.target.value);
+                    }}
                   >
                     <option value="">Select event...</option>
                     {events.map(ev => <option key={ev.id} value={ev.id}>{ev.event_name}</option>)}
@@ -593,7 +610,11 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                     return (
                       <button
                         key={type.id}
-                        onClick={() => setSelectedTypeId(type.id)}
+                        onClick={() => {
+                          resetUploadState();
+                          setSchemaFields([]);
+                          setSelectedTypeId(type.id);
+                        }}
                         className={`relative flex flex-col items-center gap-2.5 p-4 rounded-xl border-2 transition-all text-center ${
                           isSelected
                             ? 'bg-primary/8 dark:bg-primary/20 border-primary text-primary'
@@ -754,7 +775,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                  })}
                </div>
                <div className="flex space-x-3">
-                  <button onClick={() => setStep(3)} className="flex-1 px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">Change file</button>
+                  <button onClick={() => { resetUploadState(); setStep(3); }} className="flex-1 px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">Change file</button>
                   {(() => {
                     const missing = schemaFields.filter(f => f.required && !Object.values(mapping).includes(f.column));
                     const isValid = missing.length === 0 && Object.keys(mapping).length > 0;

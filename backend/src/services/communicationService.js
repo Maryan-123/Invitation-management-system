@@ -153,7 +153,12 @@ const CommunicationService = {
    * Sends a real invitation email with the QR code embedded.
    */
   async sendEmail(to, subject, data) {
-    if (!to) return false;
+    const result = await this.sendEmailResult(to, subject, data);
+    return result.success;
+  },
+
+  async sendEmailResult(to, subject, data) {
+    if (!to) return { success: false, error: 'Recipient email is missing' };
 
     const transporter = createTransporter();
     const tokens = Array.isArray(data.qrTokens) ? data.qrTokens : (data.qrToken ? [data.qrToken] : []);
@@ -162,7 +167,7 @@ const CommunicationService = {
       // Fallback: log to console if email is not configured
       console.log(`[MAIL-MOCK] Would send to ${to}: ${subject} (Tickets: ${tokens.length})`);
       console.warn('[MAIL] Email not configured. Set EMAIL_USER and EMAIL_PASS in .env to send real emails.');
-      return false;
+      return { success: false, error: 'SMTP credentials are not configured' };
     }
 
     try {
@@ -204,15 +209,22 @@ const CommunicationService = {
       });
 
       console.log(`[MAIL] ✅ Email sent to ${to}: ${subject}`);
-      return true;
+      return { success: true };
     } catch (err) {
+      const error = [
+        err.message,
+        err.code ? `code=${err.code}` : null,
+        err.command ? `command=${err.command}` : null,
+        err.response ? `response=${err.response}` : null
+      ].filter(Boolean).join(' | ');
+
       console.error(`[MAIL] Failed to send email to ${to}:`, {
         message: err.message,
         code: err.code,
         command: err.command,
         response: err.response,
       });
-      return false;
+      return { success: false, error };
     }
   },
 

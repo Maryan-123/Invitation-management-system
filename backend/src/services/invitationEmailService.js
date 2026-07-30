@@ -2,6 +2,22 @@ const db = require('../config/database');
 const CommunicationService = require('./communicationService');
 const ActivityLogService = require('./activityLogService');
 
+async function ensureDeliverySchema() {
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS invitation_deliveries (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+      invitation_id UUID REFERENCES invitations(id) ON DELETE SET NULL,
+      eventparticipant_id INTEGER REFERENCES event_participants(eventparticipant_id) ON DELETE SET NULL,
+      delivery_type VARCHAR(30) NOT NULL DEFAULT 'SEND',
+      status VARCHAR(20) NOT NULL DEFAULT 'SENT',
+      error_message TEXT,
+      sent_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  await db.query('ALTER TABLE invitation_deliveries ADD COLUMN IF NOT EXISTS error_message TEXT');
+}
+
 /**
  * Service to handle automatic email dispatch after invitation generation.
  */
@@ -14,6 +30,7 @@ const InvitationEmailService = {
   async sendInvitations(eventId) {
     console.log(`[DEBUG-EMAIL] Called sendInvitations for event: ${eventId}`);
     console.log(`[EMAIL-SERVICE] Checking for pending/failed invitations for Event: ${eventId}`);
+    await ensureDeliverySchema();
 
     // 1. Fetch deliverable invitations with student/guest and event details.
     // FAILED is included so invitations are not permanently stuck after a
@@ -24,6 +41,7 @@ const InvitationEmailService = {
       FROM (
         SELECT 
           i.id as invitation_id,
+          i.eventparticipant_id,
           i.comm_status,
           i.qr_token,
           se.seat_number,
@@ -91,7 +109,7 @@ const InvitationEmailService = {
           formattedTime = inv.event_date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         }
 
-        const success = await CommunicationService.sendEmail(
+        const sendResult = await CommunicationService.sendEmailResult(
           inv.email, 
           `Official ${inv.type_name} Invitation: ${inv.event_name}`, 
           {
@@ -107,9 +125,14 @@ const InvitationEmailService = {
             groupName: inv.seat_group_name || 'General Registry'
           }
         );
+        const success = sendResult.success;
         
         if (success) {
           await db.query('UPDATE invitations SET comm_status = \'SENT\' WHERE id = $1', [inv.invitation_id]);
+          await db.query(`
+            INSERT INTO invitation_deliveries (event_id, invitation_id, eventparticipant_id, delivery_type, status)
+            VALUES ($1, $2, $3, 'SEND', 'SENT')
+          `, [eventId, inv.invitation_id, inv.eventparticipant_id]);
           await ActivityLogService.log({
             actionType: 'INVITATION_SENT',
             entityType: 'invitations',
@@ -121,6 +144,10 @@ const InvitationEmailService = {
         } else {
           // Mark as failed so we can identify issues in logs
           await db.query('UPDATE invitations SET comm_status = \'FAILED\' WHERE id = $1', [inv.invitation_id]);
+          await db.query(`
+            INSERT INTO invitation_deliveries (event_id, invitation_id, eventparticipant_id, delivery_type, status, error_message)
+            VALUES ($1, $2, $3, 'SEND', 'FAILED', $4)
+          `, [eventId, inv.invitation_id, inv.eventparticipant_id, sendResult.error || 'Email provider rejected the message']);
         }
       }
       
@@ -133,9 +160,12 @@ const InvitationEmailService = {
   },
 
   async resendParticipantInvitation(eventParticipantId, emailOverride = null) {
+    await ensureDeliverySchema();
     const query = `
       SELECT 
         i.id as invitation_id,
+        i.event_id,
+        i.eventparticipant_id,
         i.qr_token,
         se.seat_number,
         se.zone as seat_group_name,
@@ -164,6 +194,7 @@ const InvitationEmailService = {
     }
 
     let sent = 0;
+    let lastError = null;
     for (const inv of invitations) {
       let formattedDate = 'TBD';
       let formattedTime = 'TBD';
@@ -172,7 +203,7 @@ const InvitationEmailService = {
         formattedTime = inv.event_date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
 
-      const success = await CommunicationService.sendEmail(
+      const sendResult = await CommunicationService.sendEmailResult(
         inv.email,
         `Official ${inv.type_name} Invitation: ${inv.event_name}`,
         {
@@ -188,15 +219,27 @@ const InvitationEmailService = {
           groupName: inv.seat_group_name || 'General Registry'
         }
       );
+      const success = sendResult.success;
 
       await db.query(
         "UPDATE invitations SET comm_status = $1 WHERE id = $2",
         [success ? 'SENT' : 'FAILED', inv.invitation_id]
       );
+      await db.query(`
+        INSERT INTO invitation_deliveries (event_id, invitation_id, eventparticipant_id, delivery_type, status, error_message)
+        VALUES ($1, $2, $3, 'RESEND', $4, $5)
+      `, [
+        inv.event_id,
+        inv.invitation_id,
+        inv.eventparticipant_id,
+        success ? 'SENT' : 'FAILED',
+        success ? null : (sendResult.error || 'Email provider rejected the message')
+      ]);
       if (success) sent++;
+      if (!success) lastError = sendResult.error || 'Email provider rejected the message';
     }
 
-    return { sent };
+    return { sent, error: sent === 0 ? lastError : null };
   }
 };
 

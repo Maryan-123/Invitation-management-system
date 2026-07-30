@@ -33,9 +33,11 @@ const InvitationManagementService = {
         eventparticipant_id INTEGER REFERENCES event_participants(eventparticipant_id) ON DELETE SET NULL,
         delivery_type VARCHAR(30) NOT NULL DEFAULT 'SEND',
         status VARCHAR(20) NOT NULL DEFAULT 'SENT',
+        error_message TEXT,
         sent_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
       )
     `);
+    await client.query('ALTER TABLE invitation_deliveries ADD COLUMN IF NOT EXISTS error_message TEXT');
     await client.query(`
       CREATE TABLE IF NOT EXISTS invitation_requests (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -226,6 +228,7 @@ const InvitationManagementService = {
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
         COALESCE(s.email, g.email) AS email,
         COALESCE(i.comm_status, 'NOT_SENT') AS invitation_status,
+        latest_delivery.error_message AS invitation_error,
         i.id AS invitation_id,
         i.created_at AS invitation_created_at
       FROM event_participants ep
@@ -239,6 +242,13 @@ const InvitationManagementService = {
         ORDER BY created_at DESC NULLS LAST
         LIMIT 1
       ) i ON TRUE
+      LEFT JOIN LATERAL (
+        SELECT error_message
+        FROM invitation_deliveries
+        WHERE invitation_id = i.id
+        ORDER BY sent_at DESC
+        LIMIT 1
+      ) latest_delivery ON TRUE
       WHERE ep.event_id = $1
         AND ep.status = 'eligible'
       ORDER BY COALESCE(s.full_name, g.guest_name, ep.user_id) ASC

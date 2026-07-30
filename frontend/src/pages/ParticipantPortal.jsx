@@ -100,21 +100,19 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
           {error && <div className="rounded-lg bg-secondary/10 border border-secondary/20 px-5 py-3 text-sm font-bold text-secondary">{error}</div>}
 
           <label className="block">
-            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Who will receive this invitation?</span>
-            <input
-              list="receiver-type-options"
-              required
-              value={formData.receiver_type}
-              onChange={(event) => setFormData(current => ({ ...current, receiver_type: event.target.value }))}
-              className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
-            />
-            <datalist id="receiver-type-options">
-              <option value="Friend" />
-              <option value="Family" />
-              <option value="Parent" />
-              <option value="Relative" />
-            </datalist>
-          </label>
+              <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Who will receive this invitation?</span>
+              <select
+                required
+                value={formData.receiver_type}
+                onChange={(e) => setFormData(current => ({ ...current, receiver_type: e.target.value }))}
+                className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
+              >
+                <option value="Family">Family</option>
+                <option value="Friend">Friend</option>
+                <option value="Wife">Wife</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
 
           <label className="block">
             <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Person Name</span>

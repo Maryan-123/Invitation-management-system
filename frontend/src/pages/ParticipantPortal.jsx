@@ -69,8 +69,8 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
 
   const submit = async (event) => {
     event.preventDefault();
-    // Validate required fields
-    if (!formData.receiver_type || !formData.receiver_name || !formData.relationship) {
+    // Validate required fields (trim whitespace)
+    if (!formData.receiver_type?.trim() || !formData.receiver_name?.trim() || !formData.relationship?.trim()) {
       setError('All fields (receiver type, name, relationship) are required.');
       return;
     }

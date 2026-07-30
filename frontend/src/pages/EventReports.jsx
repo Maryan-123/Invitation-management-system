@@ -142,6 +142,7 @@ const DetailsModal = ({ record, onClose }) => {
 
 const EventReports = ({ user, setIsSidebarOpen }) => {
   const [events, setEvents] = useState([]);
+  const [eventSummaries, setEventSummaries] = useState([]);
   const [selectedEventId, setSelectedEventId] = useState('');
   const [report, setReport] = useState(null);
   const [loadingEvents, setLoadingEvents] = useState(true);
@@ -152,18 +153,35 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
 
   useEffect(() => {
     const loadEvents = async () => {
-      try {
-        setLoadingEvents(true);
-        setError('');
-        const data = await reportService.getEvents();
-        setEvents(data || []);
-      } catch (err) {
-        setError(err.message || err.error || 'Failed to load events list');
-      } finally {
-        setLoadingEvents(false);
-      }
-    };
-    loadEvents();
+        try {
+          setLoadingEvents(true);
+          setError('');
+          const data = await reportService.getEvents();
+          const eventsData = data || [];
+          setEvents(eventsData);
+          // Fetch summary for each event
+          const reports = await Promise.all(eventsData.map((e) =>
+            reportService.getEventReport(e.id).catch(() => null)
+          ));
+          const summaries = eventsData.map((e, idx) => {
+            const summary = reports[idx]?.summary || {};
+            return {
+              id: e.id,
+              name: e.event_name,
+              date: e.event_date,
+              total_guests_attended: summary.total_guests_attended ?? 0,
+              total_graduates_attended: summary.total_graduates_attended ?? 0,
+              total_vip_guests_attended: summary.total_vip_guests_attended ?? 0,
+            };
+          });
+          setEventSummaries(summaries);
+        } catch (err) {
+          setError(err.message || err.error || 'Failed to load events list');
+        } finally {
+          setLoadingEvents(false);
+        }
+      };
+      loadEvents();
   }, []);
 
   const loadReport = async (eventId) => {
@@ -245,30 +263,32 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
         </div>
       )}
 
-      <section className="mt-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-black text-zinc-900 dark:text-white">Select Event</h2>
-            <p className="mt-1 text-sm font-bold text-zinc-400">Choose an event to load its report.</p>
+      {!report && (
+        <section className="mt-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
+          <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-black text-zinc-900 dark:text-white">Select Event</h2>
+              <p className="mt-1 text-sm font-bold text-zinc-400">Choose an event to load its report.</p>
+            </div>
+            <Search size={18} className="text-zinc-400" />
           </div>
-          <Search size={18} className="text-zinc-400" />
-        </div>
-        <div className="p-6">
-          <select
-            value={selectedEventId}
-            onChange={(event) => loadReport(event.target.value)}
-            disabled={loadingEvents}
-            className="w-full max-w-3xl px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
-          >
-            <option value="">{loadingEvents ? 'Loading events...' : 'Choose an event'}</option>
-            {events.map((event) => (
-              <option key={event.id} value={event.id}>
-                {event.event_name} - {formatDateTime(event.event_date)}
-              </option>
-            ))}
-          </select>
-        </div>
-      </section>
+          <div className="p-6">
+            <select
+              value={selectedEventId}
+              onChange={(event) => loadReport(event.target.value)}
+              disabled={loadingEvents}
+              className="w-full max-w-3xl px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
+            >
+              <option value="">{loadingEvents ? 'Loading events...' : 'Choose an event'}</option>
+              {events.map((event) => (
+                <option key={event.id} value={event.id}>
+                  {event.event_name} - {formatDateTime(event.event_date)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </section>
+      )}
 
       {loadingReport && (
         <div className="py-16 text-center text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400">
@@ -340,8 +360,29 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
       )}
 
       {!report && !loadingReport && !loadingEvents && (
-        <div className="mt-8 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 py-16 text-center">
-          <p className="text-sm font-black text-zinc-500">Select an event to view report cards and tables.</p>
+        <div className="mt-8 space-y-8">
+            {eventSummaries.length > 0 && (
+                <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {eventSummaries.map((ev) => (
+                    <div key={ev.id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm">
+                    <h3 className="text-lg font-black text-zinc-900 dark:text-white mb-2">{ev.name}</h3>
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-3">{formatDateTime(ev.date)}</p>
+                    <div className="grid grid-cols-1 gap-2">
+                        <StatCard label="Guests Attended" value={ev.total_guests_attended} icon={CheckCircle} tone="success" />
+                        <StatCard label="Graduates Attended" value={ev.total_graduates_attended} icon={Award} tone="success" />
+                        <StatCard label="VIP Guests Attended" value={ev.total_vip_guests_attended} icon={CheckCircle} tone="success" />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => loadReport(ev.id)}
+                        className="mt-3 w-full text-center text-sm font-black uppercase tracking-widest text-primary hover:underline"
+                    >
+                        View Details
+                    </button>
+                    </div>
+                ))}
+                </section>
+            )}
         </div>
       )}
 

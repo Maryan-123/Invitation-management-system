@@ -376,27 +376,7 @@ const ParticipantPortal = () => {
                 )}
               </div>
 
-              <aside className="p-6 sm:p-8 flex flex-col items-center justify-center bg-zinc-50 dark:bg-zinc-950/40">
-                <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-5">
-                  {isEligible ? 'Entrance QR Code' : 'Invitation Status'}
-                </h3>
-                {!isEligible ? (
-                  <div className="w-60 min-h-60 rounded-lg border border-secondary/20 bg-secondary/10 dark:bg-secondary/20 flex flex-col items-center justify-center text-center px-7 py-8">
-                    <span className="text-xs font-black text-secondary uppercase tracking-widest">No invitation issued</span>
-                    <span className="mt-3 text-xs font-bold text-secondary leading-relaxed">
-                      {statusReason || 'This event is currently marked as non-eligible for you.'}
-                    </span>
-                  </div>
-                ) : invitation.qr_code ? (
-                  <div className="p-4 rounded-lg bg-white border border-zinc-200 shadow-sm">
-                    <img src={invitation.qr_code} alt="Invitation QR code" className="w-60 h-60 object-contain" />
-                  </div>
-                ) : (
-                  <div className="w-60 h-60 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 flex items-center justify-center text-center px-8">
-                    <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">QR code not generated yet</span>
-                  </div>
-                )}
-              </aside>
+              
             </div>
           </section>
         )}

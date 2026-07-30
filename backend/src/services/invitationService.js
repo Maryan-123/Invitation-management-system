@@ -46,9 +46,9 @@ const InvitationService = {
 
       // 3. Fetch all eligible participants for this event
       const participantsRes = await db.query(
-        "SELECT ep.eventparticipant_id, ep.user_id, s.full_name, s.email, s.phone, e.event_name, e.location as event_location, e.event_date FROM event_participants ep JOIN students s ON ep.user_id = s.student_id JOIN events e ON ep.event_id = e.id WHERE ep.event_id = $1 AND ep.status = 'eligible'",
-        [batch.event_id]
-      );
+          "SELECT ep.eventparticipant_id, ep.user_id, s.full_name, s.email, s.phone, e.event_name, e.location as event_location, e.event_date, pt.type_name AS participant_type FROM event_participants ep JOIN students s ON ep.user_id = s.student_id JOIN events e ON ep.event_id = e.id JOIN people_types pt ON ep.type_id = pt.id WHERE ep.event_id = $1 AND ep.status = 'eligible'",
+          [batch.event_id]
+        );
       const participants = participantsRes.rows;
 
       if (participants.length > availableSeats.length) {
@@ -109,7 +109,8 @@ const InvitationService = {
                 qty: qtyPerPerson,
                 eventLocation: person.event_location,
                 eventDate: formattedDate,
-                eventTime: formattedTime
+                eventTime: formattedTime,
+                participantTypeName: person.participant_type
               }
             );
           }

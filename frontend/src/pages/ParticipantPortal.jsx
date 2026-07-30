@@ -347,10 +347,10 @@ const ParticipantPortal = () => {
                   {invitation.seat_number && <Detail label="Seat Number" value={invitation.seat_number} />}
                 </div>
 
-                {relatedInvitations.length > 1 && (
+                {relatedInvitations.length >= 1 && (
                   <div className="mt-8">
                     <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-4">Approved Invitations</h3>
-                    <div className="grid sm:grid-cols-2 gap-4">
+                    <div className={`grid ${relatedInvitations.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2'} gap-4`}>
                       {relatedInvitations.map(item => (
                         <div key={item.id || item.eventparticipant_id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
                           <p className="text-sm font-black text-zinc-900 dark:text-white">{item.full_name || item.invitation_type || 'Invitation'}</p>

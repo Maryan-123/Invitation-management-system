@@ -130,7 +130,8 @@ const PeopleController = {
         mapping,
         dataOrPath: filePath,
         confirmCapacity: isConfirmed,
-        isPath: true
+        isPath: true,
+        dispatchInvitations: true
       });
       
       // Handle Capacity Interruption (Special Status)

@@ -7,15 +7,17 @@ const ActivityLogService = require('./activityLogService');
  */
 const InvitationEmailService = {
   /**
-   * Sends emails for all invitations in 'PENDING' communication status for a specific event.
+   * Sends emails for invitations that still need delivery for a specific event.
    * @param {string} eventId - The UUID of the event
    * @returns {Promise<number>} - Number of successfully sent emails
    */
   async sendInvitations(eventId) {
     console.log(`[DEBUG-EMAIL] Called sendInvitations for event: ${eventId}`);
-    console.log(`[EMAIL-SERVICE] Checking for pending invitations for Event: ${eventId}`);
+    console.log(`[EMAIL-SERVICE] Checking for pending/failed invitations for Event: ${eventId}`);
 
-    // 1. Fetch pending invitations with student and event details
+    // 1. Fetch deliverable invitations with student/guest and event details.
+    // FAILED is included so invitations are not permanently stuck after a
+    // temporary SMTP/configuration problem.
     // We join event_participants to get the user_id (student_id)
     const query = `
       SELECT *
@@ -44,7 +46,7 @@ const InvitationEmailService = {
         LEFT JOIN seats se ON i.seat_id = se.id
         WHERE i.event_id = $1
       ) pending
-      WHERE comm_status = 'PENDING'
+      WHERE COALESCE(comm_status, 'PENDING') IN ('PENDING', 'FAILED')
         AND email IS NOT NULL
         AND (max_capacity IS NULL OR capacity_position <= max_capacity)
     `;
@@ -64,7 +66,7 @@ const InvitationEmailService = {
             AND e.max_capacity IS NOT NULL
         ) ranked
         WHERE overflow_i.id = ranked.id
-          AND overflow_i.comm_status = 'PENDING'
+          AND COALESCE(overflow_i.comm_status, 'PENDING') IN ('PENDING', 'FAILED')
           AND ranked.capacity_position > ranked.max_capacity
       `, [eventId]);
 

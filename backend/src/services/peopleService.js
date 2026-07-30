@@ -57,32 +57,40 @@ const PeopleService = {
     try {
       const generation = await InvitationService.autoGenerateForEvent(eventId);
 
-      setImmediate(() => {
-        InvitationEmailService.sendInvitations(eventId).catch(err => {
-          console.error(`[${logPrefix}-BG] Email dispatch failed:`, err);
-        });
-      });
+      const sent = await InvitationEmailService.sendInvitations(eventId);
 
-      return generation;
+      return {
+        ...generation,
+        emailsSent: sent
+      };
     } catch (invErr) {
       console.error(`[${logPrefix}] Invitation workflow failed:`, invErr);
       return {
         count: 0,
         blocked: 0,
+        emailsSent: 0,
         message: invErr.message || 'Invitation workflow failed.'
       };
     }
   },
 
-  async importByType({ eventId, typeId, typeName, tableName, mapping, dataOrPath, confirmCapacity = false, isPath = true }) {
+  async importByType({ eventId, typeId, typeName, tableName, mapping, dataOrPath, confirmCapacity = false, isPath = true, dispatchInvitations = false }) {
     const typeMeta = await this._getPeopleTypeMeta({ typeId, typeName, tableName });
     const strategy = await this._getTypeStrategy(typeMeta);
 
     if (strategy === 'student') {
-      return await this.importStudents(eventId, mapping, dataOrPath, confirmCapacity, isPath, typeMeta.id);
+      const result = await this.importStudents(eventId, mapping, dataOrPath, confirmCapacity, isPath, typeMeta.id);
+      if (dispatchInvitations && result.status !== 'capacity_exceeded' && (result.addedToEvent || 0) > 0) {
+        result.invitations = await this._generateAndQueueInvitationEmails(eventId, 'UPLOAD-IMPORT');
+      }
+      return result;
     }
     if (strategy === 'guest') {
-      return await this.importGuests(eventId, mapping, dataOrPath, confirmCapacity, isPath, typeMeta.id);
+      const result = await this.importGuests(eventId, mapping, dataOrPath, confirmCapacity, isPath, typeMeta.id);
+      if (dispatchInvitations && result.status !== 'capacity_exceeded' && (result.addedToEvent || 0) > 0) {
+        result.invitations = await this._generateAndQueueInvitationEmails(eventId, 'UPLOAD-IMPORT');
+      }
+      return result;
     }
 
     if (!isPath) {

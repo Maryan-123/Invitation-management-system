@@ -58,7 +58,7 @@ const StatusNotice = ({ isEligible, reason }) => (
 
 const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
   const [formData, setFormData] = useState({
-    receiver_type: 'Family',
+    receiver_type: '',
     receiver_name: '',
     relationship: ''
   });
@@ -69,11 +69,7 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
 
   const submit = async (event) => {
     event.preventDefault();
-    // Validate required fields (trim whitespace)
-    if (!formData.receiver_type?.trim() || !formData.receiver_name?.trim() || !formData.relationship?.trim()) {
-      setError('All fields (receiver type, name, relationship) are required.');
-      return;
-    }
+
     try {
       setSaving(true);
       setError('');

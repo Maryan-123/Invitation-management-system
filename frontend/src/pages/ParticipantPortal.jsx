@@ -355,9 +355,9 @@ const ParticipantPortal = () => {
                         <div key={item.id || item.eventparticipant_id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
                           <p className="text-sm font-black text-zinc-900 dark:text-white">{item.full_name || item.invitation_type || 'Invitation'}</p>
                           <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mt-1">{item.invitation_type || 'Participant'}</p>
-                          <p className="text-xs font-bold text-zinc-500 mt-2">Seat: {item.seat_number || item.seat_group || 'Not assigned yet'}</p>
+                          <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mt-2">Seat: {item.seat_number || item.seat_group || 'Not assigned yet'}</p>
                           {item.qr_code && (
-                            <img src={item.qr_code} alt={`${item.full_name || 'Invitation'} QR code`} className="mt-4 w-28 h-28 object-contain bg-white rounded-lg border border-zinc-200 p-2" />
+                            <img src={item.qr_code} alt={`${item.full_name || 'Invitation'} QR code`} className={`mt-4 ${relatedInvitations.length === 1 ? 'w-48 h-48' : 'w-28 h-28'} object-contain bg-white rounded-lg border border-zinc-200 p-2`} />
                           )}
                         </div>
                       ))}

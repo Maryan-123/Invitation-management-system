@@ -58,7 +58,7 @@ const StatusNotice = ({ isEligible, reason }) => (
 
 const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
   const [formData, setFormData] = useState({
-    receiver_type: '',
+    receiver_type: 'Family',
     receiver_name: '',
     relationship: ''
   });

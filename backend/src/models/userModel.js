@@ -207,7 +207,7 @@ const UserModel = {
         params.push(role_id);
         paramIndex++;
       } else if (hasRoleText) {
-        query += ` AND u.role = $${paramIndex}`;
+        query += ` AND u.role ILIKE $${paramIndex}`;
         params.push(role_id);
         paramIndex++;
       } else if (hasRoleId) {

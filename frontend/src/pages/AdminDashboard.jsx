@@ -10,11 +10,31 @@ import {
   ClipboardList,
   Clock,
   Send,
-  Star,
   Users,
   TrendingUp,
   Zap,
+  PieChart as PieChartIcon,
+  BarChart3,
+  LineChart as LineChartIcon,
+  Mail,
+  FileCheck,
+  Layers
 } from 'lucide-react';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer
+} from 'recharts';
 import AdminHeader from '../components/AdminHeader';
 import { dashboardService } from '../services/api';
 
@@ -58,11 +78,14 @@ const StatCard = ({ label, value, icon: Icon, helper, accent = 'blue' }) => (
   </div>
 );
 
+const PIE_COLORS = ['#4F46E5', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6'];
+
 /* ─── Main Component ─────────────────────────────────────────────────────── */
 const AdminDashboard = ({ user, setIsSidebarOpen }) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedEventId, setSelectedEventId] = useState('ALL');
 
   useEffect(() => {
     let isMounted = true;
@@ -84,7 +107,42 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
 
   const metrics = data?.metrics || {};
   const summary = data?.summary || {};
+  const analytics = data?.analytics || {};
   const recentActivities = data?.recent_activity || [];
+
+  const eventInvitationStats = analytics.event_invitation_stats || [];
+
+  // Determine cards data for selected event dropdown
+  let selectedStats = {
+    generated: metrics.total_invitations_sent || 0,
+    sent: metrics.total_invitations_sent || 0,
+    left: 'N/A'
+  };
+
+  if (selectedEventId !== 'ALL') {
+    const found = eventInvitationStats.find(e => String(e.id) === String(selectedEventId));
+    if (found) {
+      selectedStats = {
+        generated: found.generated_invitations ?? 0,
+        sent: found.sent_invitations ?? 0,
+        left: found.invitations_left !== null ? found.invitations_left : 'Unlimited'
+      };
+    }
+  } else {
+    // Total across all events
+    const totalGen = eventInvitationStats.reduce((acc, curr) => acc + (curr.generated_invitations || 0), 0);
+    const totalSent = eventInvitationStats.reduce((acc, curr) => acc + (curr.sent_invitations || 0), 0);
+    const hasNullCapacity = eventInvitationStats.some(e => e.max_capacity === null);
+    const totalLeft = hasNullCapacity
+      ? 'Unlimited'
+      : eventInvitationStats.reduce((acc, curr) => acc + (curr.invitations_left || 0), 0);
+
+    selectedStats = {
+      generated: totalGen || metrics.total_invitations_sent || 0,
+      sent: totalSent || metrics.total_invitations_sent || 0,
+      left: totalLeft
+    };
+  }
 
   if (loading) {
     return (
@@ -97,6 +155,27 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
       </div>
     );
   }
+
+  const pieData = (analytics.participant_type_distribution || []).map(item => ({
+    name: item.type_name,
+    value: Number(item.count || 0)
+  }));
+
+  const barData = (analytics.attendance_per_event || []).map(item => ({
+    name: item.event_name,
+    Attended: Number(item.attended || 0),
+    Invitations: Number(item.invitations || 0)
+  }));
+
+  const lineData = (analytics.daily_checkins && analytics.daily_checkins.length > 0)
+    ? analytics.daily_checkins.map(item => ({
+        date: new Date(item.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        Checkins: Number(item.checkins || 0)
+      }))
+    : (analytics.invitation_request_trends || []).map(item => ({
+        date: new Date(item.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        Requests: Number(item.requests || 0)
+      }));
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 p-5 md:p-8 space-y-6">
@@ -117,10 +196,9 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
         </div>
       )}
 
-      {/* ── Key Metrics: 1 hero + 5 supporting ── */}
+      {/* ── Key Metrics: 1 hero + 4 supporting ── */}
       <section>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {/* Hero — most important metric */}
           <div className="col-span-2 sm:col-span-1 lg:col-span-2">
             <HeroStatCard
               label="Active Events"
@@ -129,12 +207,188 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
               helper="Currently running ceremonies"
             />
           </div>
-          {/* Supporting cards */}
           <StatCard label="Graduates" value={metrics.graduates} icon={Award} helper="Registered" accent="blue" />
           <StatCard label="Guests" value={metrics.guests} icon={Users} helper="Registered" accent="blue" />
           <StatCard label="Checked In" value={metrics.total_attended} icon={CheckCircle} helper="Present today" accent="green" />
           <StatCard label="Finished Events" value={metrics.finished_events} icon={Clock} helper="Completed" accent="blue" />
         </div>
+      </section>
+
+      {/* ── Invitation Breakdown Section (Event Dropdown & Cards) ── */}
+      <section className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
+          <div>
+            <h2 className="text-lg font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+              <Mail className="text-primary" size={20} />
+              <span>Invitation Analytics & Capacity</span>
+            </h2>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Select an event to view generated, sent, and remaining invitation capacity.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider whitespace-nowrap">Select Event:</label>
+            <select
+              value={selectedEventId}
+              onChange={e => setSelectedEventId(e.target.value)}
+              className="px-4 py-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+            >
+              <option value="ALL">All Events (Total)</option>
+              {eventInvitationStats.map(event => (
+                <option key={event.id} value={event.id}>
+                  {event.event_name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* 3 Invitation Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Generated */}
+          <div className="p-5 rounded-xl bg-gradient-to-br from-indigo-50/50 to-blue-50/30 dark:from-indigo-950/20 dark:to-blue-950/10 border border-indigo-100 dark:border-indigo-900/40 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">Invitations Generated</p>
+              <p className="text-3xl font-black text-zinc-900 dark:text-white mt-1">
+                {typeof selectedStats.generated === 'number' ? selectedStats.generated.toLocaleString() : selectedStats.generated}
+              </p>
+              <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold mt-1">Total created for event</p>
+            </div>
+            <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+              <FileCheck size={24} />
+            </div>
+          </div>
+
+          {/* Sent */}
+          <div className="p-5 rounded-xl bg-gradient-to-br from-emerald-50/50 to-teal-50/30 dark:from-emerald-950/20 dark:to-teal-950/10 border border-emerald-100 dark:border-emerald-900/40 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Invitations Sent</p>
+              <p className="text-3xl font-black text-zinc-900 dark:text-white mt-1">
+                {typeof selectedStats.sent === 'number' ? selectedStats.sent.toLocaleString() : selectedStats.sent}
+              </p>
+              <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold mt-1">Delivered to participants</p>
+            </div>
+            <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <Send size={24} />
+            </div>
+          </div>
+
+          {/* Remaining Left */}
+          <div className="p-5 rounded-xl bg-gradient-to-br from-amber-50/50 to-orange-50/30 dark:from-amber-950/20 dark:to-orange-950/10 border border-amber-100 dark:border-amber-900/40 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest">Invitations Left</p>
+              <p className="text-3xl font-black text-zinc-900 dark:text-white mt-1">
+                {typeof selectedStats.left === 'number' ? selectedStats.left.toLocaleString() : selectedStats.left}
+              </p>
+              <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold mt-1">Available capacity remaining</p>
+            </div>
+            <div className="p-3 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <Layers size={24} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Charts Section: Pie Chart + Bar Chart + Line Chart ── */}
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        {/* 1. Pie Chart: Participant Type Breakdown */}
+        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3 mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                <PieChartIcon size={16} className="text-primary" />
+                <span>Participant Types</span>
+              </h3>
+              <p className="text-[11px] text-zinc-400 dark:text-zinc-500">Distribution by category</p>
+            </div>
+          </div>
+          <div className="h-64 w-full">
+            {pieData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={55}
+                    outerRadius={80}
+                    paddingAngle={4}
+                    dataKey="value"
+                  >
+                    {pieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ backgroundColor: '#18181b', borderRadius: '8px', border: 'none', color: '#fff', fontSize: '12px' }}
+                  />
+                  <Legend verticalAlign="bottom" height={36} wrapperStyle={{ fontSize: '11px', fontWeight: 'bold' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-xs text-zinc-400">No participant data available</div>
+            )}
+          </div>
+        </div>
+
+        {/* 2. Bar Chart: Attendance vs Invitations per Event */}
+        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3 mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                <BarChart3 size={16} className="text-primary" />
+                <span>Attendance per Event</span>
+              </h3>
+              <p className="text-[11px] text-zinc-400 dark:text-zinc-500">Attended vs Invitations Sent</p>
+            </div>
+          </div>
+          <div className="h-64 w-full">
+            {barData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={barData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#71717a' }} />
+                  <YAxis tick={{ fontSize: 10, fill: '#71717a' }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#18181b', borderRadius: '8px', border: 'none', color: '#fff', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 'bold' }} />
+                  <Bar dataKey="Attended" fill="#10B981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Invitations" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-xs text-zinc-400">No event data available</div>
+            )}
+          </div>
+        </div>
+
+        {/* 3. Line Chart: Check-in / Activity Trend */}
+        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3 mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                <LineChartIcon size={16} className="text-primary" />
+                <span>30-Day Activity Trends</span>
+              </h3>
+              <p className="text-[11px] text-zinc-400 dark:text-zinc-500">Daily check-ins & requests</p>
+            </div>
+          </div>
+          <div className="h-64 w-full">
+            {lineData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={lineData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#71717a' }} />
+                  <YAxis tick={{ fontSize: 10, fill: '#71717a' }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#18181b', borderRadius: '8px', border: 'none', color: '#fff', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 'bold' }} />
+                  <Line type="monotone" dataKey={lineData[0]?.Checkins !== undefined ? "Checkins" : "Requests"} stroke="#F59E0B" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-xs text-zinc-400">No trend activity logged</div>
+            )}
+          </div>
+        </div>
+
       </section>
 
       {/* ── Main Content: Stats panel + Notices ── */}
@@ -152,7 +406,7 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
             </div>
           </div>
 
-          {/* 4 inline stat cells — divided by borders, not shadows */}
+          {/* 4 inline stat cells */}
           <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-100 dark:divide-zinc-800">
             <div className="px-6 py-5">
               <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">Participants</p>
@@ -220,7 +474,7 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
       {/* ── Bottom: Activity feed + Quick actions ── */}
       <section className="grid xl:grid-cols-[1fr_300px] gap-5">
 
-        {/* Recent Activity — clean rows, no card-in-card */}
+        {/* Recent Activity — clean rows */}
         <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
           <div className="px-6 py-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Recent Activity</h2>
@@ -249,7 +503,7 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
           </div>
         </div>
 
-        {/* Quick Actions — distinct from activity, simple list */}
+        {/* Quick Actions */}
         <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
           <div className="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center gap-2">
             <Zap size={15} className="text-secondary" strokeWidth={2} />

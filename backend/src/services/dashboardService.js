@@ -8,7 +8,18 @@ const DashboardService = {
 
   async getOverview() {
     await this.ensureOptionalSchema();
-    const [metricsRes, participantTypesRes, invitationsPerEventRes, attendancePerEventRes, requestTrendsRes, recentActivityRes, extremeAttendanceRes, eventStatsRes] = await Promise.all([
+    const [
+      metricsRes,
+      participantTypesRes,
+      invitationsPerEventRes,
+      attendancePerEventRes,
+      requestTrendsRes,
+      recentActivityRes,
+      extremeAttendanceRes,
+      eventStatsRes,
+      dailyCheckinsRes,
+      eventInvitationStatsRes
+    ] = await Promise.all([
       db.query(`
         SELECT
           (SELECT COUNT(*)::int FROM event_participants ep JOIN people_types pt ON pt.id = ep.type_id WHERE pt.table_name = 'students') AS graduates,
@@ -91,6 +102,29 @@ const DashboardService = {
         GROUP BY e.id, e.event_name
         ORDER BY e.created_at DESC
         LIMIT 10
+      `),
+      db.query(`
+        SELECT DATE(scanned_at) AS date, COUNT(*)::int AS checkins
+        FROM attendance_records
+        WHERE scanned_at >= CURRENT_DATE - INTERVAL '30 days'
+        GROUP BY DATE(scanned_at)
+        ORDER BY date ASC
+      `),
+      db.query(`
+        SELECT
+          e.id,
+          e.event_name,
+          e.max_capacity,
+          COALESCE(SUM(i.quantity), 0)::int AS generated_invitations,
+          COALESCE(SUM(CASE WHEN i.comm_status = 'SENT' THEN i.quantity ELSE 0 END), 0)::int AS sent_invitations,
+          CASE
+            WHEN e.max_capacity IS NULL THEN NULL
+            ELSE GREATEST(e.max_capacity - COALESCE(SUM(i.quantity), 0), 0)::int
+          END AS invitations_left
+        FROM events e
+        LEFT JOIN invitations i ON i.event_id = e.id
+        GROUP BY e.id, e.event_name, e.max_capacity
+        ORDER BY e.event_date ASC
       `)
     ]);
 
@@ -110,7 +144,9 @@ const DashboardService = {
         invitations_per_event: invitationsPerEventRes.rows,
         attendance_per_event: attendancePerEventRes.rows,
         invitation_request_trends: requestTrendsRes.rows,
-        event_participant_counts: eventStatsRes.rows
+        event_participant_counts: eventStatsRes.rows,
+        daily_checkins: dailyCheckinsRes.rows,
+        event_invitation_stats: eventInvitationStatsRes.rows
       },
       recent_activity: recentActivityRes.rows
     };

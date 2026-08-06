@@ -479,6 +479,7 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Search</span>
               <input value={filters.search} onChange={e => setFilters(current => ({ ...current, search: e.target.value }))} placeholder="Name, username, email" className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
             </label>
+            {/*
             <label>
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Role</span>
               <select value={filters.role_id} onChange={e => setFilters(current => ({ ...current, role_id: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
@@ -486,6 +487,7 @@ const UserManagement = ({ user, setIsSidebarOpen }) => {
                 {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
               </select>
             </label>
+            */}
             <label>
               <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Status</span>
               <select value={filters.status} onChange={e => setFilters(current => ({ ...current, status: e.target.value }))} className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">

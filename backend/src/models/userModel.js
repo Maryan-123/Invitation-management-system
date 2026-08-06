@@ -201,6 +201,7 @@ const UserModel = {
       paramIndex++;
     }
 
+    /*
     if (role_id) {
       if (canJoinRoles) {
         query += ` AND u.role_id = $${paramIndex}`;
@@ -218,6 +219,7 @@ const UserModel = {
         paramIndex++;
       }
     }
+    */
 
     if (status === 'active' || status === 'inactive') {
       query += ` AND u.is_active = $${paramIndex}`;

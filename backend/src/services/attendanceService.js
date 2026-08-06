@@ -122,6 +122,7 @@ const AttendanceService = {
         e.event_name,
         e.event_date,
         e.location,
+        e.status AS event_status,
         ep.status AS participant_status,
         pt.type_name AS participant_type,
         ${loginUsernameSql} AS username,
@@ -180,6 +181,15 @@ const AttendanceService = {
     if (invitation.participant_status !== 'eligible') {
       const error = new Error('Invalid Invitation QR Code');
       error.statusCode = 400;
+      throw error;
+    }
+
+    const eventDate = new Date(invitation.event_date);
+    const currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0);
+    if (invitation.event_status === 'finished' || eventDate < currentDate) {
+      const error = new Error('Scanning is not allowed for past or finished events');
+      error.statusCode = 403;
       throw error;
     }
 

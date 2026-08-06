@@ -2,13 +2,27 @@ const db = require('../config/database');
 
 const EventModel = {
   async getAll() {
-    const query = 'SELECT * FROM events ORDER BY event_date ASC';
+    const query = `
+      SELECT id, event_name, description, location, max_capacity, created_by, updated_at, event_date,
+        CASE 
+          WHEN event_date < CURRENT_DATE AND status != 'finished' THEN 'finished'
+          ELSE status
+        END as status
+      FROM events ORDER BY event_date ASC
+    `;
     const result = await db.query(query);
     return result.rows;
   },
 
   async getById(id) {
-    const query = 'SELECT * FROM events WHERE id = $1';
+    const query = `
+      SELECT id, event_name, description, location, max_capacity, created_by, updated_at, event_date,
+        CASE 
+          WHEN event_date < CURRENT_DATE AND status != 'finished' THEN 'finished'
+          ELSE status
+        END as status
+      FROM events WHERE id = $1
+    `;
     const result = await db.query(query, [id]);
     return result.rows[0];
   },

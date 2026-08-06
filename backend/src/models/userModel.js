@@ -201,14 +201,22 @@ const UserModel = {
       paramIndex++;
     }
 
-    if (role_id && hasRoleId) {
-      query += ` AND u.role_id = $${paramIndex}`;
-      params.push(role_id);
-      paramIndex++;
-    } else if (role_id && hasRoleText) {
-      query += ` AND u.role = $${paramIndex}`;
-      params.push(role_id);
-      paramIndex++;
+    if (role_id) {
+      if (canJoinRoles) {
+        query += ` AND u.role_id = $${paramIndex}`;
+        params.push(role_id);
+        paramIndex++;
+      } else if (hasRoleText) {
+        query += ` AND u.role = $${paramIndex}`;
+        params.push(role_id);
+        paramIndex++;
+      } else if (hasRoleId) {
+        // Fallback if no roles table but has role_id column
+        // If role_id passed is a string like 'Admin', it might crash if role_id is int
+        query += ` AND u.role_id = $${paramIndex}`;
+        params.push(role_id);
+        paramIndex++;
+      }
     }
 
     if (status === 'active' || status === 'inactive') {

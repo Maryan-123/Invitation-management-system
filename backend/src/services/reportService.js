@@ -24,7 +24,9 @@ const ReportService = {
       participantsRes,
       invitationsRes,
       attendedRes,
-      notAttendedRes
+      notAttendedRes,
+      seatGroupDistributionRes,
+      hourlyCheckinsRes
     ] = await Promise.all([
       db.query(`
         WITH participant_counts AS (
@@ -226,10 +228,30 @@ const ReportService = {
         ) assigned_seat ON TRUE
         LEFT JOIN seat_groups assigned_group ON assigned_group.id = assigned_seat.seat_group_id
         LEFT JOIN attendance_records ar ON ar.event_id = ep.event_id AND ar.participant_id = ep.eventparticipant_id
-        WHERE ep.event_id = $1
-          AND ep.status = 'eligible'
-          AND ar.id IS NULL
+        WHERE ep.event_id = $1 AND ar.id IS NULL
         ORDER BY COALESCE(s.full_name, g.guest_name, ep.user_id) ASC
+      `, [eventId]),
+      db.query(`
+        SELECT
+          COALESCE(sg.name, 'General / Unassigned') AS group_name,
+          COUNT(ep.eventparticipant_id)::int AS total_assigned,
+          COUNT(ar.id)::int AS total_attended
+        FROM event_participants ep
+        LEFT JOIN seat_assignments sa ON sa.event_id = ep.event_id AND sa.eventparticipant_id = ep.eventparticipant_id
+        LEFT JOIN seat_groups sg ON sg.id = sa.seat_group_id
+        LEFT JOIN attendance_records ar ON ar.event_id = ep.event_id AND ar.participant_id = ep.eventparticipant_id
+        WHERE ep.event_id = $1
+        GROUP BY sg.id, sg.name
+        ORDER BY total_assigned DESC
+      `, [eventId]),
+      db.query(`
+        SELECT
+          TO_CHAR(scanned_at, 'YYYY-MM-DD HH24:00') AS time_slot,
+          COUNT(*)::int AS checkins
+        FROM attendance_records
+        WHERE event_id = $1
+        GROUP BY TO_CHAR(scanned_at, 'YYYY-MM-DD HH24:00')
+        ORDER BY time_slot ASC
       `, [eventId])
     ]);
 
@@ -272,6 +294,11 @@ const ReportService = {
         generated: Number(metrics.total_invitations_generated || 0),
         sent: Number(metrics.total_invitations_sent || 0),
         not_sent: Number(metrics.total_invitations_not_sent || 0)
+      },
+      charts: {
+        participant_type_pie: participantBreakdownRes.rows.map(r => ({ name: r.type_name, value: Number(r.count || 0) })),
+        seat_group_bar: seatGroupDistributionRes.rows.map(r => ({ name: r.group_name, Assigned: Number(r.total_assigned || 0), Attended: Number(r.total_attended || 0) })),
+        checkin_timeline_line: hourlyCheckinsRes.rows.map(r => ({ time: r.time_slot, Checkins: Number(r.checkins || 0) }))
       },
       lists: {
         participants: participantsRes.rows,

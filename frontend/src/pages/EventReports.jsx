@@ -11,10 +11,30 @@ import {
   Send,
   Ticket,
   UserCheck,
-  Users
+  Users,
+  PieChart as PieChartIcon,
+  BarChart3,
+  LineChart as LineChartIcon
 } from 'lucide-react';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer
+} from 'recharts';
 import AdminHeader from '../components/AdminHeader';
 import { reportService } from '../services/api';
+
+const PIE_COLORS = ['#4F46E5', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6'];
 
 const formatDateTime = (value) => {
   if (!value) return 'Not available';
@@ -202,6 +222,7 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
 
   const summary = report?.summary || {};
   const lists = report?.lists || {};
+  const charts = report?.charts || {};
   const selectedEvent = useMemo(
     () => events.find((event) => event.id === selectedEventId),
     [events, selectedEventId]
@@ -334,6 +355,108 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
             <StatCard label="Guests Attended" value={summary.total_guests_attended} icon={CheckCircle} tone="success" />
             <StatCard label="VIP Guests Attended" value={summary.total_vip_guests_attended} icon={CheckCircle} tone="success" />
             <StatCard label="Not Yet Attended" value={summary.total_not_attended} icon={Clock} tone="neutral" />
+          </section>
+
+          {/* Event Specific Charts (Pie, Bar, Line) */}
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            {/* 1. Pie Chart: Participant Type Breakdown for Event */}
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 flex flex-col justify-between shadow-sm">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3 mb-4">
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                    <PieChartIcon size={16} className="text-primary" />
+                    <span>Participant Distribution</span>
+                  </h3>
+                  <p className="text-[11px] text-zinc-400 dark:text-zinc-500">Breakdown for this event</p>
+                </div>
+              </div>
+              <div className="h-64 w-full">
+                {(charts.participant_type_pie && charts.participant_type_pie.length > 0) ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={charts.participant_type_pie}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={50}
+                        outerRadius={75}
+                        paddingAngle={4}
+                        dataKey="value"
+                      >
+                        {charts.participant_type_pie.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip contentStyle={{ backgroundColor: '#18181b', borderRadius: '8px', border: 'none', color: '#fff', fontSize: '12px' }} />
+                      <Legend verticalAlign="bottom" height={36} wrapperStyle={{ fontSize: '11px', fontWeight: 'bold' }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full flex items-center justify-center text-xs text-zinc-400 font-bold">No participant data available</div>
+                )}
+              </div>
+            </div>
+
+            {/* 2. Bar Chart: Seat Group Breakdown */}
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 flex flex-col justify-between shadow-sm">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3 mb-4">
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                    <BarChart3 size={16} className="text-primary" />
+                    <span>Seat Group Attendance</span>
+                  </h3>
+                  <p className="text-[11px] text-zinc-400 dark:text-zinc-500">Assigned vs Attended per zone</p>
+                </div>
+              </div>
+              <div className="h-64 w-full">
+                {(charts.seat_group_bar && charts.seat_group_bar.length > 0) ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={charts.seat_group_bar} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                      <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#71717a' }} />
+                      <YAxis tick={{ fontSize: 10, fill: '#71717a' }} />
+                      <Tooltip contentStyle={{ backgroundColor: '#18181b', borderRadius: '8px', border: 'none', color: '#fff', fontSize: '12px' }} />
+                      <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 'bold' }} />
+                      <Bar dataKey="Assigned" fill="#4F46E5" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="Attended" fill="#10B981" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full flex items-center justify-center text-xs text-zinc-400 font-bold">No seat group data available</div>
+                )}
+              </div>
+            </div>
+
+            {/* 3. Line Chart: Hourly Check-in Timeline */}
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 flex flex-col justify-between shadow-sm">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3 mb-4">
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                    <LineChartIcon size={16} className="text-primary" />
+                    <span>Check-in Timeline</span>
+                  </h3>
+                  <p className="text-[11px] text-zinc-400 dark:text-zinc-500">Scan volume over time</p>
+                </div>
+              </div>
+              <div className="h-64 w-full">
+                {(charts.checkin_timeline_line && charts.checkin_timeline_line.length > 0) ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={charts.checkin_timeline_line} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                      <XAxis dataKey="time" tick={{ fontSize: 9, fill: '#71717a' }} />
+                      <YAxis tick={{ fontSize: 10, fill: '#71717a' }} />
+                      <Tooltip contentStyle={{ backgroundColor: '#18181b', borderRadius: '8px', border: 'none', color: '#fff', fontSize: '12px' }} />
+                      <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 'bold' }} />
+                      <Line type="monotone" dataKey="Checkins" stroke="#F59E0B" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full flex items-center justify-center text-xs text-zinc-400 font-bold">No scan timeline records yet</div>
+                )}
+              </div>
+            </div>
+
           </section>
 
           <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm p-5">

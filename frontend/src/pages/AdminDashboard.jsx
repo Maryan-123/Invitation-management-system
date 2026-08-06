@@ -114,18 +114,22 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
 
   // Determine cards data for selected event dropdown
   let selectedStats = {
-    generated: metrics.total_invitations_sent || 0,
-    sent: metrics.total_invitations_sent || 0,
-    left: 'N/A'
+    generated: 0,
+    sent: 0,
+    left: 0,
+    capacityLeft: 'N/A'
   };
 
   if (selectedEventId !== 'ALL') {
     const found = eventInvitationStats.find(e => String(e.id) === String(selectedEventId));
     if (found) {
+      const gen = found.generated_invitations ?? 0;
+      const sent = found.sent_invitations ?? 0;
       selectedStats = {
-        generated: found.generated_invitations ?? 0,
-        sent: found.sent_invitations ?? 0,
-        left: found.invitations_left !== null ? found.invitations_left : 'Unlimited'
+        generated: gen,
+        sent: sent,
+        left: Math.max(gen - sent, 0),
+        capacityLeft: found.remaining_capacity !== null ? found.remaining_capacity : 'Unlimited'
       };
     }
   } else {
@@ -133,14 +137,18 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
     const totalGen = eventInvitationStats.reduce((acc, curr) => acc + (curr.generated_invitations || 0), 0);
     const totalSent = eventInvitationStats.reduce((acc, curr) => acc + (curr.sent_invitations || 0), 0);
     const hasNullCapacity = eventInvitationStats.some(e => e.max_capacity === null);
-    const totalLeft = hasNullCapacity
+    const totalCapLeft = hasNullCapacity
       ? 'Unlimited'
-      : eventInvitationStats.reduce((acc, curr) => acc + (curr.invitations_left || 0), 0);
+      : eventInvitationStats.reduce((acc, curr) => acc + (curr.remaining_capacity || 0), 0);
+
+    const gen = totalGen || metrics.total_invitations_sent || 0;
+    const sent = totalSent || metrics.total_invitations_sent || 0;
 
     selectedStats = {
-      generated: totalGen || metrics.total_invitations_sent || 0,
-      sent: totalSent || metrics.total_invitations_sent || 0,
-      left: totalLeft
+      generated: gen,
+      sent: sent,
+      left: Math.max(gen - sent, 0),
+      capacityLeft: totalCapLeft
     };
   }
 
@@ -271,14 +279,16 @@ const AdminDashboard = ({ user, setIsSidebarOpen }) => {
             </div>
           </div>
 
-          {/* Remaining Left */}
+          {/* Remaining Left (Unsent = Generated - Sent) */}
           <div className="p-5 rounded-xl bg-gradient-to-br from-amber-50/50 to-orange-50/30 dark:from-amber-950/20 dark:to-orange-950/10 border border-amber-100 dark:border-amber-900/40 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest">Invitations Left</p>
+              <p className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest">Invitations Left (Unsent)</p>
               <p className="text-3xl font-black text-zinc-900 dark:text-white mt-1">
                 {typeof selectedStats.left === 'number' ? selectedStats.left.toLocaleString() : selectedStats.left}
               </p>
-              <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold mt-1">Available capacity remaining</p>
+              <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-semibold mt-1">
+                Unsent (Generated - Sent) &bull; Capacity: {selectedStats.capacityLeft}
+              </p>
             </div>
             <div className="p-3 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <Layers size={24} />

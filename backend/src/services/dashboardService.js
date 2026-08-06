@@ -117,10 +117,11 @@ const DashboardService = {
           e.max_capacity,
           COALESCE(SUM(i.quantity), 0)::int AS generated_invitations,
           COALESCE(SUM(CASE WHEN i.comm_status = 'SENT' THEN i.quantity ELSE 0 END), 0)::int AS sent_invitations,
+          GREATEST(COALESCE(SUM(i.quantity), 0) - COALESCE(SUM(CASE WHEN i.comm_status = 'SENT' THEN i.quantity ELSE 0 END), 0), 0)::int AS invitations_left,
           CASE
             WHEN e.max_capacity IS NULL THEN NULL
             ELSE GREATEST(e.max_capacity - COALESCE(SUM(i.quantity), 0), 0)::int
-          END AS invitations_left
+          END AS remaining_capacity
         FROM events e
         LEFT JOIN invitations i ON i.event_id = e.id
         GROUP BY e.id, e.event_name, e.max_capacity

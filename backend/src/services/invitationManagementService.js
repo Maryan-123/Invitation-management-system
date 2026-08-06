@@ -212,6 +212,7 @@ const InvitationManagementService = {
         END AS remaining_invitations
       FROM events e
       LEFT JOIN invitations i ON i.event_id = e.id
+      WHERE e.status = 'active' AND e.event_date >= CURRENT_DATE
       GROUP BY e.id
       ORDER BY e.event_date ASC
     `);

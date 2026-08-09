@@ -17,10 +17,22 @@ const ParticipantDirectoryService = {
     return type;
   },
 
-  async listEvents(typeSlug) {
+  async listEvents(typeSlug, status = 'all') {
     const type = await this.getType(typeSlug);
-    const events = await ParticipantDirectoryModel.getEventsForType(type.id);
-    return { type, events };
+    const events = await ParticipantDirectoryModel.getEventsForType(type.id, status);
+    const db = require('../config/database');
+    const statusesRes = await db.query(`
+      SELECT DISTINCT 
+        CASE 
+          WHEN event_date < CURRENT_TIMESTAMP THEN 'finished'
+          ELSE status
+        END as status
+      FROM events
+      WHERE status IS NOT NULL AND TRIM(status) <> ''
+      ORDER BY status ASC
+    `);
+    const statuses = statusesRes.rows.map(r => r.status);
+    return { type, events, statuses };
   },
 
   async listParticipants(typeSlug, eventId, filters = {}) {

@@ -131,11 +131,15 @@ const ParticipantDirectoryModel = {
     return result.rows[0];
   },
 
-  async getEventsForType(typeId) {
+  async getEventsForType(typeId, status = 'all') {
     const hasEventEndDate = await this.hasColumn('events', 'event_end_date');
     const endDateSql = hasEventEndDate ? 'COALESCE(e.event_end_date, e.event_date)' : 'e.event_date';
-    const query = `
-      SELECT e.*
+    let query = `
+      SELECT e.*,
+        CASE 
+          WHEN e.event_date < CURRENT_TIMESTAMP THEN 'finished'
+          ELSE e.status
+        END as status
       FROM events e
       WHERE (${endDateSql})::date >= CURRENT_DATE
         AND EXISTS (
@@ -144,9 +148,20 @@ const ParticipantDirectoryModel = {
           WHERE ep.event_id = e.id
             AND ep.type_id = $1
         )
-      ORDER BY e.event_date ASC
     `;
-    const result = await db.query(query, [typeId]);
+    const params = [typeId];
+    if (status && status !== 'all') {
+      query = `
+        SELECT * FROM (${query}) computed_events
+        WHERE LOWER(status) = LOWER($2)
+        ORDER BY event_date ASC
+      `;
+      params.push(status);
+    } else {
+      query += ` ORDER BY e.event_date ASC`;
+    }
+
+    const result = await db.query(query, params);
     return result.rows;
   },
 

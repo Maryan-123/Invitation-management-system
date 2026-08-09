@@ -5,7 +5,8 @@ const ActivityLogService = require('../services/activityLogService');
 const ParticipantDirectoryController = {
   async listEvents(req, res) {
     try {
-      const data = await ParticipantDirectoryService.listEvents(req.params.typeSlug);
+      const status = req.query.status || 'all';
+      const data = await ParticipantDirectoryService.listEvents(req.params.typeSlug, status);
       return sendSuccess(res, data, 'Participant directory events retrieved successfully');
     } catch (error) {
       const statusCode = error.message.includes('not found') ? 404 : 500;

@@ -3,15 +3,24 @@ const db = require('../config/database');
 const ReportService = {
   async getEventsList(status = 'all') {
     let query = `
-      SELECT id, event_name, event_date, status, location
+      SELECT id, event_name, event_date, location,
+        CASE 
+          WHEN event_date < CURRENT_TIMESTAMP THEN 'finished'
+          ELSE status
+        END as status
       FROM events
     `;
     const params = [];
     if (status && status !== 'all') {
-      query += ` WHERE LOWER(status) = LOWER($1)`;
+      query = `
+        SELECT * FROM (${query}) computed_events
+        WHERE LOWER(status) = LOWER($1)
+        ORDER BY event_date DESC
+      `;
       params.push(status);
+    } else {
+      query += ` ORDER BY event_date DESC`;
     }
-    query += ` ORDER BY event_date DESC`;
 
     const result = await db.query(query, params);
     return result.rows;
@@ -19,7 +28,11 @@ const ReportService = {
 
   async getEventStatuses() {
     const result = await db.query(`
-      SELECT DISTINCT status
+      SELECT DISTINCT 
+        CASE 
+          WHEN event_date < CURRENT_TIMESTAMP THEN 'finished'
+          ELSE status
+        END as status
       FROM events
       WHERE status IS NOT NULL AND TRIM(status) <> ''
       ORDER BY status ASC
@@ -28,7 +41,14 @@ const ReportService = {
   },
 
   async getEventReport(eventId) {
-    const eventRes = await db.query('SELECT * FROM events WHERE id = $1', [eventId]);
+    const eventRes = await db.query(`
+      SELECT *,
+        CASE 
+          WHEN event_date < CURRENT_TIMESTAMP THEN 'finished'
+          ELSE status
+        END as status
+      FROM events WHERE id = $1
+    `, [eventId]);
     if (eventRes.rowCount === 0) {
       const error = new Error('Event not found');
       error.statusCode = 404;

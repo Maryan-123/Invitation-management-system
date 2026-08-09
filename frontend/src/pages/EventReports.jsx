@@ -360,7 +360,12 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
                 <ArrowLeft size={16} />
                 Back to event list
               </button>
-              <h1 className="text-3xl font-black text-zinc-900 dark:text-white">{summary.name || selectedEvent?.event_name}</h1>
+              <div className="flex items-center gap-3 flex-wrap">
+                <h1 className="text-3xl font-black text-zinc-900 dark:text-white">{summary.name || selectedEvent?.event_name}</h1>
+                <span className="px-3 py-1 text-xs font-black uppercase tracking-wider rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700">
+                  {report?.event?.status || selectedEvent?.status || 'N/A'}
+                </span>
+              </div>
               <p className="mt-2 text-sm font-bold text-zinc-500 dark:text-zinc-400">
                 <Calendar size={14} className="inline mr-2" />
                 {formatDateTime(summary.date || selectedEvent?.event_date)} · {summary.location || selectedEvent?.location || 'Location not available'}

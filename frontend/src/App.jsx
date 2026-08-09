@@ -17,6 +17,7 @@ import ParticipantLists from './pages/ParticipantLists';
 import ParticipantDirectory from './pages/ParticipantDirectory';
 import SentInvitations from './pages/SentInvitations';
 import InvitationRequests from './pages/InvitationRequests';
+import ParticipantInvitationSummary from './pages/ParticipantInvitationSummary';
 import AttendancePortal from './pages/AttendancePortal';
 import UserManagement from './pages/UserManagement';
 import EventReports from './pages/EventReports';
@@ -123,6 +124,16 @@ function App() {
               <ProtectedRoute allowedRoles={['Admin']}>
                 <AdminLayout>
                   <InvitationRequests />
+                </AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/invitations/summary" 
+            element={
+              <ProtectedRoute allowedRoles={['Admin']}>
+                <AdminLayout>
+                  <ParticipantInvitationSummary />
                 </AdminLayout>
               </ProtectedRoute>
             } 

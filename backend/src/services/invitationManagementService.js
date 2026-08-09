@@ -67,7 +67,8 @@ const InvitationManagementService = {
         e.id,
         e.event_name,
         e.max_capacity,
-        COALESCE(SUM(i.quantity), 0)::int AS total_generated_invitations
+        COALESCE(SUM(i.quantity), 0)::int AS total_generated_invitations,
+        COALESCE(SUM(i.quantity) FILTER (WHERE i.comm_status = 'SENT'), 0)::int AS total_sent_invitations
       FROM events e
       LEFT JOIN invitations i ON i.event_id = e.id
       WHERE e.id = $1
@@ -80,10 +81,11 @@ const InvitationManagementService = {
 
     const maxCapacity = event.max_capacity == null ? null : Number(event.max_capacity);
     const generated = Number(event.total_generated_invitations || 0);
+    const sent = Number(event.total_sent_invitations || 0);
     return {
       max_capacity: maxCapacity,
       total_generated_invitations: generated,
-      total_sent_invitations: generated,
+      total_sent_invitations: sent,
       remaining_invitations: maxCapacity == null ? null : Math.max(maxCapacity - generated, 0)
     };
   },

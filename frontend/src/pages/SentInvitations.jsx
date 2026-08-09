@@ -118,14 +118,34 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
 
       {selectedEventId && (
         <section className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden">
-          <div className="px-6 md:px-8 py-7 border-b border-zinc-100 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-black text-zinc-900 dark:text-white">{selectedEvent?.event_name || 'Event Invitations'}</h2>
-              <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.2em] mt-2">
-                Remaining: {capacity?.remaining_invitations ?? 'Unlimited'} / Capacity: {capacity?.max_capacity ?? 'Unlimited'}
-              </p>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full">
+              <div>
+                <h2 className="text-2xl font-black text-zinc-900 dark:text-white">{selectedEvent?.event_name || 'Event Invitations'}</h2>
+                <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.2em] mt-2">
+                  {selectedEvent ? `${formatDate(selectedEvent.event_date)} / ${selectedEvent.location}` : ''}
+                </p>
+              </div>
+              {capacity && (
+                <div className="flex gap-3 flex-wrap">
+                  <div className="px-4 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+                    <p className="text-[9px] font-black uppercase text-zinc-400">Total Generated</p>
+                    <p className="text-lg font-black text-primary">{capacity.total_generated_invitations ?? 0}</p>
+                  </div>
+                  <div className="px-4 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+                    <p className="text-[9px] font-black uppercase text-zinc-400">Total Sent</p>
+                    <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">{capacity.total_sent_invitations ?? 0}</p>
+                  </div>
+                  <div className="px-4 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+                    <p className="text-[9px] font-black uppercase text-zinc-400">Remaining Capacity</p>
+                    <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">{capacity.remaining_invitations ?? 'Unlimited'}</p>
+                  </div>
+                  <div className="px-4 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+                    <p className="text-[9px] font-black uppercase text-zinc-400">Max Capacity</p>
+                    <p className="text-lg font-black text-zinc-800 dark:text-zinc-200">{capacity.max_capacity ?? 'Unlimited'}</p>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
 
           {loadingParticipants ? (
             <div className="py-20 text-center text-sm font-black text-zinc-400 uppercase tracking-widest">Loading invitations</div>

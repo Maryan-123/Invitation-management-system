@@ -488,7 +488,8 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
           <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.2em] mt-2">Assigned participants are loaded</p>
         </div>
 
-        <div className="p-6 md:p-8 grid gap-4 md:grid-cols-3">
+        <div className="p-6 md:p-8">
+          {/* 
           <div>
             <label className="block text-[10px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-2">
               Filter by Status (DB)
@@ -506,24 +507,20 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
               ))}
             </select>
           </div>
-          <div className="md:col-span-2">
-            <label className="block text-[10px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-2">
-              Select Event ({events.length} found)
-            </label>
-            <select
-              value={selectedEventId}
-              onChange={(event) => setSelectedEventId(event.target.value)}
-              disabled={loadingEvents}
-              className="w-full px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
-            >
-              <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
-              {events.map(event => (
-                <option key={event.id} value={event.id}>
-                  {event.event_name} - {formatDate(event.event_date)} ({event.status || 'N/A'})
-                </option>
-              ))}
-            </select>
-          </div>
+          */}
+          <select
+            value={selectedEventId}
+            onChange={(event) => setSelectedEventId(event.target.value)}
+            disabled={loadingEvents}
+            className="w-full max-w-2xl px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
+          >
+            <option value="">{loadingEvents ? 'Loading events...' : 'Select an event'}</option>
+            {events.map(event => (
+              <option key={event.id} value={event.id}>
+                {event.event_name} - {formatDate(event.event_date)} ({event.status || 'N/A'})
+              </option>
+            ))}
+          </select>
         </div>
       </section>
 

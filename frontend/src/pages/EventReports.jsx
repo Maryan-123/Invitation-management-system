@@ -164,6 +164,8 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
   const [events, setEvents] = useState([]);
   const [eventSummaries, setEventSummaries] = useState([]);
   const [selectedEventId, setSelectedEventId] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [availableStatuses, setAvailableStatuses] = useState([]);
   const [report, setReport] = useState(null);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [loadingReport, setLoadingReport] = useState(false);
@@ -173,36 +175,40 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
 
   useEffect(() => {
     const loadEvents = async () => {
-        try {
-          setLoadingEvents(true);
-          setError('');
-          const data = await reportService.getEvents();
-          const eventsData = data || [];
-          setEvents(eventsData);
-          // Fetch summary for each event
-          const reports = await Promise.all(eventsData.map((e) =>
-            reportService.getEventReport(e.id).catch(() => null)
-          ));
-          const summaries = eventsData.map((e, idx) => {
-            const summary = reports[idx]?.summary || {};
-            return {
-              id: e.id,
-              name: e.event_name,
-              date: e.event_date,
-              total_guests_attended: summary.total_guests_attended ?? 0,
-              total_graduates_attended: summary.total_graduates_attended ?? 0,
-              total_vip_guests_attended: summary.total_vip_guests_attended ?? 0,
-            };
-          });
-          setEventSummaries(summaries);
-        } catch (err) {
-          setError(err.message || err.error || 'Failed to load events list');
-        } finally {
-          setLoadingEvents(false);
+      try {
+        setLoadingEvents(true);
+        setError('');
+        const response = await reportService.getEvents(statusFilter);
+        const eventsData = response.data || [];
+        if (response.statuses && response.statuses.length > 0) {
+          setAvailableStatuses(response.statuses);
         }
-      };
-      loadEvents();
-  }, []);
+        setEvents(eventsData);
+        // Fetch summary for each event
+        const reports = await Promise.all(eventsData.map((e) =>
+          reportService.getEventReport(e.id).catch(() => null)
+        ));
+        const summaries = eventsData.map((e, idx) => {
+          const summary = reports[idx]?.summary || {};
+          return {
+            id: e.id,
+            name: e.event_name,
+            date: e.event_date,
+            status: e.status,
+            total_guests_attended: summary.total_guests_attended ?? 0,
+            total_graduates_attended: summary.total_graduates_attended ?? 0,
+            total_vip_guests_attended: summary.total_vip_guests_attended ?? 0,
+          };
+        });
+        setEventSummaries(summaries);
+      } catch (err) {
+        setError(err.message || err.error || 'Failed to load events list');
+      } finally {
+        setLoadingEvents(false);
+      }
+    };
+    loadEvents();
+  }, [statusFilter]);
 
   const loadReport = async (eventId) => {
     if (!eventId) return;
@@ -293,20 +299,42 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
             </div>
             <Search size={18} className="text-zinc-400" />
           </div>
-          <div className="p-6">
-            <select
-              value={selectedEventId}
-              onChange={(event) => loadReport(event.target.value)}
-              disabled={loadingEvents}
-              className="w-full max-w-3xl px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
-            >
-              <option value="">{loadingEvents ? 'Loading events...' : 'Choose an event'}</option>
-              {events.map((event) => (
-                <option key={event.id} value={event.id}>
-                  {event.event_name} - {formatDateTime(event.event_date)}
-                </option>
-              ))}
-            </select>
+          <div className="p-6 grid gap-4 md:grid-cols-3">
+            <div>
+              <label className="block text-[10px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-2">
+                Filter by Status (DB)
+              </label>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none capitalize"
+              >
+                <option value="all">All Statuses (Default)</option>
+                {availableStatuses.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-[10px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-2">
+                Select Event ({events.length} found)
+              </label>
+              <select
+                value={selectedEventId}
+                onChange={(event) => loadReport(event.target.value)}
+                disabled={loadingEvents}
+                className="w-full px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
+              >
+                <option value="">{loadingEvents ? 'Loading events...' : 'Choose an event'}</option>
+                {events.map((event) => (
+                  <option key={event.id} value={event.id}>
+                    {event.event_name} - {formatDateTime(event.event_date)} ({event.status || 'N/A'})
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </section>
       )}

@@ -1,13 +1,30 @@
 const db = require('../config/database');
 
 const ReportService = {
-  async getEventsList() {
-    const result = await db.query(`
+  async getEventsList(status = 'all') {
+    let query = `
       SELECT id, event_name, event_date, status, location
       FROM events
-      ORDER BY event_date DESC
-    `);
+    `;
+    const params = [];
+    if (status && status !== 'all') {
+      query += ` WHERE LOWER(status) = LOWER($1)`;
+      params.push(status);
+    }
+    query += ` ORDER BY event_date DESC`;
+
+    const result = await db.query(query, params);
     return result.rows;
+  },
+
+  async getEventStatuses() {
+    const result = await db.query(`
+      SELECT DISTINCT status
+      FROM events
+      WHERE status IS NOT NULL AND TRIM(status) <> ''
+      ORDER BY status ASC
+    `);
+    return result.rows.map(r => r.status);
   },
 
   async getEventReport(eventId) {

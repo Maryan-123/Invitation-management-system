@@ -297,10 +297,13 @@ export const dashboardService = {
 };
 
 export const reportService = {
-  getEvents: async () => {
+  getEvents: async (status = 'all') => {
     try {
-      const response = await api.get('/reports/events');
-      return response.data.data;
+      const response = await api.get('/reports/events', { params: { status } });
+      return {
+        data: response.data.data,
+        statuses: response.data.statuses || []
+      };
     } catch (error) {
       throw error.response?.data || error.message;
     }

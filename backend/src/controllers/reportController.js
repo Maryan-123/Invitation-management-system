@@ -3,8 +3,16 @@ const ReportService = require('../services/reportService');
 const ReportController = {
   async listEvents(req, res) {
     try {
-      const events = await ReportService.getEventsList();
-      res.json({ status: 'success', data: events });
+      const status = req.query.status || 'all';
+      const [events, statuses] = await Promise.all([
+        ReportService.getEventsList(status),
+        ReportService.getEventStatuses()
+      ]);
+      res.json({
+        status: 'success',
+        data: events,
+        statuses: statuses
+      });
     } catch (error) {
       res.status(500).json({ status: 'error', message: error.message });
     }

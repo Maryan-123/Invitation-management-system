@@ -17,7 +17,8 @@ const ParticipantDirectoryController = {
   async listParticipants(req, res) {
     try {
       const data = await ParticipantDirectoryService.listParticipants(req.params.typeSlug, req.params.eventId, {
-        search: req.query.search
+        search: req.query.search,
+        status: req.query.status
       });
       return sendSuccess(res, data, 'Participants retrieved successfully');
     } catch (error) {

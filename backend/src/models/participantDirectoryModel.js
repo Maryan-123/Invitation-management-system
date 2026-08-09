@@ -153,8 +153,8 @@ const ParticipantDirectoryModel = {
     if (status && status !== 'all') {
       query = `
         SELECT * FROM (${query}) computed_events
-        WHERE LOWER(status) = LOWER($2)
-        ORDER BY event_date ASC
+        WHERE LOWER(computed_events.status) = LOWER($2)
+        ORDER BY computed_events.event_date ASC
       `;
       params.push(status);
     } else {
@@ -183,6 +183,11 @@ const ParticipantDirectoryModel = {
   async getParticipants(eventId, typeId, filters = {}) {
     const params = [eventId, typeId];
     const searchSql = buildSearchFilter(filters.search, params);
+    let statusSql = '';
+    if (filters.status && filters.status !== 'all') {
+      params.push(filters.status);
+      statusSql = ` AND ep.status = $${params.length}`;
+    }
     const query = `
       SELECT
         ep.eventparticipant_id,
@@ -210,6 +215,7 @@ const ParticipantDirectoryModel = {
       LEFT JOIN users u ON u.username = (${loginUsernameSql})
       WHERE ep.event_id = $1
         AND ep.type_id = $2
+        ${statusSql}
         ${searchSql}
       ORDER BY COALESCE(s.full_name, g.guest_name, ep.user_id) ASC
     `;

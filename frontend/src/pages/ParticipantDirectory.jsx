@@ -399,6 +399,8 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
     };
   }, [typeSlug, statusFilter]);
 
+  const [participantStatus, setParticipantStatus] = useState('all');
+
   useEffect(() => {
     if (!selectedEventId) {
       setParticipants([]);
@@ -411,7 +413,8 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
         setLoadingParticipants(true);
         setError('');
         const data = await participantDirectoryService.getParticipants(typeSlug, selectedEventId, {
-          search: debouncedSearch
+          search: debouncedSearch,
+          status: participantStatus
         });
         if (!isMounted) return;
         setTypeMeta(data.type);
@@ -427,7 +430,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
     return () => {
       isMounted = false;
     };
-  }, [typeSlug, selectedEventId, debouncedSearch, refreshKey]);
+  }, [typeSlug, selectedEventId, debouncedSearch, participantStatus, refreshKey]);
 
   useEffect(() => {
     if (!successMessage) return undefined;

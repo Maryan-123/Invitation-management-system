@@ -267,7 +267,16 @@ const InvitationManagementService = {
         pt.type_name AS role,
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
         COALESCE(s.email, g.email) AS email,
-        COALESCE(SUM(i.quantity), 0)::int AS total_invitations_generated,
+        COALESCE((
+          SELECT SUM(i.quantity)::int
+          FROM invitations i
+          LEFT JOIN invitation_requests req ON req.approved_eventparticipant_id = i.eventparticipant_id AND req.event_id = i.event_id
+          WHERE i.event_id = ep.event_id
+            AND (
+              i.eventparticipant_id = ep.eventparticipant_id
+              OR req.requester_eventparticipant_id = ep.eventparticipant_id
+            )
+        ), 0) AS total_invitations_generated,
         COALESCE((
           SELECT COUNT(*)::int
           FROM invitation_requests req
@@ -404,8 +413,12 @@ const InvitationManagementService = {
         COALESCE((
           SELECT SUM(i.quantity)::int
           FROM invitations i
+          LEFT JOIN invitation_requests req ON req.approved_eventparticipant_id = i.eventparticipant_id AND req.event_id = i.event_id
           WHERE i.event_id = r.event_id
-            AND i.eventparticipant_id = r.requester_eventparticipant_id
+            AND (
+              i.eventparticipant_id = r.requester_eventparticipant_id
+              OR req.requester_eventparticipant_id = r.requester_eventparticipant_id
+            )
         ), 0) AS generated_invitations_count,
         COALESCE((
           SELECT COUNT(*)::int

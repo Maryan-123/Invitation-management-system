@@ -558,16 +558,32 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
             </div>
           ) : (
             <>
-            <div className="px-6 md:px-8 py-5 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/20">
-              <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">
-                Search
-              </label>
-              <input
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Name, Student ID / User ID, or email"
-                className="w-full max-w-2xl px-5 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
-              />
+            <div className="px-6 md:px-8 py-5 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/20 grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                  Search
+                </label>
+                <input
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  placeholder="Name, Student ID / User ID, or email"
+                  className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                  Eligibility Status (DB)
+                </label>
+                <select
+                  value={participantStatus}
+                  onChange={(e) => setParticipantStatus(e.target.value)}
+                  className="w-full px-5 py-3.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all"
+                >
+                  <option value="all">All (Eligible & Rejected)</option>
+                  <option value="eligible">Eligible</option>
+                  <option value="rejected">Not Eligible / Rejected</option>
+                </select>
+              </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">

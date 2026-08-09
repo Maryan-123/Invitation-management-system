@@ -382,6 +382,9 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
             <StatCard label="Total Invitations" value={summary.total_invitations} icon={Ticket} tone="primary" />
             <StatCard label="Total Attended" value={summary.total_attended} icon={UserCheck} tone="success" />
             <StatCard label="Not Attended" value={summary.total_not_attended} icon={Clock} tone="neutral" />
+            <StatCard label="Graduates Attended" value={summary.total_graduates_attended} icon={Award} tone="success" />
+            <StatCard label="Guests Attended" value={summary.total_guests_attended} icon={CheckCircle} tone="success" />
+            <StatCard label="VIP Guests Attended" value={summary.total_vip_guests_attended} icon={CheckCircle} tone="success" />
           </section>
 
           {/* Event Specific Charts (Pie, Bar, Line) */}

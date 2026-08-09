@@ -268,6 +268,12 @@ const InvitationManagementService = {
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
         COALESCE(s.email, g.email) AS email,
         COALESCE(SUM(i.quantity), 0)::int AS total_invitations_generated,
+        COALESCE((
+          SELECT COUNT(*)::int
+          FROM invitation_requests req
+          WHERE req.event_id = ep.event_id
+            AND req.requester_eventparticipant_id = ep.eventparticipant_id
+        ), 0) AS total_invitations_requested,
         COUNT(i.id)::int AS total_invitation_cards,
         COALESCE(SUM(i.quantity) FILTER (WHERE i.comm_status = 'SENT'), 0)::int AS total_invitations_sent,
         COALESCE(SUM(i.quantity) FILTER (WHERE COALESCE(i.comm_status, 'PENDING') <> 'SENT'), 0)::int AS total_invitations_pending
@@ -277,7 +283,7 @@ const InvitationManagementService = {
       LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
       LEFT JOIN invitations i ON i.eventparticipant_id = ep.eventparticipant_id AND i.event_id = ep.event_id
       WHERE ep.event_id = $1
-      GROUP BY ep.eventparticipant_id, pt.table_name, pt.type_name, ep.user_id, ep.guest_ref_id, s.full_name, g.guest_name, s.email, g.email
+      GROUP BY ep.eventparticipant_id, ep.event_id, pt.table_name, pt.type_name, ep.user_id, ep.guest_ref_id, s.full_name, g.guest_name, s.email, g.email
       ORDER BY COALESCE(s.full_name, g.guest_name, ep.user_id) ASC
     `, [eventId]);
 
@@ -400,7 +406,13 @@ const InvitationManagementService = {
           FROM invitations i
           WHERE i.event_id = r.event_id
             AND i.eventparticipant_id = r.requester_eventparticipant_id
-        ), 0) AS generated_invitations_count
+        ), 0) AS generated_invitations_count,
+        COALESCE((
+          SELECT COUNT(*)::int
+          FROM invitation_requests req
+          WHERE req.event_id = r.event_id
+            AND req.requester_eventparticipant_id = r.requester_eventparticipant_id
+        ), 0) AS requested_invitations_count
       FROM invitation_requests r
       JOIN events e ON e.id = r.event_id
       LEFT JOIN event_participants ep ON ep.eventparticipant_id = r.requester_eventparticipant_id

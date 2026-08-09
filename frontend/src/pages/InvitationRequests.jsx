@@ -224,6 +224,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
                   <tr>
                     <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Request Sender</th>
                     <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Generated Inv.</th>
+                    <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Total Requests</th>
                     <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Requested Person</th>
                     <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Relationship</th>
                     <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Request Date</th>
@@ -234,7 +235,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
                 <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {requests.length === 0 ? (
                     <tr>
-                      <td colSpan="7" className="py-20 text-center text-sm text-zinc-400">
+                      <td colSpan="8" className="py-20 text-center text-sm text-zinc-400">
                         <p className="font-semibold text-base mb-1">No invitation requests found.</p>
                         <p className="text-xs opacity-80">There are no pending invitation requests for this ceremony.</p>
                       </td>
@@ -245,6 +246,11 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
                       <td className="px-6 py-5 text-sm font-bold text-zinc-900 dark:text-white">
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-primary/10 text-primary border border-primary/20">
                           {request.generated_invitations_count ?? 0}
+                        </span>
+                      </td>
+                      <td className="px-6 py-5 text-sm font-bold text-zinc-900 dark:text-white">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                          {request.requested_invitations_count ?? 0}
                         </span>
                       </td>
                       <td className="px-6 py-5 text-sm font-bold text-zinc-500">{request.receiver_name}</td>

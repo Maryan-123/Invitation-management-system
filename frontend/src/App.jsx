@@ -8,7 +8,6 @@ import AdminLayout from './layouts/AdminLayout';
 import EventManagement from './pages/EventManagement';
 import GuestDashboard from './pages/GuestDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
-
 import ManageSeats from './pages/ManageSeats';
 import SeatAssignment from './pages/SeatAssignment';
 import AssignedSeatGroups from './pages/AssignedSeatGroups';

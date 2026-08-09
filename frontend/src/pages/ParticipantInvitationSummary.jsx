@@ -134,7 +134,11 @@ const ParticipantInvitationSummary = ({ user, setIsSidebarOpen }) => {
               <div className="flex gap-3 flex-wrap">
                 <div className="px-4 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-[9px] font-black uppercase text-zinc-400">Total Generated</p>
-                  <p className="text-lg font-black text-primary">{capacity.used_capacity || 0}</p>
+                  <p className="text-lg font-black text-primary">{capacity.total_generated_invitations ?? 0}</p>
+                </div>
+                <div className="px-4 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+                  <p className="text-[9px] font-black uppercase text-zinc-400">Remaining Capacity</p>
+                  <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">{capacity.remaining_invitations ?? 'Unlimited'}</p>
                 </div>
                 <div className="px-4 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-[9px] font-black uppercase text-zinc-400">Max Capacity</p>
@@ -166,6 +170,7 @@ const ParticipantInvitationSummary = ({ user, setIsSidebarOpen }) => {
                       <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Participant</th>
                       <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Role</th>
                       <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Generated Invitations</th>
+                      <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Requested Invitations</th>
                       <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Sent</th>
                       <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Pending / Unsent</th>
                     </tr>
@@ -173,7 +178,7 @@ const ParticipantInvitationSummary = ({ user, setIsSidebarOpen }) => {
                   <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                     {filteredParticipants.length === 0 ? (
                       <tr>
-                        <td colSpan="5" className="py-20 text-center text-sm text-zinc-400">
+                        <td colSpan="6" className="py-20 text-center text-sm text-zinc-400">
                           No participants found for this event.
                         </td>
                       </tr>
@@ -189,6 +194,11 @@ const ParticipantInvitationSummary = ({ user, setIsSidebarOpen }) => {
                         <td className="px-6 md:px-8 py-5">
                           <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-black bg-primary/10 text-primary border border-primary/20">
                             {participant.total_invitations_generated} invitations
+                          </span>
+                        </td>
+                        <td className="px-6 md:px-8 py-5">
+                          <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-black bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                            {participant.total_invitations_requested} requested
                           </span>
                         </td>
                         <td className="px-6 md:px-8 py-5 text-sm font-bold text-emerald-600 dark:text-emerald-400">

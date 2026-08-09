@@ -145,6 +145,14 @@ export const invitationService = {
       throw error.response?.data || error.message;
     }
   },
+  getParticipantInvitationSummary: async (eventId) => {
+    try {
+      const response = await api.get(`/invitations/management/events/${eventId}/participant-summary`);
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
   resendParticipantInvitation: async (eventId, eventParticipantId) => {
     try {
       const response = await api.post(`/invitations/management/events/${eventId}/participants/${eventParticipantId}/resend`);

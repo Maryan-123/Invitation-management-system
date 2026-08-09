@@ -14,6 +14,7 @@ router.get('/batches/:eventId', authMiddleware, roleMiddleware(['Admin']), Invit
 router.post('/batches', authMiddleware, roleMiddleware(['Admin']), InvitationController.createBatch);
 router.get('/management/events', authMiddleware, roleMiddleware(['Admin']), InvitationController.getManagementEvents);
 router.get('/management/events/:eventId/sent-participants', authMiddleware, roleMiddleware(['Admin']), InvitationController.getSentParticipants);
+router.get('/management/events/:eventId/participant-summary', authMiddleware, roleMiddleware(['Admin']), InvitationController.getParticipantInvitationSummary);
 router.post('/management/events/:eventId/participants/:eventParticipantId/resend', authMiddleware, roleMiddleware(['Admin']), InvitationController.resendParticipantInvitation);
 router.get('/management/events/:eventId/requests', authMiddleware, roleMiddleware(['Admin']), InvitationController.getMoreInvitationRequests);
 router.get('/management/requests/:requestId', authMiddleware, roleMiddleware(['Admin']), InvitationController.getMoreInvitationRequestDetails);

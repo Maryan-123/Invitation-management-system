@@ -93,6 +93,7 @@ const MENU_SECTIONS = [
     hasChildren: true,
     children: [
       { title: 'Sent Invitations', path: '/admin/invitations/sent' },
+      { title: 'Participant Summary', path: '/admin/invitations/summary' },
       { title: 'Invitation Requests', path: '/admin/invitations/requests' }
     ]
   },

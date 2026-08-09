@@ -258,6 +258,35 @@ const InvitationManagementService = {
     return { capacity, participants: result.rows };
   },
 
+  async getParticipantInvitationSummary(eventId) {
+    const capacity = await this.getCapacity(eventId);
+    const result = await db.query(`
+      SELECT
+        ep.eventparticipant_id,
+        ${loginUsernameSql} AS username,
+        pt.type_name AS role,
+        COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
+        COALESCE(s.email, g.email) AS email,
+        COALESCE(SUM(i.quantity), 0)::int AS total_invitations_generated,
+        COUNT(i.id)::int AS total_invitation_cards,
+        COALESCE(SUM(i.quantity) FILTER (WHERE i.comm_status = 'SENT'), 0)::int AS total_invitations_sent,
+        COALESCE(SUM(i.quantity) FILTER (WHERE COALESCE(i.comm_status, 'PENDING') <> 'SENT'), 0)::int AS total_invitations_pending
+      FROM event_participants ep
+      JOIN people_types pt ON pt.id = ep.type_id
+      LEFT JOIN students s ON pt.table_name = 'students' AND s.student_id = ep.user_id
+      LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
+      LEFT JOIN invitations i ON i.eventparticipant_id = ep.eventparticipant_id AND i.event_id = ep.event_id
+      WHERE ep.event_id = $1
+      GROUP BY ep.eventparticipant_id, pt.table_name, pt.type_name, ep.user_id, ep.guest_ref_id, s.full_name, g.guest_name, s.email, g.email
+      ORDER BY COALESCE(s.full_name, g.guest_name, ep.user_id) ASC
+    `, [eventId]);
+
+    return {
+      capacity,
+      participants: result.rows
+    };
+  },
+
   async resendParticipantInvitation(eventId, eventParticipantId) {
     const capacity = await this.assertCapacity(eventId, 1);
     const sent = await InvitationEmailService.resendParticipantInvitation(eventParticipantId);
@@ -365,7 +394,13 @@ const InvitationManagementService = {
         e.location,
         pt.type_name AS requester_role,
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS requester_name,
-        COALESCE(s.email, g.email) AS requester_email
+        COALESCE(s.email, g.email) AS requester_email,
+        COALESCE((
+          SELECT SUM(i.quantity)::int
+          FROM invitations i
+          WHERE i.event_id = r.event_id
+            AND i.eventparticipant_id = r.requester_eventparticipant_id
+        ), 0) AS generated_invitations_count
       FROM invitation_requests r
       JOIN events e ON e.id = r.event_id
       LEFT JOIN event_participants ep ON ep.eventparticipant_id = r.requester_eventparticipant_id

@@ -62,6 +62,15 @@ const InvitationController = {
     }
   },
 
+  async getParticipantInvitationSummary(req, res) {
+    try {
+      const data = await InvitationManagementService.getParticipantInvitationSummary(req.params.eventId);
+      res.json({ status: 'success', data });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
   async resendParticipantInvitation(req, res) {
     try {
       const data = await InvitationManagementService.resendParticipantInvitation(

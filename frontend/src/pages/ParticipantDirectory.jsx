@@ -355,6 +355,8 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
   const [selectedParticipantId, setSelectedParticipantId] = useState(null);
   const [editingParticipantId, setEditingParticipantId] = useState(null);
   const [credential, setCredential] = useState(null);
+  const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);

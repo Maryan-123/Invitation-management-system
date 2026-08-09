@@ -378,16 +378,10 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
           </div>
 
           <section className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <StatCard label="Total Participants" value={summary.total_participants} icon={Users} />
-            <StatCard label="Total Invitations" value={summary.total_invitations} icon={Ticket} />
-            <StatCard label="Generated Invitations" value={summary.total_invitations_generated} icon={Mail} />
-            <StatCard label="Sent Invitations" value={summary.total_invitations_sent} icon={Send} tone="success" />
-            <StatCard label="Not Yet Sent" value={summary.total_invitations_not_sent} icon={Clock} tone="neutral" />
+            <StatCard label="Total Participants" value={summary.total_participants} icon={Users} tone="primary" />
+            <StatCard label="Total Invitations" value={summary.total_invitations} icon={Ticket} tone="primary" />
             <StatCard label="Total Attended" value={summary.total_attended} icon={UserCheck} tone="success" />
-            <StatCard label="Graduates Attended" value={summary.total_graduates_attended} icon={Award} tone="success" />
-            <StatCard label="Guests Attended" value={summary.total_guests_attended} icon={CheckCircle} tone="success" />
-            <StatCard label="VIP Guests Attended" value={summary.total_vip_guests_attended} icon={CheckCircle} tone="success" />
-            <StatCard label="Not Yet Attended" value={summary.total_not_attended} icon={Clock} tone="neutral" />
+            <StatCard label="Not Attended" value={summary.total_not_attended} icon={Clock} tone="neutral" />
           </section>
 
           {/* Event Specific Charts (Pie, Bar, Line) */}
@@ -518,26 +512,44 @@ const EventReports = ({ user, setIsSidebarOpen }) => {
       {!report && !loadingReport && !loadingEvents && (
         <div className="mt-8 space-y-8">
             {eventSummaries.length > 0 && (
-                <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {eventSummaries.map((ev) => (
-                    <div key={ev.id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm">
-                    <h3 className="text-lg font-black text-zinc-900 dark:text-white mb-2">{ev.name}</h3>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-3">{formatDateTime(ev.date)}</p>
-                    <div className="grid grid-cols-1 gap-2">
-                        <StatCard label="Guests Attended" value={ev.total_guests_attended} icon={CheckCircle} tone="success" />
-                        <StatCard label="Graduates Attended" value={ev.total_graduates_attended} icon={Award} tone="success" />
-                        <StatCard label="VIP Guests Attended" value={ev.total_vip_guests_attended} icon={CheckCircle} tone="success" />
+                  <div key={ev.id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-2">
+                        <h3 className="text-base font-black text-zinc-900 dark:text-white line-clamp-1">{ev.name}</h3>
+                        <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700">
+                          {ev.status || 'N/A'}
+                        </span>
+                      </div>
+                      <p className="text-xs font-bold text-zinc-400 mb-4">{formatDateTime(ev.date)}</p>
+
+                      <div className="grid grid-cols-3 gap-2 bg-zinc-50 dark:bg-zinc-950/40 p-3 rounded-lg border border-zinc-100 dark:border-zinc-800/80 mb-4">
+                        <div className="text-center">
+                          <p className="text-[9px] font-black uppercase text-zinc-400">Graduates</p>
+                          <p className="mt-1 text-sm font-black text-zinc-800 dark:text-zinc-200">{ev.total_graduates_attended}</p>
+                        </div>
+                        <div className="text-center border-x border-zinc-200 dark:border-zinc-800">
+                          <p className="text-[9px] font-black uppercase text-zinc-400">Guests</p>
+                          <p className="mt-1 text-sm font-black text-zinc-800 dark:text-zinc-200">{ev.total_guests_attended}</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-[9px] font-black uppercase text-zinc-400">VIP</p>
+                          <p className="mt-1 text-sm font-black text-zinc-800 dark:text-zinc-200">{ev.total_vip_guests_attended}</p>
+                        </div>
+                      </div>
                     </div>
+
                     <button
-                        type="button"
-                        onClick={() => loadReport(ev.id)}
-                        className="mt-3 w-full text-center text-sm font-black uppercase tracking-widest text-primary hover:underline"
+                      type="button"
+                      onClick={() => loadReport(ev.id)}
+                      className="w-full py-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 hover:bg-primary hover:text-white text-zinc-700 dark:text-zinc-200 text-xs font-black uppercase tracking-wider border border-zinc-200 dark:border-zinc-700 transition-colors"
                     >
-                        View Details
+                      View Report
                     </button>
-                    </div>
+                  </div>
                 ))}
-                </section>
+              </section>
             )}
         </div>
       )}

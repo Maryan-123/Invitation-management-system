@@ -283,9 +283,28 @@ const InvitationManagementService = {
           WHERE req.event_id = ep.event_id
             AND req.requester_eventparticipant_id = ep.eventparticipant_id
         ), 0) AS total_invitations_requested,
-        COUNT(i.id)::int AS total_invitation_cards,
-        COALESCE(SUM(i.quantity) FILTER (WHERE i.comm_status = 'SENT'), 0)::int AS total_invitations_sent,
-        COALESCE(SUM(i.quantity) FILTER (WHERE COALESCE(i.comm_status, 'PENDING') <> 'SENT'), 0)::int AS total_invitations_pending
+        COALESCE((
+          SELECT SUM(i.quantity)::int
+          FROM invitations i
+          LEFT JOIN invitation_requests req ON req.approved_eventparticipant_id = i.eventparticipant_id AND req.event_id = i.event_id
+          WHERE i.event_id = ep.event_id
+            AND (
+              i.eventparticipant_id = ep.eventparticipant_id
+              OR req.requester_eventparticipant_id = ep.eventparticipant_id
+            )
+            AND i.comm_status = 'SENT'
+        ), 0) AS total_invitations_sent,
+        COALESCE((
+          SELECT SUM(i.quantity)::int
+          FROM invitations i
+          LEFT JOIN invitation_requests req ON req.approved_eventparticipant_id = i.eventparticipant_id AND req.event_id = i.event_id
+          WHERE i.event_id = ep.event_id
+            AND (
+              i.eventparticipant_id = ep.eventparticipant_id
+              OR req.requester_eventparticipant_id = ep.eventparticipant_id
+            )
+            AND COALESCE(i.comm_status, 'PENDING') <> 'SENT'
+        ), 0) AS total_invitations_pending
       FROM event_participants ep
       JOIN people_types pt ON pt.id = ep.type_id
       LEFT JOIN students s ON pt.table_name = 'students' AND s.student_id = ep.user_id

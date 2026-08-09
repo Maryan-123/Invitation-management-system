@@ -355,8 +355,9 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
   const [selectedParticipantId, setSelectedParticipantId] = useState(null);
   const [editingParticipantId, setEditingParticipantId] = useState(null);
   const [credential, setCredential] = useState(null);
-  const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
   const [statusFilter, setStatusFilter] = useState('all');
   const [availableStatuses, setAvailableStatuses] = useState([]);
 
@@ -495,7 +496,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-800 dark:text-zinc-100 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all capitalize"
             >
-              <option value="all">All  ()</option>
+              <option value="all">All Statuses (Default)</option>
               {availableStatuses.map((st) => (
                 <option key={st} value={st}>
                   {st}

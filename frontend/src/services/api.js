@@ -519,9 +519,9 @@ export const participantListService = {
 };
 
 export const participantDirectoryService = {
-  getEvents: async (typeSlug) => {
+  getEvents: async (typeSlug, status = 'all') => {
     try {
-      const response = await api.get(`/participant-directories/types/${typeSlug}/events`);
+      const response = await api.get(`/participant-directories/types/${typeSlug}/events`, { params: { status } });
       return response.data.data;
     } catch (error) {
       throw error.response?.data || error.message;

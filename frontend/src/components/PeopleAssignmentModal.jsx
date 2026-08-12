@@ -439,16 +439,18 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
 
     const summary = importSummary.summary || importSummary;
     const inserted = Number(summary.inserted || 0);
+    const updated = Number(summary.updated || 0);
+    const unchanged = Number(summary.unchanged || 0);
     const duplicates = Number(summary.duplicatesSkipped || 0);
     const capacitySkipped = Number(summary.capacitySkipped || 0);
     const skipped = duplicates + capacitySkipped;
-    const message = inserted === 0 && duplicates > 0 && capacitySkipped === 0
-      ? 'No new participants added - all records already exist.'
-      : `Import completed - ${inserted} added, ${skipped} skipped.`;
+    const message = inserted === 0 && updated === 0 && (unchanged > 0 || duplicates > 0)
+      ? 'No changes made - all records are already up to date.'
+      : `Import completed - ${inserted} added, ${updated} updated, ${unchanged} unchanged, ${skipped} skipped.`;
 
     setAlertConfig({
       isOpen: true,
-      type: inserted > 0 ? 'success' : 'warning',
+      type: (inserted > 0 || updated > 0) ? 'success' : 'warning',
       message,
       isFinal: true
     });
@@ -496,13 +498,17 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
   const typeLabel = peopleTypes.find(t => t.id === selectedTypeId)?.type_name || 'People';
   const summary = importSummary?.summary || importSummary || {};
   const insertedCount = Number(summary.inserted || 0);
+  const updatedCount = Number(summary.updated || 0);
+  const unchangedCount = Number(summary.unchanged || 0);
   const duplicateCount = Number(summary.duplicatesSkipped || 0);
   const capacitySkippedCount = Number(summary.capacitySkipped || 0);
   const skippedCount = duplicateCount + capacitySkippedCount;
-  const importStatusText = insertedCount === 0 && duplicateCount > 0 && capacitySkippedCount === 0
-    ? 'No new participants added - all records already exist.'
-    : `Import completed - ${insertedCount} added, ${skippedCount} skipped.`;
-  const importTitle = insertedCount > 0 ? 'Participants added' : 'No participants added';
+  
+  let importStatusText = `Import completed - ${insertedCount} added, ${updatedCount} updated, ${unchangedCount} unchanged, ${skippedCount} skipped.`;
+  if (insertedCount === 0 && updatedCount === 0 && (unchangedCount > 0 || duplicateCount > 0)) {
+    importStatusText = 'No changes made - all records are already up to date.';
+  }
+  const importTitle = (insertedCount > 0 || updatedCount > 0) ? 'Participants updated' : 'No changes applied';
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 transition-all">
@@ -910,15 +916,23 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-zinc-500">{typeLabel} added</span>
-                          <span className="text-sm font-semibold text-secondary">+{summary.inserted}</span>
+                          <span className="text-sm font-semibold text-secondary">+{summary.inserted || 0}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-zinc-500">{typeLabel} updated</span>
+                          <span className="text-sm font-semibold text-blue-500">~{summary.updated || 0}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-zinc-500">Unchanged</span>
+                          <span className="text-sm font-semibold text-zinc-600 dark:text-zinc-400">{summary.unchanged || 0}</span>
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-zinc-500">Skipped (capacity)</span>
-                          <span className="text-sm font-semibold text-red-500">{summary.capacitySkipped}</span>
+                          <span className="text-sm font-semibold text-red-500">{summary.capacitySkipped || 0}</span>
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-zinc-500">Duplicates skipped</span>
-                          <span className="text-sm font-semibold text-red-500">{summary.duplicatesSkipped}</span>
+                          <span className="text-sm font-semibold text-red-500">{summary.duplicatesSkipped || 0}</span>
                         </div>
                       </div>
                       <div className="p-5 space-y-4">

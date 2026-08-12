@@ -78,6 +78,8 @@ const PeopleService = {
     return {
       recordsProcessed: 0,
       inserted: 0,
+      updated: 0,
+      unchanged: 0,
       duplicatesSkipped: 0,
       capacitySkipped: 0,
       slotsRemaining: 0,
@@ -85,6 +87,8 @@ const PeopleService = {
       newFacultiesOrDepts: 0,
       totalRows: 0,
       addedToEvent: 0,
+      updatedInEvent: 0,
+      unchangedInEvent: 0,
       alreadyInEvent: 0,
       skippedDueToCapacity: 0,
       remainingCapacity: 0,
@@ -95,6 +99,8 @@ const PeopleService = {
   _withImportSummary(summary) {
     const recordsProcessed = Number(summary.recordsProcessed ?? summary.totalRows ?? 0);
     const inserted = Number(summary.inserted ?? summary.addedToEvent ?? 0);
+    const updated = Number(summary.updated ?? summary.updatedInEvent ?? 0);
+    const unchanged = Number(summary.unchanged ?? summary.unchangedInEvent ?? 0);
     const alreadyRegistered = Number(summary.alreadyRegistered ?? summary.alreadyInEvent ?? 0);
     const fileDuplicates = Number(summary.duplicateRowsInFile ?? 0);
     const duplicatesSkipped = Number(summary.duplicatesSkipped ?? (alreadyRegistered + fileDuplicates));
@@ -108,6 +114,8 @@ const PeopleService = {
       ...summary,
       recordsProcessed,
       inserted,
+      updated,
+      unchanged,
       duplicatesSkipped,
       capacitySkipped,
       slotsRemaining,
@@ -115,12 +123,16 @@ const PeopleService = {
       newFacultiesOrDepts,
       totalRows: recordsProcessed,
       addedToEvent: inserted,
+      updatedInEvent: updated,
+      unchangedInEvent: unchanged,
       alreadyInEvent: alreadyRegistered,
       skippedDueToCapacity: capacitySkipped,
       remainingCapacity: slotsRemaining,
       summary: {
         recordsProcessed,
         inserted,
+        updated,
+        unchanged,
         duplicatesSkipped,
         capacitySkipped,
         slotsRemaining,
@@ -707,60 +719,193 @@ const PeopleService = {
         const isRejected = hasFinance || hasExam;
         const rejectionReason = hasFinance ? 'Finance issue' : (hasExam ? 'Exam issue' : null);
 
-        // --- STUDENT UPSERT ---
-        const studentRes = await client.query(`
-          INSERT INTO students (student_id, full_name, department_id, faculty_id, phone, email, gpa)
-          VALUES ($1, $2, $3, $4, $5, $6, $7)
-          ON CONFLICT (student_id) 
-          DO UPDATE SET
-            full_name = COALESCE(NULLIF(EXCLUDED.full_name, ''), students.full_name),
-            department_id = COALESCE(EXCLUDED.department_id, students.department_id),
-            faculty_id = COALESCE(EXCLUDED.faculty_id, students.faculty_id),
-            phone = COALESCE(NULLIF(EXCLUDED.phone, ''), students.phone),
-            email = COALESCE(NULLIF(EXCLUDED.email, ''), students.email),
-            gpa = COALESCE(EXCLUDED.gpa, students.gpa)
-          RETURNING (xmax = 0) AS is_new
-        `, [studentId, name, dId, fId, phone, email, gpa || null]);
+        // --- STUDENT & STATUS & EVENT PARTICIPANT UPSERT LOGIC ---
+        // 1. Fetch current DB state for student, status, and participation in this event
+        const currentStudentRes = await client.query(`
+          SELECT 
+            s.full_name, s.department_id, s.faculty_id, s.phone, s.email, s.gpa,
+            ss.has_finance_issue, ss.has_exam_issue,
+            ep.eventparticipant_id, ep.status AS ep_status, ep.reason AS ep_reason
+          FROM students s
+          LEFT JOIN student_status ss ON ss.student_id = s.student_id
+          LEFT JOIN event_participants ep ON ep.event_id = $1 AND ep.user_id = s.student_id
+          WHERE s.student_id = $2
+        `, [eventId, studentId]);
 
-        if (studentRes.rows[0].is_new) {
-          summary.insertedStudents++;
-        } else {
-          summary.skippedDuplicates++;
-        }
+        const existingRec = currentStudentRes.rows[0];
 
-        // --- STUDENT STATUS UPDATE (AUTO-EXCLUSION) ---
-        await client.query(`
-          INSERT INTO student_status (student_id, has_finance_issue, has_exam_issue)
-          VALUES ($1, $2, $3)
-          ON CONFLICT (student_id) 
-          DO UPDATE SET 
-            has_finance_issue = EXCLUDED.has_finance_issue,
-            has_exam_issue = EXCLUDED.has_exam_issue
-        `, [studentId, hasFinance, hasExam]);
+        let studentChanged = false;
+        let statusChanged = false;
+        let participantChanged = false;
+        const changesList = [];
 
-        // --- PASS 4: Strict Event Participation Duplicate & Capacity Prevention ---
-        if (eventId && participantTypeId) {
-          if (summary.addedToEvent < remaining) {
-            const status = isRejected ? 'rejected' : 'eligible';
-            
-            const insertParticipantRes = await client.query(`
-              INSERT INTO event_participants (event_id, user_id, type_id, status, reason)
-              VALUES ($1, $2, $3, $4, $5)
-              ON CONFLICT DO NOTHING
-              RETURNING eventparticipant_id
-            `, [eventId, studentId, participantTypeId, status, rejectionReason]);
+        if (!existingRec) {
+          // --- NEW STUDENT INSERT ---
+          const studentRes = await client.query(`
+            INSERT INTO students (student_id, full_name, department_id, faculty_id, phone, email, gpa)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            RETURNING student_id
+          `, [studentId, name, dId, fId, phone, email, gpa || null]);
 
-            if (insertParticipantRes.rowCount > 0) {
-              row.import_action = 'inserted';
-              summary.addedToEvent++;
-              idsSet.add(studentId);
+          if (studentRes.rowCount > 0) {
+            summary.insertedStudents++;
+          }
+
+          await client.query(`
+            INSERT INTO student_status (student_id, has_finance_issue, has_exam_issue)
+            VALUES ($1, $2, $3)
+            ON CONFLICT (student_id) DO UPDATE SET
+              has_finance_issue = EXCLUDED.has_finance_issue,
+              has_exam_issue = EXCLUDED.has_exam_issue
+          `, [studentId, hasFinance, hasExam]);
+
+          if (eventId && participantTypeId) {
+            if (summary.addedToEvent < remaining) {
+              const targetStatus = isRejected ? 'rejected' : 'eligible';
+              const insertParticipantRes = await client.query(`
+                INSERT INTO event_participants (event_id, user_id, type_id, status, reason)
+                VALUES ($1, $2, $3, $4, $5)
+                ON CONFLICT (event_id, user_id) DO NOTHING
+                RETURNING eventparticipant_id
+              `, [eventId, studentId, participantTypeId, targetStatus, rejectionReason]);
+
+              if (insertParticipantRes.rowCount > 0) {
+                row.import_action = 'inserted';
+                summary.addedToEvent++;
+                idsSet.add(studentId);
+              } else {
+                row.import_action = 'duplicate';
+                summary.alreadyInEvent++;
+              }
             } else {
-              row.import_action = 'duplicate';
-              summary.alreadyInEvent++;
+              row.import_action = 'capacity_skipped';
+              summary.skippedDueToCapacity++;
+            }
+          }
+        } else {
+          // --- EXISTING STUDENT MATCH (UPSERT / UPDATE IF CHANGED) ---
+          const incomingGpa = gpa ? parseFloat(gpa) : null;
+          const currentGpa = existingRec.gpa ? parseFloat(existingRec.gpa) : null;
+
+          if (name && name !== existingRec.full_name) {
+            changesList.push({ field: 'full_name', old: existingRec.full_name, new: name });
+            studentChanged = true;
+          }
+          if (dId !== null && dId !== undefined && dId !== existingRec.department_id) {
+            changesList.push({ field: 'department_id', old: existingRec.department_id, new: dId });
+            studentChanged = true;
+          }
+          if (fId !== null && fId !== undefined && fId !== existingRec.faculty_id) {
+            changesList.push({ field: 'faculty_id', old: existingRec.faculty_id, new: fId });
+            studentChanged = true;
+          }
+          if (phone !== undefined && phone !== existingRec.phone) {
+            changesList.push({ field: 'phone', old: existingRec.phone, new: phone });
+            studentChanged = true;
+          }
+          if (email !== undefined && email !== existingRec.email) {
+            changesList.push({ field: 'email', old: existingRec.email, new: email });
+            studentChanged = true;
+          }
+          if (incomingGpa !== null && incomingGpa !== currentGpa) {
+            changesList.push({ field: 'gpa', old: existingRec.gpa, new: gpa });
+            studentChanged = true;
+          }
+
+          if (hasFinance !== (existingRec.has_finance_issue || false)) {
+            changesList.push({ field: 'has_finance_issue', old: existingRec.has_finance_issue || false, new: hasFinance });
+            statusChanged = true;
+          }
+          if (hasExam !== (existingRec.has_exam_issue || false)) {
+            changesList.push({ field: 'has_exam_issue', old: existingRec.has_exam_issue || false, new: hasExam });
+            statusChanged = true;
+          }
+
+          const targetEpStatus = isRejected ? 'rejected' : 'eligible';
+          const targetEpReason = rejectionReason;
+
+          if (existingRec.eventparticipant_id) {
+            if (targetEpStatus !== existingRec.ep_status || targetEpReason !== existingRec.ep_reason) {
+              changesList.push({ field: 'status', old: existingRec.ep_status, new: targetEpStatus });
+              changesList.push({ field: 'reason', old: existingRec.ep_reason, new: targetEpReason });
+              participantChanged = true;
+            }
+          }
+
+          // Execute updates ONLY for fields that actually changed
+          if (studentChanged) {
+            await client.query(`
+              UPDATE students
+              SET 
+                full_name = COALESCE(NULLIF($1, ''), full_name),
+                department_id = COALESCE($2, department_id),
+                faculty_id = COALESCE($3, faculty_id),
+                phone = COALESCE(NULLIF($4, ''), phone),
+                email = COALESCE(NULLIF($5, ''), email),
+                gpa = COALESCE($6, gpa)
+              WHERE student_id = $7
+            `, [name, dId, fId, phone, email, incomingGpa, studentId]);
+          }
+
+          if (statusChanged) {
+            await client.query(`
+              INSERT INTO student_status (student_id, has_finance_issue, has_exam_issue)
+              VALUES ($1, $2, $3)
+              ON CONFLICT (student_id) DO UPDATE SET
+                has_finance_issue = EXCLUDED.has_finance_issue,
+                has_exam_issue = EXCLUDED.has_exam_issue
+            `, [studentId, hasFinance, hasExam]);
+          }
+
+          if (existingRec.eventparticipant_id) {
+            if (participantChanged) {
+              await client.query(`
+                UPDATE event_participants
+                SET status = $1, reason = $2
+                WHERE eventparticipant_id = $3
+              `, [targetEpStatus, targetEpReason, existingRec.eventparticipant_id]);
+            }
+
+            if (studentChanged || statusChanged || participantChanged) {
+              row.import_action = 'updated';
+              summary.updatedInEvent++;
+              // Audit log
+              await client.query(`
+                INSERT INTO system_activity_logs (action_type, entity_type, entity_id, description, metadata)
+                VALUES ($1, $2, $3, $4, $5)
+              `, [
+                'PARTICIPANT_BULK_UPSERT',
+                'students',
+                studentId,
+                `Updated student ${studentId} during bulk re-upload`,
+                JSON.stringify({ eventId, studentId, changes: changesList })
+              ]);
+            } else {
+              row.import_action = 'unchanged';
+              summary.unchangedInEvent++;
             }
           } else {
-            row.import_action = 'capacity_skipped';
-            summary.skippedDueToCapacity++;
+            // Existing student in DB, but not yet added to this event
+            if (summary.addedToEvent < remaining) {
+              const insertParticipantRes = await client.query(`
+                INSERT INTO event_participants (event_id, user_id, type_id, status, reason)
+                VALUES ($1, $2, $3, $4, $5)
+                ON CONFLICT (event_id, user_id) DO NOTHING
+                RETURNING eventparticipant_id
+              `, [eventId, studentId, participantTypeId, targetEpStatus, targetEpReason]);
+
+              if (insertParticipantRes.rowCount > 0) {
+                row.import_action = 'inserted';
+                summary.addedToEvent++;
+                idsSet.add(studentId);
+              } else {
+                row.import_action = 'duplicate';
+                summary.alreadyInEvent++;
+              }
+            } else {
+              row.import_action = 'capacity_skipped';
+              summary.skippedDueToCapacity++;
+            }
           }
         }
 
@@ -1153,15 +1298,39 @@ const PeopleService = {
         }
         fileKeysSet.add(fileKey);
 
-        // --- GUEST UPSERT (Approximate by name/phone combinations) ---
+        // --- GUEST UPSERT LOGIC ---
         let guestId;
         const existingGuest = await client.query(
-          'SELECT guest_id FROM guests WHERE guest_name = $1 AND (phone IS NOT DISTINCT FROM $2 AND email IS NOT DISTINCT FROM $3) LIMIT 1',
+          'SELECT guest_id, guest_name, phone, email FROM guests WHERE guest_name = $1 AND (phone IS NOT DISTINCT FROM $2 OR email IS NOT DISTINCT FROM $3) LIMIT 1',
           [name, phone || null, email || null]
         );
 
+        let guestUpdated = false;
+        const changesList = [];
+
         if (existingGuest.rowCount > 0) {
-          guestId = existingGuest.rows[0].guest_id;
+          const eg = existingGuest.rows[0];
+          guestId = eg.guest_id;
+
+          if (name && name !== eg.guest_name) {
+            changesList.push({ field: 'guest_name', old: eg.guest_name, new: name });
+            guestUpdated = true;
+          }
+          if (phone !== undefined && phone !== eg.phone) {
+            changesList.push({ field: 'phone', old: eg.phone, new: phone });
+            guestUpdated = true;
+          }
+          if (email !== undefined && email !== eg.email) {
+            changesList.push({ field: 'email', old: eg.email, new: email });
+            guestUpdated = true;
+          }
+
+          if (guestUpdated) {
+            await client.query(
+              'UPDATE guests SET guest_name = COALESCE(NULLIF($1, \'\'), guest_name), phone = COALESCE(NULLIF($2, \'\'), phone), email = COALESCE(NULLIF($3, \'\'), email) WHERE guest_id = $4',
+              [name, phone, email, guestId]
+            );
+          }
         } else {
           const insRes = await client.query(
             'INSERT INTO guests (guest_name, phone, email) VALUES ($1, $2, $3) RETURNING guest_id',
@@ -1173,10 +1342,28 @@ const PeopleService = {
 
         row.guest_id = guestId; // Attach for frontend synchronization
 
-        // --- Participation Link ---
+        // --- Participation Link & Summary Tracking ---
         const finalUserId = userIdFromExcel || String(guestId);
-        if (idsSet.has(finalUserId) || guestRefsSet.has(String(guestId))) {
-          row.import_action = 'duplicate';
+        const isInEvent = idsSet.has(finalUserId) || guestRefsSet.has(String(guestId));
+
+        if (isInEvent) {
+          if (guestUpdated) {
+            row.import_action = 'updated';
+            summary.updatedInEvent = (summary.updatedInEvent || 0) + 1;
+            await client.query(`
+              INSERT INTO system_activity_logs (action_type, entity_type, entity_id, description, metadata)
+              VALUES ($1, $2, $3, $4, $5)
+            `, [
+              'PARTICIPANT_BULK_UPSERT',
+              'guests',
+              String(guestId),
+              `Updated guest ${guestId} during bulk re-upload`,
+              JSON.stringify({ eventId, guestId, changes: changesList })
+            ]);
+          } else {
+            row.import_action = 'unchanged';
+            summary.unchangedInEvent = (summary.unchangedInEvent || 0) + 1;
+          }
           summary.alreadyInEvent++;
         } else if (summary.addedToEvent < remaining) {
           const insertParticipantRes = await client.query(`
@@ -1192,7 +1379,8 @@ const PeopleService = {
             idsSet.add(finalUserId);
             guestRefsSet.add(String(guestId));
           } else {
-            row.import_action = 'duplicate';
+            row.import_action = 'unchanged';
+            summary.unchangedInEvent = (summary.unchangedInEvent || 0) + 1;
             summary.alreadyInEvent++;
           }
         } else {

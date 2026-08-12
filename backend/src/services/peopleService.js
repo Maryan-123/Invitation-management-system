@@ -778,10 +778,16 @@ const PeopleService = {
           }
         } else {
           // --- EXISTING STUDENT MATCH (UPSERT / UPDATE IF CHANGED) ---
-          const incomingGpa = gpa ? parseFloat(gpa) : null;
-          const currentGpa = existingRec.gpa ? parseFloat(existingRec.gpa) : null;
+          const incomingGpa = (gpa !== undefined && gpa !== null && String(gpa).trim() !== '') ? parseFloat(gpa) : null;
+          const currentGpa = existingRec.gpa !== null && existingRec.gpa !== undefined ? parseFloat(existingRec.gpa) : null;
 
-          if (name && name !== existingRec.full_name) {
+          const trimOrNull = (v) => (v !== undefined && v !== null ? String(v).trim() : null);
+
+          console.log(`[UPSERT DEBUG] Checking student_id ${studentId}:`);
+          console.log(`  Incoming: name="${name}", phone="${phone}", email="${email}", gpa=${incomingGpa}, hasFinance=${hasFinance}, hasExam=${hasExam}`);
+          console.log(`  Existing: name="${existingRec.full_name}", phone="${existingRec.phone}", email="${existingRec.email}", gpa=${currentGpa}, hasFinance=${existingRec.has_finance_issue}, hasExam=${existingRec.has_exam_issue}`);
+
+          if (name && trimOrNull(name) !== trimOrNull(existingRec.full_name)) {
             changesList.push({ field: 'full_name', old: existingRec.full_name, new: name });
             studentChanged = true;
           }
@@ -793,25 +799,25 @@ const PeopleService = {
             changesList.push({ field: 'faculty_id', old: existingRec.faculty_id, new: fId });
             studentChanged = true;
           }
-          if (phone !== undefined && phone !== existingRec.phone) {
+          if (phone !== undefined && trimOrNull(phone) !== trimOrNull(existingRec.phone)) {
             changesList.push({ field: 'phone', old: existingRec.phone, new: phone });
             studentChanged = true;
           }
-          if (email !== undefined && email !== existingRec.email) {
+          if (email !== undefined && trimOrNull(email) !== trimOrNull(existingRec.email)) {
             changesList.push({ field: 'email', old: existingRec.email, new: email });
             studentChanged = true;
           }
-          if (incomingGpa !== null && incomingGpa !== currentGpa) {
+          if (incomingGpa !== null && (currentGpa === null || Math.abs(incomingGpa - currentGpa) > 0.001)) {
             changesList.push({ field: 'gpa', old: existingRec.gpa, new: gpa });
             studentChanged = true;
           }
 
-          if (hasFinance !== (existingRec.has_finance_issue || false)) {
-            changesList.push({ field: 'has_finance_issue', old: existingRec.has_finance_issue || false, new: hasFinance });
+          if (hasFinance !== (Boolean(existingRec.has_finance_issue))) {
+            changesList.push({ field: 'has_finance_issue', old: Boolean(existingRec.has_finance_issue), new: hasFinance });
             statusChanged = true;
           }
-          if (hasExam !== (existingRec.has_exam_issue || false)) {
-            changesList.push({ field: 'has_exam_issue', old: existingRec.has_exam_issue || false, new: hasExam });
+          if (hasExam !== (Boolean(existingRec.has_exam_issue))) {
+            changesList.push({ field: 'has_exam_issue', old: Boolean(existingRec.has_exam_issue), new: hasExam });
             statusChanged = true;
           }
 
@@ -825,6 +831,8 @@ const PeopleService = {
               participantChanged = true;
             }
           }
+
+          console.log(`[UPSERT DEBUG] Result for ${studentId}: studentChanged=${studentChanged}, statusChanged=${statusChanged}, participantChanged=${participantChanged}, changes=`, changesList);
 
           // Execute updates ONLY for fields that actually changed
           if (studentChanged) {

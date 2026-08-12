@@ -163,15 +163,16 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
       return;
     }
 
+    const insertedEntries = (result.data || stagedEntries).filter(entry => !entry.import_action || entry.import_action === 'inserted');
     // Map result data for the Participation Filtering step (Step 5)
-    const normalized = stagedEntries.map((entry, idx) => ({
+    const normalized = insertedEntries.map((entry, idx) => ({
       student_id: entry.student_id || String(idx + 1),
       full_name: entry.full_name || entry.guest_name || `Entry ${idx + 1}`
     }));
     setImportedStudents(normalized);
     setExclusions([]);
     setImportSummary(result);
-    setStep(isStudentType() || isGuestType() ? 5 : 6);
+    setStep((isStudentType() || isGuestType()) && (result.inserted || 0) > 0 ? 5 : 6);
   };
 
   const handleManualRegisteredConfirmed = async (stagedEntries) => {
@@ -360,14 +361,15 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
       if (isStudentType()) {
         const studentIdKey = Object.keys(mapping).find(k => mapping[k] === 'student_id');
         const nameKey = Object.keys(mapping).find(k => mapping[k] === 'full_name');
+        const insertedRows = (result.data || []).filter(row => row.import_action === 'inserted');
         
-        const normalized = result.data.map(row => ({
+        const normalized = insertedRows.map(row => ({
           student_id: row[studentIdKey],
           full_name: row[nameKey]
         }));
         
         // AUTO-EXCLUSION INTEGRATION
-        const autoExclusions = result.data
+        const autoExclusions = insertedRows
           .filter(row => row.is_auto_excluded)
           .map(row => ({
             student_id: row[studentIdKey],
@@ -377,16 +379,17 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         setExclusions(autoExclusions);
         setImportedStudents(normalized);
         setImportSummary(result);
-        setStep(5); // Step 5 = Participation Filtering
+        setStep((result.inserted || 0) > 0 ? 5 : 6);
       } else if (isGuestType()) {
         const nameKey = Object.keys(mapping).find(k => mapping[k] === 'guest_name');
-        const normalized = result.data.map((row, idx) => ({
+        const insertedRows = (result.data || []).filter(row => row.import_action === 'inserted');
+        const normalized = insertedRows.map((row) => ({
           student_id: String(row.guest_id), // Use the real ID returned from DB
           full_name: row[nameKey]
         }));
         setImportedStudents(normalized);
         setImportSummary(result);
-        setStep(5); // Step 5 = Participation Filtering
+        setStep((result.inserted || 0) > 0 ? 5 : 6);
       } else {
         setImportSummary(result);
         setStep(6); // Step 6 = Success
@@ -434,16 +437,18 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
   const handleFinalSave = () => {
     if (!importSummary) return onClose();
 
-    const inserted = importSummary.addedToEvent || 0;
-    const skipped = (importSummary.alreadyInEvent || 0) + (importSummary.skippedDueToCapacity || 0);
-    const totalAccounted = inserted + skipped;
-    const errors = Math.max(0, importSummary.totalRows - totalAccounted);
-
-    const message = `Import Completed Successfully!\n\nInserted: ${inserted} records\nSkipped: ${skipped} rows\nErrors: ${errors} row${errors !== 1 ? 's' : ''}\n\nClick OK to continue.`;
+    const summary = importSummary.summary || importSummary;
+    const inserted = Number(summary.inserted || 0);
+    const duplicates = Number(summary.duplicatesSkipped || 0);
+    const capacitySkipped = Number(summary.capacitySkipped || 0);
+    const skipped = duplicates + capacitySkipped;
+    const message = inserted === 0 && duplicates > 0 && capacitySkipped === 0
+      ? 'No new participants added - all records already exist.'
+      : `Import completed - ${inserted} added, ${skipped} skipped.`;
 
     setAlertConfig({
       isOpen: true,
-      type: 'success',
+      type: inserted > 0 ? 'success' : 'warning',
       message,
       isFinal: true
     });
@@ -489,6 +494,15 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
   const displayStep = getDisplayStep();
   const currentStepLabel = Math.min(displayStep, totalSteps);
   const typeLabel = peopleTypes.find(t => t.id === selectedTypeId)?.type_name || 'People';
+  const summary = importSummary?.summary || importSummary || {};
+  const insertedCount = Number(summary.inserted || 0);
+  const duplicateCount = Number(summary.duplicatesSkipped || 0);
+  const capacitySkippedCount = Number(summary.capacitySkipped || 0);
+  const skippedCount = duplicateCount + capacitySkippedCount;
+  const importStatusText = insertedCount === 0 && duplicateCount > 0 && capacitySkippedCount === 0
+    ? 'No new participants added - all records already exist.'
+    : `Import completed - ${insertedCount} added, ${skippedCount} skipped.`;
+  const importTitle = insertedCount > 0 ? 'Participants added' : 'No participants added';
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 transition-all">
@@ -879,8 +893,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                      </svg>
                   </div>
-                   <h3 className="text-2xl font-semibold text-zinc-900 dark:text-white mb-1">Participants added</h3>
-                   <p className="text-sm text-zinc-500 dark:text-zinc-400">Import completed successfully.</p>
+                   <h3 className="text-2xl font-semibold text-zinc-900 dark:text-white mb-1">{importTitle}</h3>
+                   <p className="text-sm text-zinc-500 dark:text-zinc-400">{importStatusText}</p>
                </div>
 
                 {importSummary && (
@@ -892,30 +906,34 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                       <div className="p-5 space-y-4">
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-zinc-500">Records processed</span>
-                          <span className="text-sm font-semibold text-zinc-900 dark:text-white">{importSummary.totalRows}</span>
+                          <span className="text-sm font-semibold text-zinc-900 dark:text-white">{summary.recordsProcessed}</span>
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-zinc-500">{typeLabel} added</span>
-                          <span className="text-sm font-semibold text-secondary">+{importSummary.addedToEvent}</span>
+                          <span className="text-sm font-semibold text-secondary">+{summary.inserted}</span>
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-zinc-500">Skipped (capacity)</span>
-                          <span className="text-sm font-semibold text-red-500">{importSummary.skippedDueToCapacity}</span>
+                          <span className="text-sm font-semibold text-red-500">{summary.capacitySkipped}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-zinc-500">Duplicates skipped</span>
+                          <span className="text-sm font-semibold text-red-500">{summary.duplicatesSkipped}</span>
                         </div>
                       </div>
                       <div className="p-5 space-y-4">
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-zinc-500">Slots remaining</span>
-                          <span className="text-sm font-semibold text-secondary">{importSummary.remainingCapacity}</span>
+                          <span className="text-sm font-semibold text-secondary">{summary.slotsRemaining}</span>
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-zinc-500">Already registered</span>
-                          <span className="text-sm font-semibold text-primary">{importSummary.alreadyInEvent}</span>
+                          <span className="text-sm font-semibold text-primary">{summary.alreadyRegistered}</span>
                         </div>
                         {isStudentType() && (
                           <div className="flex justify-between items-center">
                             <span className="text-xs text-zinc-500">New faculties/depts</span>
-                            <span className="text-sm font-semibold text-primary">{importSummary.newFaculties + importSummary.newDepartments}</span>
+                            <span className="text-sm font-semibold text-primary">{summary.newFacultiesOrDepts}</span>
                           </div>
                         )}
                       </div>

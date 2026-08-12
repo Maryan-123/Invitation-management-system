@@ -74,6 +74,62 @@ const PeopleService = {
     }
   },
 
+  _emptyImportResult(extra = {}) {
+    return {
+      recordsProcessed: 0,
+      inserted: 0,
+      duplicatesSkipped: 0,
+      capacitySkipped: 0,
+      slotsRemaining: 0,
+      alreadyRegistered: 0,
+      newFacultiesOrDepts: 0,
+      totalRows: 0,
+      addedToEvent: 0,
+      alreadyInEvent: 0,
+      skippedDueToCapacity: 0,
+      remainingCapacity: 0,
+      ...extra
+    };
+  },
+
+  _withImportSummary(summary) {
+    const recordsProcessed = Number(summary.recordsProcessed ?? summary.totalRows ?? 0);
+    const inserted = Number(summary.inserted ?? summary.addedToEvent ?? 0);
+    const alreadyRegistered = Number(summary.alreadyRegistered ?? summary.alreadyInEvent ?? 0);
+    const fileDuplicates = Number(summary.duplicateRowsInFile ?? 0);
+    const duplicatesSkipped = Number(summary.duplicatesSkipped ?? (alreadyRegistered + fileDuplicates));
+    const capacitySkipped = Number(summary.capacitySkipped ?? summary.skippedDueToCapacity ?? 0);
+    const slotsRemaining = Number(summary.slotsRemaining ?? summary.remainingCapacity ?? 0);
+    const newFacultiesOrDepts = Number(
+      summary.newFacultiesOrDepts ?? ((summary.newFaculties || 0) + (summary.newDepartments || 0))
+    );
+
+    return {
+      ...summary,
+      recordsProcessed,
+      inserted,
+      duplicatesSkipped,
+      capacitySkipped,
+      slotsRemaining,
+      alreadyRegistered,
+      newFacultiesOrDepts,
+      totalRows: recordsProcessed,
+      addedToEvent: inserted,
+      alreadyInEvent: alreadyRegistered,
+      skippedDueToCapacity: capacitySkipped,
+      remainingCapacity: slotsRemaining,
+      summary: {
+        recordsProcessed,
+        inserted,
+        duplicatesSkipped,
+        capacitySkipped,
+        slotsRemaining,
+        alreadyRegistered,
+        newFacultiesOrDepts
+      }
+    };
+  },
+
   async importByType({ eventId, typeId, typeName, tableName, mapping, dataOrPath, confirmCapacity = false, isPath = true, dispatchInvitations = false }) {
     const typeMeta = await this._getPeopleTypeMeta({ typeId, typeName, tableName });
     const strategy = await this._getTypeStrategy(typeMeta);
@@ -403,11 +459,11 @@ const PeopleService = {
    */
   async importStudents(eventId, mapping, dataOrPath, confirmCapacity = false, isPath = true, typeId = null) {
     if (mapping && Object.keys(mapping).length === 0) {
-      return { totalRows: 0, insertedStudents: 0, skippedDuplicates: 0, newFaculties: 0, newDepartments: 0 };
+      return this._emptyImportResult({ insertedStudents: 0, skippedDuplicates: 0, newFaculties: 0, newDepartments: 0, data: [] });
     }
 
     const rows = isPath ? this._readFileAsJson(dataOrPath) : dataOrPath;
-    if (!rows || !rows.length) return { totalRows: 0, insertedStudents: 0, skippedDuplicates: 0, newFaculties: 0, newDepartments: 0 };
+    if (!rows || !rows.length) return this._emptyImportResult({ insertedStudents: 0, skippedDuplicates: 0, newFaculties: 0, newDepartments: 0, data: [] });
 
     const client = await db.pool.connect();
     
@@ -416,6 +472,7 @@ const PeopleService = {
       totalRows: rows.length,
       insertedStudents: 0,
       skippedDuplicates: 0,
+      duplicateRowsInFile: 0,
       newFaculties: 0,
       newDepartments: 0,
       addedToEvent: 0,
@@ -454,17 +511,6 @@ const PeopleService = {
         const excelHeader = Object.keys(mapping).find(k => mapping[k] === dbColumn);
         return excelHeader ? String(row[excelHeader] || '').trim() : undefined;
       };
-
-      // --- NEW: Pre-Flight Capacity Interrupt ---
-      const validRowsInFile = rows.filter(r => !!getVal(r, 'student_id') || !!getVal(r, 'guest_name')).length;
-      if (validRowsInFile > remaining && !confirmCapacity) {
-        await client.query('ROLLBACK');
-        return { 
-          status: 'capacity_exceeded', 
-          remainingCapacity: remaining, 
-          uploadedCount: validRowsInFile 
-        };
-      }
 
       // --- PASS 1: Resolve Faculties ---
       const facultyValues = [...new Set(rows.map(r => getVal(r, 'faculty_id')).filter(Boolean))];
@@ -594,6 +640,7 @@ const PeopleService = {
         [eventId]
       );
       const idsSet = new Set(existingParticipantsRes.rows.map(p => p.user_id));
+      const fileIdsSet = new Set();
 
       for (const row of rows) {
         const studentId = getVal(row, 'student_id');
@@ -603,8 +650,22 @@ const PeopleService = {
         const gpa       = getVal(row, 'gpa');
 
         if (!studentId) {
+          row.import_action = 'invalid';
           summary.totalRows--; 
           continue; 
+        }
+
+        if (fileIdsSet.has(studentId)) {
+          row.import_action = 'duplicate';
+          summary.duplicateRowsInFile++;
+          continue;
+        }
+        fileIdsSet.add(studentId);
+
+        if (idsSet.has(studentId)) {
+          row.import_action = 'duplicate';
+          summary.alreadyInEvent++;
+          continue;
         }
 
         const fVal = getVal(row, 'faculty_id');
@@ -679,34 +740,27 @@ const PeopleService = {
 
         // --- PASS 4: Strict Event Participation Duplicate & Capacity Prevention ---
         if (eventId && participantTypeId) {
-          if (idsSet.has(studentId)) {
-            summary.alreadyInEvent++;
+          if (summary.addedToEvent < remaining) {
+            const status = isRejected ? 'rejected' : 'eligible';
             
-            // Even if already in event, update status if newly detected as rejected
-            if (isRejected) {
-              await client.query(`
-                UPDATE event_participants 
-                SET status = 'rejected', reason = $1
-                WHERE event_id = $2 AND user_id = $3
-              `, [rejectionReason, eventId, studentId]);
-            }
-          } else {
-            // CAPACITY CHECK: Check if we have slots left
-            if (summary.addedToEvent < remaining) {
-              const status = isRejected ? 'rejected' : 'eligible';
-              
-              await client.query(`
-                INSERT INTO event_participants (event_id, user_id, type_id, status, reason)
-                VALUES ($1, $2, $3, $4, $5)
-                ON CONFLICT (event_id, user_id) 
-                DO UPDATE SET status = EXCLUDED.status, reason = EXCLUDED.reason
-              `, [eventId, studentId, participantTypeId, status, rejectionReason]);
-              
+            const insertParticipantRes = await client.query(`
+              INSERT INTO event_participants (event_id, user_id, type_id, status, reason)
+              VALUES ($1, $2, $3, $4, $5)
+              ON CONFLICT DO NOTHING
+              RETURNING eventparticipant_id
+            `, [eventId, studentId, participantTypeId, status, rejectionReason]);
+
+            if (insertParticipantRes.rowCount > 0) {
+              row.import_action = 'inserted';
               summary.addedToEvent++;
               idsSet.add(studentId);
             } else {
-              summary.skippedDueToCapacity++;
+              row.import_action = 'duplicate';
+              summary.alreadyInEvent++;
             }
+          } else {
+            row.import_action = 'capacity_skipped';
+            summary.skippedDueToCapacity++;
           }
         }
 
@@ -718,7 +772,11 @@ const PeopleService = {
       summary.remainingCapacity = Math.max(0, remaining - summary.addedToEvent);
 
       await client.query('COMMIT');
-      return { ...summary, data: rows };
+      return this._withImportSummary({
+        ...summary,
+        duplicatesSkipped: summary.alreadyInEvent + summary.duplicateRowsInFile,
+        data: rows
+      });
     } catch (err) {
       await client.query('ROLLBACK');
       console.error('Batch Import Failure:', err);
@@ -1021,11 +1079,11 @@ const PeopleService = {
    */
   async importGuests(eventId, mapping, dataOrPath, confirmCapacity = false, isPath = true, typeId = null) {
     if (mapping && Object.keys(mapping).length === 0) {
-      return { totalRows: 0, insertedGuests: 0, addedToEvent: 0 };
+      return this._emptyImportResult({ insertedGuests: 0, data: [] });
     }
 
     const rows = isPath ? this._readFileAsJson(dataOrPath) : dataOrPath;
-    if (!rows || !rows.length) return { totalRows: 0, insertedGuests: 0, addedToEvent: 0 };
+    if (!rows || !rows.length) return this._emptyImportResult({ insertedGuests: 0, data: [] });
 
     const client = await db.pool.connect();
     const summary = {
@@ -1033,6 +1091,7 @@ const PeopleService = {
       insertedGuests: 0,
       addedToEvent: 0,
       alreadyInEvent: 0,
+      duplicateRowsInFile: 0,
       skippedDueToCapacity: 0,
       remainingCapacity: 0,
       newFaculties: 0, // for UI compatibility
@@ -1059,17 +1118,6 @@ const PeopleService = {
         return excelHeader ? String(row[excelHeader] || '').trim() : undefined;
       };
 
-      // 2. Pre-Flight Capacity Check
-      const validRows = rows.filter(r => !!getVal(r, 'guest_name')).length;
-      if (validRows > remaining && !confirmCapacity) {
-        await client.query('ROLLBACK');
-        return { 
-          status: 'capacity_exceeded', 
-          remainingCapacity: remaining, 
-          uploadedCount: validRows 
-        };
-      }
-
       // 3. Resolve participant type from DB metadata
       const typeMeta = typeId
         ? await this._getPeopleTypeMeta({ typeId }, client)
@@ -1078,10 +1126,12 @@ const PeopleService = {
 
       // 4. Fetch existing participants
       const currentParticipantsRes = await client.query(
-        'SELECT user_id FROM event_participants WHERE event_id = $1',
+        'SELECT user_id, guest_ref_id FROM event_participants WHERE event_id = $1',
         [eventId]
       );
       const idsSet = new Set(currentParticipantsRes.rows.map(p => p.user_id));
+      const guestRefsSet = new Set(currentParticipantsRes.rows.map(p => p.guest_ref_id).filter(Boolean).map(String));
+      const fileKeysSet = new Set();
 
       for (const row of rows) {
         const name = getVal(row, 'guest_name');
@@ -1090,9 +1140,18 @@ const PeopleService = {
         const userIdFromExcel = getVal(row, 'user_id');
 
         if (!name) {
+          row.import_action = 'invalid';
           summary.totalRows--;
           continue;
         }
+
+        const fileKey = String(userIdFromExcel || email || `${name}|${phone || ''}`).trim().toLowerCase();
+        if (fileKeysSet.has(fileKey)) {
+          row.import_action = 'duplicate';
+          summary.duplicateRowsInFile++;
+          continue;
+        }
+        fileKeysSet.add(fileKey);
 
         // --- GUEST UPSERT (Approximate by name/phone combinations) ---
         let guestId;
@@ -1116,26 +1175,39 @@ const PeopleService = {
 
         // --- Participation Link ---
         const finalUserId = userIdFromExcel || String(guestId);
-        if (idsSet.has(finalUserId)) {
+        if (idsSet.has(finalUserId) || guestRefsSet.has(String(guestId))) {
+          row.import_action = 'duplicate';
           summary.alreadyInEvent++;
         } else if (summary.addedToEvent < remaining) {
-          await client.query(`
+          const insertParticipantRes = await client.query(`
             INSERT INTO event_participants (event_id, user_id, type_id, status, guest_ref_id)
             VALUES ($1, $2, $3, 'eligible', $4)
-            ON CONFLICT (event_id, user_id) 
-            DO UPDATE SET status = EXCLUDED.status, guest_ref_id = EXCLUDED.guest_ref_id
+            ON CONFLICT DO NOTHING
+            RETURNING eventparticipant_id
           `, [eventId, finalUserId, guestTypeId || null, guestId]);
-          
-          summary.addedToEvent++;
-          idsSet.add(finalUserId);
+
+          if (insertParticipantRes.rowCount > 0) {
+            row.import_action = 'inserted';
+            summary.addedToEvent++;
+            idsSet.add(finalUserId);
+            guestRefsSet.add(String(guestId));
+          } else {
+            row.import_action = 'duplicate';
+            summary.alreadyInEvent++;
+          }
         } else {
+          row.import_action = 'capacity_skipped';
           summary.skippedDueToCapacity++;
         }
       }
 
       summary.remainingCapacity = Math.max(0, remaining - summary.addedToEvent);
       await client.query('COMMIT');
-      return { ...summary, data: rows };
+      return this._withImportSummary({
+        ...summary,
+        duplicatesSkipped: summary.alreadyInEvent + summary.duplicateRowsInFile,
+        data: rows
+      });
     } catch (err) {
       await client.query('ROLLBACK');
       throw err;

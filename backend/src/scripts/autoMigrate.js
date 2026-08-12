@@ -128,7 +128,7 @@ async function runMigrations() {
       IF NOT EXISTS (
         SELECT 1
         FROM pg_constraint
-        WHERE conname = 'unique_user_event'
+        WHERE conname IN ('unique_event_participant', 'unique_user_event')
           AND conrelid = 'public.event_participants'::regclass
       ) THEN
         IF NOT EXISTS (
@@ -138,14 +138,39 @@ async function runMigrations() {
           HAVING COUNT(*) > 1
         ) THEN
           ALTER TABLE public.event_participants
-            ADD CONSTRAINT unique_user_event UNIQUE (user_id, event_id);
+            ADD CONSTRAINT unique_event_participant UNIQUE (event_id, user_id);
         ELSE
-          RAISE NOTICE 'Skipped unique_user_event constraint because duplicate event_participants rows exist.';
+          RAISE NOTICE 'Skipped unique_event_participant constraint because duplicate event_participants rows exist.';
         END IF;
       END IF;
     END $$;
 
-    -- ── Seats ────────────────────────────────────────────────────────────────────
+    -- Guest participant uniqueness
+    DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexname = 'idx_event_participants_unique_guest_ref'
+      ) THEN
+        IF NOT EXISTS (
+          SELECT 1
+          FROM public.event_participants
+          WHERE guest_ref_id IS NOT NULL
+          GROUP BY event_id, guest_ref_id
+          HAVING COUNT(*) > 1
+        ) THEN
+          CREATE UNIQUE INDEX idx_event_participants_unique_guest_ref
+            ON public.event_participants(event_id, guest_ref_id)
+            WHERE guest_ref_id IS NOT NULL;
+        ELSE
+          RAISE NOTICE 'Skipped guest participant unique index because duplicate guest assignments exist.';
+        END IF;
+      END IF;
+    END $$;
+
+    -- Seats
     CREATE TABLE IF NOT EXISTS public.seats (
       id            UUID      DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY,
       event_id      UUID      REFERENCES public.events(id) ON DELETE CASCADE,

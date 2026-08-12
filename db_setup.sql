@@ -211,6 +211,10 @@ CREATE TABLE event_participants (
         UNIQUE (event_id, user_id)
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_event_participants_unique_guest_ref
+    ON event_participants(event_id, guest_ref_id)
+    WHERE guest_ref_id IS NOT NULL;
+
 -- 16. Create seat_groups table
 CREATE TABLE IF NOT EXISTS seat_groups (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

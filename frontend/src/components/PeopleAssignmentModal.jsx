@@ -379,7 +379,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         setExclusions(autoExclusions);
         setImportedStudents(normalized);
         setImportSummary(result);
-        setStep((result.inserted || 0) > 0 ? 5 : 6);
+        const hasNewlyInserted = Number(result.inserted || result.addedToEvent || 0) > 0;
+        setStep(hasNewlyInserted ? 5 : 6);
       } else if (isGuestType()) {
         const nameKey = Object.keys(mapping).find(k => mapping[k] === 'guest_name');
         const insertedRows = (result.data || []).filter(row => row.import_action === 'inserted');
@@ -389,7 +390,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         }));
         setImportedStudents(normalized);
         setImportSummary(result);
-        setStep((result.inserted || 0) > 0 ? 5 : 6);
+        const hasNewlyInserted = Number(result.inserted || result.addedToEvent || 0) > 0;
+        setStep(hasNewlyInserted ? 5 : 6);
       } else {
         setImportSummary(result);
         setStep(6); // Step 6 = Success

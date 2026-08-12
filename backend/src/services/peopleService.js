@@ -867,46 +867,37 @@ const PeopleService = {
                 WHERE eventparticipant_id = $3
               `, [targetEpStatus, targetEpReason, existingRec.eventparticipant_id]);
             }
+          }
 
-            if (studentChanged || statusChanged || participantChanged) {
-              row.import_action = 'updated';
-              summary.updatedInEvent++;
-              // Audit log
-              await client.query(`
-                INSERT INTO system_activity_logs (action_type, entity_type, entity_id, description, metadata)
-                VALUES ($1, $2, $3, $4, $5)
-              `, [
-                'PARTICIPANT_BULK_UPSERT',
-                'students',
-                studentId,
-                `Updated student ${studentId} during bulk re-upload`,
-                JSON.stringify({ eventId, studentId, changes: changesList })
-              ]);
-            } else {
-              row.import_action = 'unchanged';
-              summary.unchangedInEvent++;
-            }
+          if (studentChanged || statusChanged || participantChanged) {
+            row.import_action = 'updated';
+            summary.updatedInEvent++;
+            // Audit log
+            await client.query(`
+              INSERT INTO system_activity_logs (action_type, entity_type, entity_id, description, metadata)
+              VALUES ($1, $2, $3, $4, $5)
+            `, [
+              'PARTICIPANT_BULK_UPSERT',
+              'students',
+              studentId,
+              `Updated student ${studentId} during bulk re-upload`,
+              JSON.stringify({ eventId, studentId, changes: changesList })
+            ]);
           } else {
-            // Existing student in DB, but not yet added to this event
-            if (summary.addedToEvent < remaining) {
-              const insertParticipantRes = await client.query(`
-                INSERT INTO event_participants (event_id, user_id, type_id, status, reason)
-                VALUES ($1, $2, $3, $4, $5)
-                ON CONFLICT (event_id, user_id) DO NOTHING
-                RETURNING eventparticipant_id
-              `, [eventId, studentId, participantTypeId, targetEpStatus, targetEpReason]);
+            row.import_action = 'unchanged';
+            summary.unchangedInEvent++;
+          }
 
-              if (insertParticipantRes.rowCount > 0) {
-                row.import_action = 'inserted';
-                summary.addedToEvent++;
-                idsSet.add(studentId);
-              } else {
-                row.import_action = 'duplicate';
-                summary.alreadyInEvent++;
-              }
-            } else {
-              row.import_action = 'capacity_skipped';
-              summary.skippedDueToCapacity++;
+          if (!existingRec.eventparticipant_id && summary.addedToEvent < remaining) {
+            const insertParticipantRes = await client.query(`
+              INSERT INTO event_participants (event_id, user_id, type_id, status, reason)
+              VALUES ($1, $2, $3, $4, $5)
+              ON CONFLICT (event_id, user_id) DO NOTHING
+              RETURNING eventparticipant_id
+            `, [eventId, studentId, participantTypeId, targetEpStatus, targetEpReason]);
+
+            if (insertParticipantRes.rowCount > 0) {
+              idsSet.add(studentId);
             }
           }
         }

@@ -674,12 +674,6 @@ const PeopleService = {
         }
         fileIdsSet.add(studentId);
 
-        if (idsSet.has(studentId)) {
-          row.import_action = 'duplicate';
-          summary.alreadyInEvent++;
-          continue;
-        }
-
         const fVal = getVal(row, 'faculty_id');
         const dVal = getVal(row, 'department_id');
 

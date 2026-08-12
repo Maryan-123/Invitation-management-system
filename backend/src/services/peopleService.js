@@ -103,7 +103,7 @@ const PeopleService = {
     const unchanged = Number(summary.unchanged ?? summary.unchangedInEvent ?? 0);
     const alreadyRegistered = Number(summary.alreadyRegistered ?? summary.alreadyInEvent ?? 0);
     const fileDuplicates = Number(summary.duplicateRowsInFile ?? 0);
-    const duplicatesSkipped = Number(summary.duplicatesSkipped ?? (alreadyRegistered + fileDuplicates));
+    const duplicatesSkipped = Number(summary.duplicatesSkipped ?? (Math.max(0, alreadyRegistered - updated - unchanged) + fileDuplicates));
     const capacitySkipped = Number(summary.capacitySkipped ?? summary.skippedDueToCapacity ?? 0);
     const slotsRemaining = Number(summary.slotsRemaining ?? summary.remainingCapacity ?? 0);
     const newFacultiesOrDepts = Number(
@@ -483,6 +483,8 @@ const PeopleService = {
     const summary = {
       totalRows: rows.length,
       insertedStudents: 0,
+      updatedInEvent: 0,
+      unchangedInEvent: 0,
       skippedDuplicates: 0,
       duplicateRowsInFile: 0,
       newFaculties: 0,
@@ -912,7 +914,9 @@ const PeopleService = {
       await client.query('COMMIT');
       return this._withImportSummary({
         ...summary,
-        duplicatesSkipped: summary.alreadyInEvent + summary.duplicateRowsInFile,
+        updated: summary.updatedInEvent,
+        unchanged: summary.unchangedInEvent,
+        duplicatesSkipped: summary.duplicateRowsInFile,
         data: rows
       });
     } catch (err) {
@@ -1386,7 +1390,9 @@ const PeopleService = {
       await client.query('COMMIT');
       return this._withImportSummary({
         ...summary,
-        duplicatesSkipped: summary.alreadyInEvent + summary.duplicateRowsInFile,
+        updated: summary.updatedInEvent || 0,
+        unchanged: summary.unchangedInEvent || 0,
+        duplicatesSkipped: summary.duplicateRowsInFile || 0,
         data: rows
       });
     } catch (err) {

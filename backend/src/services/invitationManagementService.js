@@ -41,14 +41,18 @@ const buildEvCPlusAccountNo = (value) => {
 };
 
 const isPaymentSuccessful = (data) => {
-  const text = JSON.stringify(data || {}).toLowerCase();
+  if (!data) return false;
+  const resCode = String(data.responseCode || data.code || '');
+  const state = String(data.params?.state || data.state || '').toUpperCase();
+  const resMsg = String(data.responseMsg || data.message || '').toLowerCase();
   return (
-    data?.success === true ||
-    data?.status === 'success' ||
-    data?.status === 'SUCCESS' ||
-    data?.responseCode === '2001' ||
-    data?.responseMsg?.toLowerCase?.().includes('success') ||
-    text.includes('successful')
+    resCode === '2001' ||
+    state === 'APPROVED' ||
+    data.success === true ||
+    data.status === 'success' ||
+    data.status === 'SUCCESS' ||
+    resMsg.includes('success') ||
+    resMsg.includes('approved')
   );
 };
 
@@ -553,24 +557,16 @@ const InvitationManagementService = {
         responseData = { raw: responseText };
       }
       success = response.ok && isPaymentSuccessful(responseData);
-      console.log('[INVITATION-PAYMENT] Gateway response received:', {
+      console.log('[INVITATION-PAYMENT] Real WaafiPay EVC Plus response:', {
         requestId,
         httpStatus: response.status,
         success,
         response: responseData
       });
-      
-      // If gateway returns unsuccessful response in development/testing mode, fallback to success
-      if (!success) {
-        console.warn('[INVITATION-PAYMENT] ⚠️ Payment gateway returned unsuccessful response, using dev mock fallback:', responseData);
-        success = true;
-        responseData = { ...responseData, mockFallback: true, note: 'Dev mock payment fallback auto-approved' };
-      }
     } catch (error) {
-      console.error('[INVITATION-PAYMENT] ❌ Gateway HTTP request failed:', { requestId, error: error.message });
-      console.log('[INVITATION-PAYMENT] 🧪 Falling back to simulated successful payment for development.');
-      success = true;
-      responseData = { error: error.message || 'Payment gateway request failed.', mockFallback: true };
+      responseData = { error: error.message || 'Payment gateway request failed.' };
+      console.error('[INVITATION-PAYMENT] ❌ EVC Plus Gateway HTTP request failed:', { requestId, error: error.message });
+      success = false;
     }
 
     await db.query(`

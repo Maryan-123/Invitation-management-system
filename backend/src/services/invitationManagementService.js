@@ -24,7 +24,7 @@ const formatEventDate = (value) => {
 };
 
 const DEFAULT_PAYMENT_API_URL = 'https://api.waafipay.net/asm';
-const getPaymentAmount = () => Number(process.env.INVITATION_PAYMENT_AMOUNT || 0.001);
+const getPaymentAmount = () => Number(process.env.INVITATION_PAYMENT_AMOUNT || 0.01);
 const getPaymentCurrency = () => process.env.INVITATION_PAYMENT_CURRENCY || 'USD';
 const getEvCPlusCountryCode = () => process.env.EVC_PLUS_COUNTRY_CODE || '252';
 

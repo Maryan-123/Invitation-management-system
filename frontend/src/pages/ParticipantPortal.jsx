@@ -62,11 +62,11 @@ const StatusNotice = ({ isEligible, reason }) => (
   </div>
 );
 
-const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
+const RequestInvitationModal = ({ invitation, eventId, onClose, onSubmitted }) => {
   const [formData, setFormData] = useState({
     receiver_type: 'Family',
     receiver_name: '',
-    relationship: '',
+    relationship: 'Family',
     payer_account_no: ''
   });
   const [acceptedPayment, setAcceptedPayment] = useState(false);
@@ -78,9 +78,15 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
   const submit = async (event) => {
     event.preventDefault();
     const evcPlusNumber = onlyDigits(formData.payer_account_no);
+    const selectedRequestEventId = invitation.event_id || eventId;
 
     if (!/^\d{9}$/.test(evcPlusNumber)) {
       setError('EVC Plus number must be exactly 9 digits.');
+      return;
+    }
+
+    if (!selectedRequestEventId) {
+      setError('Please select an event before requesting more invitations.');
       return;
     }
 
@@ -93,7 +99,7 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
       setSaving(true);
       setError('');
       await invitationService.createMoreInvitationRequest({
-        event_id: invitation.event_id,
+        event_id: selectedRequestEventId,
         ...formData,
         payer_account_no: evcPlusNumber,
         accept_payment: acceptedPayment
@@ -445,6 +451,7 @@ const ParticipantPortal = () => {
 
       <RequestInvitationModal
         invitation={requestModalOpen ? invitation : null}
+        eventId={selectedEventId}
         onClose={() => setRequestModalOpen(false)}
         onSubmitted={(nextMessage) => {
           setSuccessMessage(nextMessage);

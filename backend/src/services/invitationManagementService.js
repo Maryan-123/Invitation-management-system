@@ -612,8 +612,19 @@ const InvitationManagementService = {
   async createRequest(userId, { event_id, receiver_type, receiver_name, relationship, accept_payment, payer_account_no }) {
     await this.ensureSchema();
     console.log('[INVITATION-REQUEST] Validating graduate paid request:', { userId, event_id, receiver_name });
-    if (!event_id || !receiver_type || !receiver_name || !relationship) {
-      const error = new Error('Event, receiver type, receiver name, and relationship are required.');
+    const cleanReceiverType = String(receiver_type || '').trim();
+    const cleanReceiverName = String(receiver_name || '').trim();
+    const cleanRelationship = String(relationship || '').trim();
+    const missingFields = [
+      !event_id ? 'event' : null,
+      !cleanReceiverType ? 'receiver type' : null,
+      !cleanReceiverName ? 'receiver name' : null,
+      !cleanRelationship ? 'relationship' : null
+    ].filter(Boolean);
+
+    if (missingFields.length > 0) {
+      console.warn('[INVITATION-REQUEST] Required fields missing:', { userId, missingFields });
+      const error = new Error(`${missingFields.join(', ')} ${missingFields.length === 1 ? 'is' : 'are'} required.`);
       error.statusCode = 400;
       throw error;
     }
@@ -650,9 +661,9 @@ const InvitationManagementService = {
       event_id,
       userId,
       requester.eventparticipant_id,
-      receiver_type.trim(),
-      receiver_name.trim(),
-      relationship.trim(),
+      cleanReceiverType,
+      cleanReceiverName,
+      cleanRelationship,
       getPaymentAmount(),
       getPaymentCurrency()
     ]);
@@ -695,7 +706,7 @@ const InvitationManagementService = {
         actionType: 'INVITATION_PAYMENT_FAILED',
         entityType: 'invitation_requests',
         entityId: request.id,
-        description: `Payment failed for invitation request: ${receiver_name}`,
+        description: `Payment failed for invitation request: ${cleanReceiverName}`,
         metadata: { event_id, payment }
       });
       const error = new Error(payment.response?.error || 'Payment failed or balance is insufficient. Invitation was not generated.');
@@ -708,7 +719,7 @@ const InvitationManagementService = {
       actionType: 'INVITATION_REQUEST_PAID',
       entityType: 'invitation_requests',
       entityId: request.id,
-      description: `Paid invitation request created for ${receiver_name}`,
+      description: `Paid invitation request created for ${cleanReceiverName}`,
       metadata: { event_id, payment_status: payment.status, amount: payment.amount, currency: payment.currency }
     });
 

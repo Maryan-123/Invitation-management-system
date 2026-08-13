@@ -42,6 +42,7 @@ const InvitationEmailService = {
         SELECT 
           i.id as invitation_id,
           i.eventparticipant_id,
+          i.attendee_type,
           i.comm_status,
           i.qr_token,
           se.seat_number,
@@ -58,8 +59,8 @@ const InvitationEmailService = {
         FROM invitations i
         JOIN event_participants ep ON i.eventparticipant_id = ep.eventparticipant_id
         JOIN people_types pt ON ep.type_id = pt.id
-        LEFT JOIN students s ON ep.user_id = s.student_id AND pt.table_name = 'students'
-        LEFT JOIN guests g ON ep.guest_ref_id = g.guest_id AND pt.table_name = 'guests'
+        LEFT JOIN students s ON (ep.user_id = s.student_id OR ep.user_id = s.student_id::text)
+        LEFT JOIN guests g ON ep.guest_ref_id = g.guest_id
         JOIN events e ON i.event_id = e.id
         LEFT JOIN seats se ON i.seat_id = se.id
         WHERE i.event_id = $1
@@ -109,12 +110,16 @@ const InvitationEmailService = {
           formattedTime = inv.event_date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         }
 
+        const isGuest = String(inv.attendee_type).toLowerCase() === 'guest';
+        const displayName = isGuest ? (inv.full_name ? `${inv.full_name} (Guest)` : 'Guest') : inv.full_name;
+        const displayType = isGuest ? 'Guest' : (inv.type_name || 'Graduate');
+
         const sendResult = await CommunicationService.sendEmailResult(
           inv.email, 
-          `Official ${inv.type_name} Invitation: ${inv.event_name}`, 
+          `Official ${displayType} Invitation: ${inv.event_name}`, 
           {
-            fullName: inv.full_name,
-            participantTypeName: inv.type_name,
+            fullName: displayName,
+            participantTypeName: displayType,
             eventName: inv.event_name,
             eventDate: formattedDate,
             eventTime: formattedTime,

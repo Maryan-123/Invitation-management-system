@@ -351,16 +351,23 @@ const ParticipantPortal = () => {
                   <div className="mt-8">
                     <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-4">Approved Invitations</h3>
                     <div className={`grid ${relatedInvitations.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2'} gap-4`}>
-                      {relatedInvitations.map(item => (
-                        <div key={item.id || item.eventparticipant_id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
-                          <p className="text-sm font-black text-zinc-900 dark:text-white">{item.full_name || item.invitation_type || 'Invitation'}</p>
-                          <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mt-1">{item.invitation_type || 'Participant'}</p>
-                          <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mt-2">Seat: {item.seat_number || item.seat_group || 'Not assigned yet'}</p>
-                          {item.qr_code && (
-                            <img src={item.qr_code} alt={`${item.full_name || 'Invitation'} QR code`} className={`mt-4 ${relatedInvitations.length === 1 ? 'w-48 h-48' : 'w-28 h-28'} object-contain bg-white rounded-lg border border-zinc-200 p-2`} />
-                          )}
-                        </div>
-                      ))}
+                      {relatedInvitations.map((item, idx) => {
+                        const isGuest = String(item.invitation_type || item.attendee_type || '').toLowerCase() === 'guest';
+                        const itemName = isGuest 
+                          ? (item.full_name ? `${item.full_name} (Guest)` : 'Guest Invitation')
+                          : (item.full_name || 'Graduate');
+                        const itemRole = item.invitation_type || item.attendee_type || (isGuest ? 'Guest' : 'Graduate');
+                        return (
+                          <div key={item.id || item.eventparticipant_id || idx} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
+                            <p className="text-sm font-black text-zinc-900 dark:text-white">{itemName}</p>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mt-1">{itemRole}</p>
+                            <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mt-2">Seat: {item.seat_number || item.seat_group || 'Not assigned yet'}</p>
+                            {item.qr_code && (
+                              <img src={item.qr_code} alt={`${itemName} QR code`} className={`mt-4 ${relatedInvitations.length === 1 ? 'w-48 h-48' : 'w-28 h-28'} object-contain bg-white rounded-lg border border-zinc-200 p-2`} />
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

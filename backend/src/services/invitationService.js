@@ -319,11 +319,21 @@ Seat Group: ${seat.zone}`;
       }
 
       await client.query('COMMIT');
+
+      let emailsSent = 0;
+      try {
+        const InvitationEmailService = require('./invitationEmailService');
+        emailsSent = await InvitationEmailService.sendInvitations(eventId);
+      } catch (emailErr) {
+        console.error('[GENERATE-BATCH] Automatic email dispatch error:', emailErr);
+      }
+
       return {
         success: true,
         totalGenerated: generatedCount,
         participantCount: participants.length,
-        invitationsPerParticipant
+        invitationsPerParticipant,
+        emailsSent
       };
     } catch (error) {
       await client.query('ROLLBACK');

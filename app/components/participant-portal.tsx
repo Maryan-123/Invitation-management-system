@@ -281,9 +281,12 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                   <Text style={styles.cardLabel}>Issued Invitations ({relatedInvitations.length})</Text>
                   {relatedInvitations.map((inv, idx) => {
                     const itemQr = getQrImage(inv);
-                    const itemRole = valueText(inv.invitation_type || inv.attendee_type || inv.role, 'Participant');
+                    const rawRole = inv.invitation_type || inv.attendee_type || inv.role || 'Participant';
+                    const isGuest = String(rawRole).toLowerCase() === 'guest';
+                    const itemRole = valueText(rawRole, 'Participant');
                     const itemSeat = valueText(inv.seat_number || inv.seat_group, 'Not assigned');
-                    const itemName = valueText(inv.full_name, fullName || 'Participant');
+                    const baseName = valueText(inv.full_name, fullName || 'Participant');
+                    const itemName = isGuest ? `${baseName} (Guest)` : baseName;
                     return (
                       <View key={valueText(inv.id, String(idx))} style={[styles.detail, { padding: 12, gap: 8 }]}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

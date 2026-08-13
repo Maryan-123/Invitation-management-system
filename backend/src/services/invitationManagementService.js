@@ -530,7 +530,7 @@ const InvitationManagementService = {
           request_id, event_id, payer_user_id, amount, currency, account_no,
           reference_id, invoice_id, status, gateway_response
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'FAILED', $9)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'FAILED', $9::jsonb)
       `, [
         requestId,
         eventId,
@@ -540,7 +540,7 @@ const InvitationManagementService = {
         payload.serviceParams.payerInfo.accountNo,
         payload.serviceParams.transactionInfo.referenceId,
         payload.serviceParams.transactionInfo.invoiceId,
-        responseData
+        JSON.stringify(responseData)
       ]);
       return {
         success: false,
@@ -584,7 +584,7 @@ const InvitationManagementService = {
         request_id, event_id, payer_user_id, amount, currency, account_no,
         reference_id, invoice_id, status, gateway_response
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
     `, [
       requestId,
       eventId,
@@ -595,7 +595,7 @@ const InvitationManagementService = {
       payload.serviceParams.transactionInfo.referenceId,
       payload.serviceParams.transactionInfo.invoiceId,
       success ? 'PAID' : 'FAILED',
-      responseData
+      JSON.stringify(responseData || {})
     ]);
 
     return {
@@ -679,15 +679,15 @@ const InvitationManagementService = {
 
     await db.query(`
       UPDATE invitation_requests
-      SET payment_status = $2,
-          payment_amount = $3,
-          payment_currency = $4,
-          payment_reference = $5,
-          payment_invoice = $6,
-          payment_response = $7,
-          paid_at = CASE WHEN $2 = 'PAID' THEN CURRENT_TIMESTAMP ELSE paid_at END,
-          status = CASE WHEN $2 = 'PAID' THEN 'PAID' ELSE 'PAYMENT_FAILED' END,
-          admin_message = CASE WHEN $2 = 'PAID' THEN 'Payment received. Waiting for admin approval.' ELSE 'Payment failed or balance is insufficient.' END,
+      SET payment_status = $2::varchar,
+          payment_amount = $3::numeric,
+          payment_currency = $4::varchar,
+          payment_reference = $5::varchar,
+          payment_invoice = $6::varchar,
+          payment_response = $7::jsonb,
+          paid_at = CASE WHEN $2::text = 'PAID' THEN CURRENT_TIMESTAMP ELSE paid_at END,
+          status = CASE WHEN $2::text = 'PAID' THEN 'PAID' ELSE 'PAYMENT_FAILED' END,
+          admin_message = CASE WHEN $2::text = 'PAID' THEN 'Payment received. Waiting for admin approval.' ELSE 'Payment failed or balance is insufficient.' END,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $1
     `, [
@@ -697,7 +697,7 @@ const InvitationManagementService = {
       payment.currency,
       payment.referenceId,
       payment.invoiceId,
-      payment.response
+      JSON.stringify(payment.response || {})
     ]);
 
     if (!payment.success) {

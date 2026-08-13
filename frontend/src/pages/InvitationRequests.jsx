@@ -53,11 +53,27 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
     try {
       setSaving(true);
       setError('');
-      const result = await invitationService.approveMoreInvitationRequest(requestId);
+      await invitationService.approveMoreInvitationRequest(requestId);
       onApproved?.('Changes saved successfully.');
       onClose();
     } catch (err) {
       setError(err.message || err.error || 'Could not send invitation');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const reject = async () => {
+    const reason = window.prompt('Reason for rejecting this invitation request:', 'Payment not received or request not approved.');
+    if (reason === null) return;
+    try {
+      setSaving(true);
+      setError('');
+      await invitationService.rejectMoreInvitationRequest(requestId, reason);
+      onApproved?.('Request rejected successfully.');
+      onClose();
+    } catch (err) {
+      setError(err.message || err.error || 'Could not reject request');
     } finally {
       setSaving(false);
     }
@@ -116,10 +132,18 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
                   <button
                     type="button"
                     onClick={approve}
-                    disabled={saving || request.status !== 'PENDING'}
+                    disabled={saving || request.status !== 'PAID' || request.payment_status !== 'PAID'}
                     className="px-6 py-3.5 rounded-lg bg-primary text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors"
                   >
-                    {saving ? 'Sending...' : 'Send Invitation'}
+                    {saving ? 'Sending...' : 'Approve and Send'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={reject}
+                    disabled={saving || ['APPROVED', 'REJECTED'].includes(request.status)}
+                    className="px-6 py-3.5 rounded-lg bg-secondary text-white font-bold text-[12px] uppercase tracking-wider disabled:opacity-50 transition-colors"
+                  >
+                    Reject
                   </button>
                   <button type="button" onClick={onClose} className="px-6 py-3.5 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold text-[12px] uppercase tracking-wider hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors">Cancel</button>
                 </div>
@@ -223,11 +247,13 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
           <div className="px-6 md:px-8 py-7 border-b border-zinc-100 dark:border-zinc-800">
             <h2 className="text-xl font-black text-zinc-900 dark:text-white">Paid Invitation Report</h2>
           </div>
-          <div className="p-6 md:p-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="p-6 md:p-8 grid sm:grid-cols-2 lg:grid-cols-6 gap-4">
             <Detail label="Earned" value={money(report.summary?.total_earned, report.payments?.[0]?.currency || 'USD')} />
             <Detail label="Paid Requests" value={report.summary?.paid_requests} />
+            <Detail label="Awaiting Approval" value={report.summary?.awaiting_admin_approval} />
             <Detail label="Generated Paid Inv." value={report.summary?.generated_paid_invitations} />
             <Detail label="Failed Payments" value={report.summary?.failed_payments} />
+            <Detail label="Rejected" value={report.summary?.rejected_requests} />
             <Detail label="Invitations Left" value={report.capacity?.remaining_invitations ?? 'Unlimited'} />
           </div>
           <div className="overflow-x-auto border-t border-zinc-100 dark:border-zinc-800">
@@ -281,13 +307,14 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
                     <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Relationship</th>
                     <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Request Date</th>
                     <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Status</th>
+                    <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Payment</th>
                     <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {requests.length === 0 ? (
                     <tr>
-                      <td colSpan="8" className="py-20 text-center text-sm text-zinc-400">
+                      <td colSpan="9" className="py-20 text-center text-sm text-zinc-400">
                         <p className="font-semibold text-base mb-1">No invitation requests found.</p>
                         <p className="text-xs opacity-80">There are no pending invitation requests for this ceremony.</p>
                       </td>
@@ -309,6 +336,10 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
                       <td className="px-6 py-5 text-sm font-bold text-zinc-500">{request.relationship}</td>
                       <td className="px-6 py-5 text-sm font-bold text-zinc-500">{formatDateTime(request.created_at)}</td>
                       <td className="px-6 py-5 text-sm font-black text-zinc-700 dark:text-zinc-200">{request.status}</td>
+                      <td className="px-6 py-5 text-sm font-black text-zinc-700 dark:text-zinc-200">
+                        {request.payment_status || 'NOT_REQUIRED'}
+                        {request.payment_amount ? ` / ${money(request.payment_amount, request.payment_currency)}` : ''}
+                      </td>
                       <td className="px-6 py-5 text-right">
                         <button type="button" onClick={() => setSelectedRequestId(request.id)} className="px-4 py-2.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-[11px] font-black uppercase tracking-widest">View</button>
                       </td>

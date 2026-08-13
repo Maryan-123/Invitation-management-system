@@ -22,6 +22,7 @@ router.get('/management/events/:eventId/requests', authMiddleware, roleMiddlewar
 router.get('/management/events/:eventId/request-report', authMiddleware, roleMiddleware(['Admin']), InvitationController.getInvitationRequestReport);
 router.get('/management/requests/:requestId', authMiddleware, roleMiddleware(['Admin']), InvitationController.getMoreInvitationRequestDetails);
 router.post('/management/requests/:requestId/approve', authMiddleware, roleMiddleware(['Admin']), InvitationController.approveMoreInvitationRequest);
+router.post('/management/requests/:requestId/reject', authMiddleware, roleMiddleware(['Admin']), InvitationController.rejectMoreInvitationRequest);
 
 // Authenticated participant portal
 router.get('/my-events', authMiddleware, roleMiddleware(participantRoles), InvitationController.getMyEvents);

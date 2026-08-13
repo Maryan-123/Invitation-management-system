@@ -32,6 +32,9 @@ const Detail = ({ label, value }) => (
 
 const invitationPaymentAmount = import.meta.env.VITE_INVITATION_PAYMENT_AMOUNT || '0.01';
 const invitationPaymentCurrency = import.meta.env.VITE_INVITATION_PAYMENT_CURRENCY || 'USD';
+const evcPlusCountryCode = import.meta.env.VITE_EVC_PLUS_COUNTRY_CODE || '252';
+
+const onlyDigits = (value) => String(value || '').replace(/\D/g, '');
 
 const StatusNotice = ({ isEligible, reason }) => (
   <div className={`rounded-lg border p-5 ${
@@ -74,6 +77,17 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
 
   const submit = async (event) => {
     event.preventDefault();
+    const evcPlusNumber = onlyDigits(formData.payer_account_no);
+
+    if (!/^\d{9}$/.test(evcPlusNumber)) {
+      setError('EVC Plus number must be exactly 9 digits.');
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `You already received your first 2 invitations. To request 1 more invitation you must pay ${invitationPaymentAmount} ${invitationPaymentCurrency} by EVC Plus from ${evcPlusCountryCode}${evcPlusNumber}. Do you want to continue?`
+    );
+    if (!confirmed) return;
 
     try {
       setSaving(true);
@@ -81,9 +95,10 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
       await invitationService.createMoreInvitationRequest({
         event_id: invitation.event_id,
         ...formData,
+        payer_account_no: evcPlusNumber,
         accept_payment: acceptedPayment
       });
-      onSubmitted?.('Payment successful. Your paid invitation was generated and emailed.');
+      onSubmitted?.('Payment received. Your request is waiting for admin approval. After admin accepts, the extra QR invitation will appear here.');
       onClose();
     } catch (err) {
       setError(err.message || err.error || 'Could not submit invitation request');
@@ -108,7 +123,9 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
 
           <div className="rounded-lg border border-primary/20 bg-primary/5 px-5 py-4">
             <p className="text-sm font-black text-zinc-900 dark:text-white">Additional invitations require payment.</p>
-            <p className="mt-1 text-xs font-bold text-zinc-500 dark:text-zinc-400">By continuing, you agree to pay {invitationPaymentAmount} {invitationPaymentCurrency}. The invitation is generated only after payment succeeds.</p>
+            <p className="mt-1 text-xs font-bold text-zinc-500 dark:text-zinc-400">
+              Payment is made with EVC Plus. Enter your 9 digit local number; the system will send the payment request to {evcPlusCountryCode} + your number. Admin approval is required after payment.
+            </p>
           </div>
 
           <label className="block">
@@ -129,11 +146,16 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
           <label className="block">
             <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Payment Account</span>
             <input
+              required
+              inputMode="numeric"
+              pattern="[0-9]{9}"
+              maxLength={9}
               value={formData.payer_account_no}
-              onChange={(event) => setFormData(current => ({ ...current, payer_account_no: event.target.value }))}
-              placeholder="252618827482"
+              onChange={(event) => setFormData(current => ({ ...current, payer_account_no: onlyDigits(event.target.value).slice(0, 9) }))}
+              placeholder="618827482"
               className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
             />
+            <span className="mt-2 block text-xs font-bold text-zinc-500 dark:text-zinc-400">EVC Plus account used for payment: {formData.payer_account_no.length === 9 ? `${evcPlusCountryCode}${formData.payer_account_no}` : 'Enter 9 digits'}</span>
           </label>
 
           <label className="flex items-start gap-3 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 p-4">
@@ -272,10 +294,6 @@ const ParticipantPortal = () => {
   const relatedInvitations = Array.isArray(invitation?.related_invitations) && invitation.related_invitations.length > 0
     ? invitation.related_invitations
     : (invitation ? [invitation] : []);
-  const hasApprovedGuestInvitation = relatedInvitations.some(item => {
-    const role = String(item.invitation_type || item.role || '').toLowerCase();
-    return role.includes('guest') || String(item.username || '').startsWith('GUEST-');
-  });
   const hasEvents = events.length > 0;
 
   return (
@@ -377,6 +395,7 @@ const ParticipantPortal = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <Detail label="Date and Time" value={formatDateTime(invitation.event_date)} />
                   <Detail label="Participant Role" value={invitation.invitation_type} />
+                  <Detail label="Total Invitations" value={relatedInvitations.length} />
                   {/* <Detail label="Seat Group" value={invitation.seat_group || 'Not assigned yet'} /> */}
                   {invitation.seat_group && <Detail label="Seat Group" value={invitation.seat_group} />}
                   {invitation.seat_number && <Detail label="Seat Number" value={invitation.seat_number} />}
@@ -407,7 +426,7 @@ const ParticipantPortal = () => {
                   </div>
                 )}
 
-                {isEligible && !hasApprovedGuestInvitation && (
+                {isEligible && (
                   <button
                     type="button"
                     onClick={() => setRequestModalOpen(true)}

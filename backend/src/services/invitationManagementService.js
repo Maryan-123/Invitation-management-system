@@ -25,6 +25,19 @@ const formatEventDate = (value) => {
 
 const getPaymentAmount = () => Number(process.env.INVITATION_PAYMENT_AMOUNT || 0.01);
 const getPaymentCurrency = () => process.env.INVITATION_PAYMENT_CURRENCY || 'USD';
+const getEvCPlusCountryCode = () => process.env.EVC_PLUS_COUNTRY_CODE || '252';
+
+const normalizeEvCPlusAccount = (value) => String(value || '').replace(/\D/g, '');
+
+const buildEvCPlusAccountNo = (value) => {
+  const localNumber = normalizeEvCPlusAccount(value);
+  if (!/^\d{9}$/.test(localNumber)) {
+    const error = new Error('EVC Plus number must be exactly 9 digits.');
+    error.statusCode = 400;
+    throw error;
+  }
+  return `${getEvCPlusCountryCode()}${localNumber}`;
+};
 
 const isPaymentSuccessful = (data) => {
   const text = JSON.stringify(data || {}).toLowerCase();
@@ -101,6 +114,7 @@ const InvitationManagementService = {
 
   async getCapacity(eventId, client = db) {
     await this.ensureSchema(client);
+    console.log('[INVITATION-CAPACITY] Checking event capacity:', { eventId });
     const result = await client.query(`
       SELECT
         e.id,
@@ -131,6 +145,7 @@ const InvitationManagementService = {
 
   async assertCapacity(eventId, needed = 1, client = db) {
     const capacity = await this.getCapacity(eventId, client);
+    console.log('[INVITATION-CAPACITY] Capacity result:', { eventId, needed, capacity });
     if (capacity.remaining_invitations !== null && capacity.remaining_invitations < needed) {
       const error = new Error('Event capacity is full. No more invitations are available for this event.');
       error.statusCode = 409;
@@ -317,7 +332,9 @@ const InvitationManagementService = {
       SELECT
         COUNT(*)::int AS total_requests,
         COUNT(*) FILTER (WHERE payment_status = 'PAID')::int AS paid_requests,
-        COUNT(*) FILTER (WHERE status = 'APPROVED')::int AS generated_paid_invitations,
+        COUNT(*) FILTER (WHERE status = 'PAID')::int AS awaiting_admin_approval,
+        COUNT(*) FILTER (WHERE status = 'APPROVED' AND payment_status = 'PAID')::int AS generated_paid_invitations,
+        COUNT(*) FILTER (WHERE status = 'REJECTED')::int AS rejected_requests,
         COUNT(*) FILTER (WHERE payment_status = 'FAILED')::int AS failed_payments,
         COALESCE(SUM(payment_amount) FILTER (WHERE payment_status = 'PAID'), 0)::numeric AS total_earned
       FROM invitation_requests
@@ -476,7 +493,7 @@ const InvitationManagementService = {
         apiKey: process.env.PAYMENT_API_KEY || 'API-675418888AHX',
         paymentMethod: process.env.PAYMENT_METHOD || 'mwallet_account',
         payerInfo: {
-          accountNo: accountNo || process.env.PAYMENT_PAYER_ACCOUNT || '252618827482'
+          accountNo
         },
         transactionInfo: {
           referenceId: requestId,
@@ -492,11 +509,22 @@ const InvitationManagementService = {
   async processRequestPayment({ requestId, eventId, userId, accountNo }) {
     const amount = getPaymentAmount();
     const currency = getPaymentCurrency();
-    const payload = this.buildPaymentPayload({ requestId, amount, currency, accountNo });
+    const evcPlusAccountNo = buildEvCPlusAccountNo(accountNo);
+    const payload = this.buildPaymentPayload({ requestId, amount, currency, accountNo: evcPlusAccountNo });
     const paymentUrl = process.env.PAYMENT_API_URL;
+
+    console.log('[INVITATION-PAYMENT] Starting EVC Plus payment:', {
+      requestId,
+      eventId,
+      userId,
+      amount,
+      currency,
+      accountNo: evcPlusAccountNo
+    });
 
     if (!paymentUrl) {
       const responseData = { error: 'Payment gateway is not configured.' };
+      console.error('[INVITATION-PAYMENT] Gateway URL missing:', { requestId, eventId });
       await db.query(`
         INSERT INTO invitation_payments (
           request_id, event_id, payer_user_id, amount, currency, account_no,
@@ -540,8 +568,15 @@ const InvitationManagementService = {
         responseData = { raw: responseText };
       }
       success = response.ok && isPaymentSuccessful(responseData);
+      console.log('[INVITATION-PAYMENT] Gateway response received:', {
+        requestId,
+        httpStatus: response.status,
+        success,
+        response: responseData
+      });
     } catch (error) {
       responseData = { error: error.message || 'Payment gateway request failed.' };
+      console.error('[INVITATION-PAYMENT] Gateway request failed:', { requestId, error });
     }
 
     await db.query(`
@@ -576,6 +611,7 @@ const InvitationManagementService = {
 
   async createRequest(userId, { event_id, receiver_type, receiver_name, relationship, accept_payment, payer_account_no }) {
     await this.ensureSchema();
+    console.log('[INVITATION-REQUEST] Validating graduate paid request:', { userId, event_id, receiver_name });
     if (!event_id || !receiver_type || !receiver_name || !relationship) {
       const error = new Error('Event, receiver type, receiver name, and relationship are required.');
       error.statusCode = 400;
@@ -592,6 +628,7 @@ const InvitationManagementService = {
       error.statusCode = 400;
       throw error;
     }
+    buildEvCPlusAccountNo(payer_account_no);
     await this.assertCapacity(event_id, 1);
 
     const result = await db.query(`
@@ -620,6 +657,7 @@ const InvitationManagementService = {
       getPaymentCurrency()
     ]);
     const request = result.rows[0];
+    console.log('[INVITATION-REQUEST] Request row created, processing payment:', { requestId: request.id, event_id });
 
     const payment = await this.processRequestPayment({
       requestId: request.id,
@@ -638,7 +676,7 @@ const InvitationManagementService = {
           payment_response = $7,
           paid_at = CASE WHEN $2 = 'PAID' THEN CURRENT_TIMESTAMP ELSE paid_at END,
           status = CASE WHEN $2 = 'PAID' THEN 'PAID' ELSE 'PAYMENT_FAILED' END,
-          admin_message = CASE WHEN $2 = 'PAID' THEN 'Payment received.' ELSE 'Payment failed or balance is insufficient.' END,
+          admin_message = CASE WHEN $2 = 'PAID' THEN 'Payment received. Waiting for admin approval.' ELSE 'Payment failed or balance is insufficient.' END,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $1
     `, [
@@ -652,6 +690,14 @@ const InvitationManagementService = {
     ]);
 
     if (!payment.success) {
+      await ActivityLogService.log({
+        actorUserId: userId,
+        actionType: 'INVITATION_PAYMENT_FAILED',
+        entityType: 'invitation_requests',
+        entityId: request.id,
+        description: `Payment failed for invitation request: ${receiver_name}`,
+        metadata: { event_id, payment }
+      });
       const error = new Error(payment.response?.error || 'Payment failed or balance is insufficient. Invitation was not generated.');
       error.statusCode = 402;
       throw error;
@@ -663,10 +709,16 @@ const InvitationManagementService = {
       entityType: 'invitation_requests',
       entityId: request.id,
       description: `Paid invitation request created for ${receiver_name}`,
-      metadata: { event_id }
+      metadata: { event_id, payment_status: payment.status, amount: payment.amount, currency: payment.currency }
     });
 
-    return this.approveRequest(request.id, userId);
+    console.log('[INVITATION-REQUEST] Paid request is waiting for admin approval:', { requestId: request.id });
+    const updated = await this.getRequestDetails(request.id);
+    return {
+      ...updated,
+      payment,
+      message: 'Payment received. Your request is waiting for admin approval.'
+    };
   },
 
   async listRequests(eventId) {
@@ -754,7 +806,12 @@ const InvitationManagementService = {
         error.statusCode = 404;
         throw error;
       }
-      if (!['PENDING', 'PAID'].includes(request.status)) {
+      if (request.status !== 'PAID' || request.payment_status !== 'PAID') {
+        const error = new Error('Only paid invitation requests can be approved.');
+        error.statusCode = 400;
+        throw error;
+      }
+      if (request.approved_invitation_id) {
         const error = new Error('Invitation request has already been processed');
         error.statusCode = 400;
         throw error;
@@ -792,15 +849,7 @@ const InvitationManagementService = {
         throw error;
       }
 
-      if (request.status === 'PAID') {
-        await this.assertCapacity(request.event_id, 1, client);
-      } else {
-        try {
-          await this.assertFairGuestInvitationCapacity(request.event_id, requester.eventparticipant_id, client);
-        } catch (error) {
-          return await rejectRequest(error.message, error.capacity);
-        }
-      }
+      await this.assertCapacity(request.event_id, 1, client);
 
       if (!requester?.email) {
         const error = new Error('Requester email is required to send the additional invitation');
@@ -872,15 +921,7 @@ const InvitationManagementService = {
         `, [request.event_id, seatGroupId, eventParticipantId]);
       }
 
-      if (request.status === 'PAID') {
-        await this.assertCapacity(request.event_id, 1, client);
-      } else {
-        try {
-          await this.assertFairGuestInvitationCapacity(request.event_id, requester.eventparticipant_id, client);
-        } catch (error) {
-          return await rejectRequest(error.message, error.capacity);
-        }
-      }
+      await this.assertCapacity(request.event_id, 1, client);
       const token = crypto.randomBytes(32).toString('hex');
       const invitationResult = await client.query(`
         INSERT INTO invitations (id, event_id, eventparticipant_id, seat_group_id, qr_token, quantity, status, comm_status)
@@ -978,6 +1019,74 @@ const InvitationManagementService = {
         message: success ? 'Invitation sent successfully.' : 'Invitation could not be emailed.',
         credential: { username, password },
         capacity: await this.getCapacity(request.event_id)
+      };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
+
+  async rejectRequest(requestId, actorUserId = null, adminMessage = null) {
+    await this.ensureSchema();
+    const message = String(adminMessage || '').trim() || 'Invitation request rejected by admin.';
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await this.ensureSchema(client);
+
+      const requestResult = await client.query(`
+        SELECT *
+        FROM invitation_requests
+        WHERE id = $1
+        FOR UPDATE
+      `, [requestId]);
+      const request = requestResult.rows[0];
+      if (!request) {
+        const error = new Error('Invitation request not found');
+        error.statusCode = 404;
+        throw error;
+      }
+      if (['APPROVED', 'REJECTED'].includes(request.status)) {
+        const error = new Error('Invitation request has already been processed');
+        error.statusCode = 400;
+        throw error;
+      }
+
+      await client.query(`
+        UPDATE invitation_requests
+        SET status = 'REJECTED',
+            admin_message = $2,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1
+      `, [requestId, message]);
+
+      await ActivityLogService.log({
+        actorUserId,
+        actionType: 'INVITATION_REQUEST_REJECTED',
+        entityType: 'invitation_requests',
+        entityId: requestId,
+        description: `Invitation request rejected: ${request.receiver_name}`,
+        metadata: {
+          event_id: request.event_id,
+          payment_status: request.payment_status,
+          reason: message
+        }
+      }, client);
+
+      console.log('[INVITATION-REQUEST] Request rejected by admin:', {
+        requestId,
+        actorUserId,
+        paymentStatus: request.payment_status,
+        message
+      });
+
+      await client.query('COMMIT');
+      return {
+        rejected: true,
+        message,
+        payment_status: request.payment_status
       };
     } catch (error) {
       await client.query('ROLLBACK');

@@ -99,9 +99,19 @@ const InvitationController = {
 
   async createMoreInvitationRequest(req, res) {
     try {
+      console.log('[INVITATION-REQUEST] Graduate request received:', {
+        userId: req.user.id,
+        eventId: req.body?.event_id,
+        receiverName: req.body?.receiver_name
+      });
       const request = await InvitationManagementService.createRequest(req.user.id, req.body);
-      res.status(201).json({ status: 'success', data: request, message: 'Invitation request submitted successfully' });
+      res.status(201).json({
+        status: 'success',
+        data: request,
+        message: 'Payment received. Your request is waiting for admin approval.'
+      });
     } catch (error) {
+      console.error('[INVITATION-REQUEST] Request failed:', error);
       res.status(error.statusCode || 500).json({ error: error.message });
     }
   },
@@ -136,6 +146,10 @@ const InvitationController = {
 
   async approveMoreInvitationRequest(req, res) {
     try {
+      console.log('[INVITATION-REQUEST] Admin approval started:', {
+        requestId: req.params.requestId,
+        adminId: req.user.id
+      });
       const data = await InvitationManagementService.approveRequest(req.params.requestId, req.user.id);
       await ActivityLogService.log({
         actorUserId: req.user.id,
@@ -146,6 +160,26 @@ const InvitationController = {
       });
       res.json({ status: 'success', data, message: data.message });
     } catch (error) {
+      console.error('[INVITATION-REQUEST] Admin approval failed:', error);
+      res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  },
+
+  async rejectMoreInvitationRequest(req, res) {
+    try {
+      console.log('[INVITATION-REQUEST] Admin rejection started:', {
+        requestId: req.params.requestId,
+        adminId: req.user.id,
+        reason: req.body?.admin_message
+      });
+      const data = await InvitationManagementService.rejectRequest(
+        req.params.requestId,
+        req.user.id,
+        req.body?.admin_message
+      );
+      res.json({ status: 'success', data, message: data.message });
+    } catch (error) {
+      console.error('[INVITATION-REQUEST] Admin rejection failed:', error);
       res.status(error.statusCode || 500).json({ error: error.message });
     }
   },

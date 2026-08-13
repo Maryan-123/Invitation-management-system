@@ -209,6 +209,14 @@ export const invitationService = {
       throw error.response?.data || error.message;
     }
   },
+  rejectMoreInvitationRequest: async (requestId, adminMessage = '') => {
+    try {
+      const response = await api.post(`/invitations/management/requests/${requestId}/reject`, { admin_message: adminMessage });
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
   getMyEvents: async () => {
     try {
       const response = await api.get('/invitations/my-events');

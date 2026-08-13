@@ -286,7 +286,7 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                     const itemQr = getQrImage(inv);
                     const rawRole = inv.invitation_type || inv.attendee_type || inv.role || 'Participant';
                     const isGuest = String(rawRole).toLowerCase() === 'guest';
-                    const itemRole = valueText(rawRole, 'Participant');
+                    const itemRole = isGuest ? 'Guest' : valueText(rawRole, 'Participant');
                     const baseName = valueText(inv.full_name, fullName || 'Participant');
                     const itemName = isGuest ? 'Guest' : baseName;
                     const hasSeat = !!(inv.seat_number || inv.seat_group);

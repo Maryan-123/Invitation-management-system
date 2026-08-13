@@ -86,11 +86,11 @@ function buildEmailHTML({ fullName, eventName, groupName, qrTokens, qty, eventLo
           <p style="color:#555;">You are officially invited as ${invitationLabel}.</p>
           
           <div class="info-box">
-            <p>📌 <strong>Event:</strong> ${eventName}</p>
-            <p>📍 <strong>Location:</strong> ${eventLocation}</p>
-            <p>📅 <strong>Date:</strong> ${eventDate}</p>
-            <p>⏰ <strong>Time:</strong> ${eventTime}</p>
-            <p>🪑 <strong>Seat Group:</strong> ${groupName}</p>
+            <p> <strong>Event:</strong> ${eventName}</p>
+            <p> <strong>Location:</strong> ${eventLocation}</p>
+            <p> <strong>Date:</strong> ${eventDate}</p>
+            <p> <strong>Time:</strong> ${eventTime}</p>
+            <!-- <p>🪑 <strong>Seat Group:</strong> ${groupName}</p> -->
             ${qty > 1 ? `<p>🎟 <strong>Tickets:</strong> ${qty} individual entry QR codes below</p>` : ''}
             ${portalCredential ? `
               <p><strong>Portal Username:</strong> ${portalCredential.username}</p>

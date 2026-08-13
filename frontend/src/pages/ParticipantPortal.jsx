@@ -355,7 +355,7 @@ const ParticipantPortal = () => {
                       {relatedInvitations.map((item, idx) => {
                         const isGuest = String(item.invitation_type || item.attendee_type || '').toLowerCase() === 'guest';
                         const itemName = isGuest ? 'Guest' : (item.full_name || 'Graduate');
-                        const itemRole = item.invitation_type || item.attendee_type || (isGuest ? 'Guest' : 'Graduate');
+                        const itemRole = isGuest ? 'Guest' : (item.invitation_type || 'Graduate');
                         const hasSeatInfo = !!(item.seat_number || item.seat_group);
                         return (
                           <div key={item.id || item.eventparticipant_id || idx} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">

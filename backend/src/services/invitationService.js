@@ -270,11 +270,11 @@ Seat Group: ${seat.zone}`;
     const capacity = eventRes.rows[0].max_capacity || 0;
 
     const requiredInvitations = uploadedCount * invitationsPerParticipant;
-    const isMatched = requiredInvitations === capacity;
+    const isMatched = capacity >= requiredInvitations;
 
     const message = isMatched
-      ? `Capacity validation successful: ${uploadedCount} uploaded participants require ${requiredInvitations} invitations, matching event capacity of ${capacity}.`
-      : `Event capacity is ${capacity}, but ${uploadedCount} uploaded participants require ${requiredInvitations} invitations (${uploadedCount} × ${invitationsPerParticipant}). These numbers don't match.`;
+      ? `Capacity validation successful: ${uploadedCount} uploaded participants require ${requiredInvitations} invitations (${uploadedCount} × ${invitationsPerParticipant}), within event capacity of ${capacity}.`
+      : `Event capacity is ${capacity}, but ${uploadedCount} uploaded participants require ${requiredInvitations} invitations (${uploadedCount} × ${invitationsPerParticipant}). Capacity is insufficient to issue these invitations.`;
 
     return {
       uploadedCount,
@@ -320,20 +320,19 @@ Seat Group: ${seat.zone}`;
 
       await client.query('COMMIT');
 
-      let emailsSent = 0;
-      try {
+      // Trigger automatic email dispatch asynchronously in the background so response is immediate (<100ms)
+      setImmediate(() => {
         const InvitationEmailService = require('./invitationEmailService');
-        emailsSent = await InvitationEmailService.sendInvitations(eventId);
-      } catch (emailErr) {
-        console.error('[GENERATE-BATCH] Automatic email dispatch error:', emailErr);
-      }
+        InvitationEmailService.sendInvitations(eventId).catch(emailErr => {
+          console.error('[GENERATE-BATCH-BG] Automatic email dispatch error:', emailErr);
+        });
+      });
 
       return {
         success: true,
         totalGenerated: generatedCount,
         participantCount: participants.length,
-        invitationsPerParticipant,
-        emailsSent
+        invitationsPerParticipant
       };
     } catch (error) {
       await client.query('ROLLBACK');

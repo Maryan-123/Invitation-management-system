@@ -56,7 +56,9 @@ const InvitationController = {
 
   async getSentParticipants(req, res) {
     try {
-      const data = await InvitationManagementService.listSentParticipants(req.params.eventId);
+      const data = await InvitationManagementService.listSentParticipants(req.params.eventId, {
+        type: req.query.type || 'all'
+      });
       res.json({ status: 'success', data });
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -108,6 +110,15 @@ const InvitationController = {
     try {
       const requests = await InvitationManagementService.listRequests(req.params.eventId);
       res.json({ status: 'success', data: requests });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  async getInvitationRequestReport(req, res) {
+    try {
+      const report = await InvitationManagementService.getInvitationRequestReport(req.params.eventId);
+      res.json({ status: 'success', data: report });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

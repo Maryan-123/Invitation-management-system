@@ -19,6 +19,7 @@ router.get('/management/events/:eventId/sent-participants', authMiddleware, role
 router.get('/management/events/:eventId/participant-summary', authMiddleware, roleMiddleware(['Admin']), InvitationController.getParticipantInvitationSummary);
 router.post('/management/events/:eventId/participants/:eventParticipantId/resend', authMiddleware, roleMiddleware(['Admin']), InvitationController.resendParticipantInvitation);
 router.get('/management/events/:eventId/requests', authMiddleware, roleMiddleware(['Admin']), InvitationController.getMoreInvitationRequests);
+router.get('/management/events/:eventId/request-report', authMiddleware, roleMiddleware(['Admin']), InvitationController.getInvitationRequestReport);
 router.get('/management/requests/:requestId', authMiddleware, roleMiddleware(['Admin']), InvitationController.getMoreInvitationRequestDetails);
 router.post('/management/requests/:requestId/approve', authMiddleware, roleMiddleware(['Admin']), InvitationController.approveMoreInvitationRequest);
 

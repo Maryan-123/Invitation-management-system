@@ -23,6 +23,21 @@ const formatEventDate = (value) => {
   };
 };
 
+const getPaymentAmount = () => Number(process.env.INVITATION_PAYMENT_AMOUNT || 0.01);
+const getPaymentCurrency = () => process.env.INVITATION_PAYMENT_CURRENCY || 'USD';
+
+const isPaymentSuccessful = (data) => {
+  const text = JSON.stringify(data || {}).toLowerCase();
+  return (
+    data?.success === true ||
+    data?.status === 'success' ||
+    data?.status === 'SUCCESS' ||
+    data?.responseCode === '2001' ||
+    data?.responseMsg?.toLowerCase?.().includes('success') ||
+    text.includes('successful')
+  );
+};
+
 const InvitationManagementService = {
   async ensureSchema(client = db) {
     await client.query(`
@@ -58,6 +73,30 @@ const InvitationManagementService = {
     await client.query('CREATE INDEX IF NOT EXISTS idx_invitation_requests_event_status ON invitation_requests(event_id, status)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_invitation_requests_requester ON invitation_requests(requester_user_id)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_invitation_deliveries_event ON invitation_deliveries(event_id)');
+    await client.query("ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_status VARCHAR(30) NOT NULL DEFAULT 'NOT_REQUIRED'");
+    await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_amount NUMERIC(12, 2)');
+    await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_currency VARCHAR(10)');
+    await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_reference VARCHAR(120)');
+    await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_invoice VARCHAR(120)');
+    await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_response JSONB');
+    await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS paid_at TIMESTAMP');
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS invitation_payments (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        request_id UUID REFERENCES invitation_requests(id) ON DELETE CASCADE,
+        event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+        payer_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+        amount NUMERIC(12, 2) NOT NULL,
+        currency VARCHAR(10) NOT NULL,
+        account_no VARCHAR(60),
+        reference_id VARCHAR(120) NOT NULL,
+        invoice_id VARCHAR(120) NOT NULL,
+        status VARCHAR(30) NOT NULL,
+        gateway_response JSONB,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await client.query('CREATE INDEX IF NOT EXISTS idx_invitation_payments_event ON invitation_payments(event_id)');
   },
 
   async getCapacity(eventId, client = db) {
@@ -221,8 +260,18 @@ const InvitationManagementService = {
     return result.rows;
   },
 
-  async listSentParticipants(eventId) {
+  async listSentParticipants(eventId, filters = {}) {
     const capacity = await this.getCapacity(eventId);
+    const params = [eventId];
+    let typeSql = '';
+    if (filters.type && filters.type !== 'all') {
+      params.push(filters.type);
+      typeSql = ` AND (
+        LOWER(pt.table_name) = LOWER($${params.length})
+        OR LOWER(pt.type_name) = LOWER($${params.length})
+        OR LOWER(REGEXP_REPLACE(pt.type_name, '[^a-zA-Z0-9]+', '_', 'g')) = LOWER($${params.length})
+      )`;
+    }
     const result = await db.query(`
       SELECT
         ep.eventparticipant_id,
@@ -254,10 +303,50 @@ const InvitationManagementService = {
       ) latest_delivery ON TRUE
       WHERE ep.event_id = $1
         AND ep.status = 'eligible'
+        ${typeSql}
       ORDER BY COALESCE(s.full_name, g.guest_name, ep.user_id) ASC
-    `, [eventId]);
+    `, params);
 
     return { capacity, participants: result.rows };
+  },
+
+  async getInvitationRequestReport(eventId) {
+    await this.ensureSchema();
+    const capacity = await this.getCapacity(eventId);
+    const summaryResult = await db.query(`
+      SELECT
+        COUNT(*)::int AS total_requests,
+        COUNT(*) FILTER (WHERE payment_status = 'PAID')::int AS paid_requests,
+        COUNT(*) FILTER (WHERE status = 'APPROVED')::int AS generated_paid_invitations,
+        COUNT(*) FILTER (WHERE payment_status = 'FAILED')::int AS failed_payments,
+        COALESCE(SUM(payment_amount) FILTER (WHERE payment_status = 'PAID'), 0)::numeric AS total_earned
+      FROM invitation_requests
+      WHERE event_id = $1
+    `, [eventId]);
+    const paymentsResult = await db.query(`
+      SELECT
+        p.*,
+        r.receiver_name,
+        r.relationship,
+        COALESCE(s.full_name, g.guest_name, ep.user_id) AS requester_name
+      FROM invitation_payments p
+      LEFT JOIN invitation_requests r ON r.id = p.request_id
+      LEFT JOIN event_participants ep ON ep.eventparticipant_id = r.requester_eventparticipant_id
+      LEFT JOIN people_types pt ON pt.id = ep.type_id
+      LEFT JOIN students s ON pt.table_name = 'students' AND s.student_id = ep.user_id
+      LEFT JOIN guests g ON pt.table_name = 'guests' AND g.guest_id = ep.guest_ref_id
+      WHERE p.event_id = $1
+      ORDER BY p.created_at DESC
+    `, [eventId]);
+
+    return {
+      capacity,
+      summary: {
+        ...summaryResult.rows[0],
+        total_earned: Number(summaryResult.rows[0]?.total_earned || 0)
+      },
+      payments: paymentsResult.rows
+    };
   },
 
   async getParticipantInvitationSummary(eventId) {
@@ -324,7 +413,7 @@ const InvitationManagementService = {
   },
 
   async resendParticipantInvitation(eventId, eventParticipantId) {
-    const capacity = await this.assertCapacity(eventId, 1);
+    const capacity = await this.getCapacity(eventId);
     const sent = await InvitationEmailService.resendParticipantInvitation(eventParticipantId);
     if ((sent.sent || 0) === 0) {
       return { ...sent, capacity };
@@ -373,7 +462,119 @@ const InvitationManagementService = {
     return result.rows[0];
   },
 
-  async createRequest(userId, { event_id, receiver_type, receiver_name, relationship }) {
+  buildPaymentPayload({ requestId, amount, currency, accountNo }) {
+    const timestamp = new Date().toISOString();
+    return {
+      schemaVersion: '1.0',
+      requestId,
+      timestamp,
+      channelName: process.env.PAYMENT_CHANNEL_NAME || 'WEB',
+      serviceName: process.env.PAYMENT_SERVICE_NAME || 'API_PURCHASE',
+      serviceParams: {
+        merchantUid: process.env.PAYMENT_MERCHANT_UID || 'M0910291',
+        apiUserId: process.env.PAYMENT_API_USER_ID || '1000416',
+        apiKey: process.env.PAYMENT_API_KEY || 'API-675418888AHX',
+        paymentMethod: process.env.PAYMENT_METHOD || 'mwallet_account',
+        payerInfo: {
+          accountNo: accountNo || process.env.PAYMENT_PAYER_ACCOUNT || '252618827482'
+        },
+        transactionInfo: {
+          referenceId: requestId,
+          invoiceId: requestId,
+          amount,
+          currency,
+          description: process.env.INVITATION_PAYMENT_DESCRIPTION || 'Additional invitation'
+        }
+      }
+    };
+  },
+
+  async processRequestPayment({ requestId, eventId, userId, accountNo }) {
+    const amount = getPaymentAmount();
+    const currency = getPaymentCurrency();
+    const payload = this.buildPaymentPayload({ requestId, amount, currency, accountNo });
+    const paymentUrl = process.env.PAYMENT_API_URL;
+
+    if (!paymentUrl) {
+      const responseData = { error: 'Payment gateway is not configured.' };
+      await db.query(`
+        INSERT INTO invitation_payments (
+          request_id, event_id, payer_user_id, amount, currency, account_no,
+          reference_id, invoice_id, status, gateway_response
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'FAILED', $9)
+      `, [
+        requestId,
+        eventId,
+        userId,
+        amount,
+        currency,
+        payload.serviceParams.payerInfo.accountNo,
+        payload.serviceParams.transactionInfo.referenceId,
+        payload.serviceParams.transactionInfo.invoiceId,
+        responseData
+      ]);
+      return {
+        success: false,
+        status: 'FAILED',
+        amount,
+        currency,
+        referenceId: payload.serviceParams.transactionInfo.referenceId,
+        invoiceId: payload.serviceParams.transactionInfo.invoiceId,
+        response: responseData
+      };
+    }
+
+    let responseData;
+    let success = false;
+    try {
+      const response = await fetch(paymentUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const responseText = await response.text();
+      try {
+        responseData = responseText ? JSON.parse(responseText) : {};
+      } catch (error) {
+        responseData = { raw: responseText };
+      }
+      success = response.ok && isPaymentSuccessful(responseData);
+    } catch (error) {
+      responseData = { error: error.message || 'Payment gateway request failed.' };
+    }
+
+    await db.query(`
+      INSERT INTO invitation_payments (
+        request_id, event_id, payer_user_id, amount, currency, account_no,
+        reference_id, invoice_id, status, gateway_response
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+    `, [
+      requestId,
+      eventId,
+      userId,
+      amount,
+      currency,
+      payload.serviceParams.payerInfo.accountNo,
+      payload.serviceParams.transactionInfo.referenceId,
+      payload.serviceParams.transactionInfo.invoiceId,
+      success ? 'PAID' : 'FAILED',
+      responseData
+    ]);
+
+    return {
+      success,
+      status: success ? 'PAID' : 'FAILED',
+      amount,
+      currency,
+      referenceId: payload.serviceParams.transactionInfo.referenceId,
+      invoiceId: payload.serviceParams.transactionInfo.invoiceId,
+      response: responseData
+    };
+  },
+
+  async createRequest(userId, { event_id, receiver_type, receiver_name, relationship, accept_payment, payer_account_no }) {
     await this.ensureSchema();
     if (!event_id || !receiver_type || !receiver_name || !relationship) {
       const error = new Error('Event, receiver type, receiver name, and relationship are required.');
@@ -386,7 +587,12 @@ const InvitationManagementService = {
       error.statusCode = 404;
       throw error;
     }
-    await this.assertFairGuestInvitationCapacity(event_id, requester.eventparticipant_id);
+    if (!accept_payment) {
+      const error = new Error(`Additional invitations cost ${getPaymentAmount()} ${getPaymentCurrency()}. Please accept payment before requesting.`);
+      error.statusCode = 400;
+      throw error;
+    }
+    await this.assertCapacity(event_id, 1);
 
     const result = await db.query(`
       INSERT INTO invitation_requests (
@@ -395,9 +601,13 @@ const InvitationManagementService = {
         requester_eventparticipant_id,
         receiver_type,
         receiver_name,
-        relationship
+        relationship,
+        status,
+        payment_status,
+        payment_amount,
+        payment_currency
       )
-      VALUES ($1, $2, $3, $4, $5, $6)
+      VALUES ($1, $2, $3, $4, $5, $6, 'PAYMENT_PENDING', 'PENDING', $7, $8)
       RETURNING *
     `, [
       event_id,
@@ -405,19 +615,58 @@ const InvitationManagementService = {
       requester.eventparticipant_id,
       receiver_type.trim(),
       receiver_name.trim(),
-      relationship.trim()
+      relationship.trim(),
+      getPaymentAmount(),
+      getPaymentCurrency()
     ]);
+    const request = result.rows[0];
+
+    const payment = await this.processRequestPayment({
+      requestId: request.id,
+      eventId: event_id,
+      userId,
+      accountNo: payer_account_no
+    });
+
+    await db.query(`
+      UPDATE invitation_requests
+      SET payment_status = $2,
+          payment_amount = $3,
+          payment_currency = $4,
+          payment_reference = $5,
+          payment_invoice = $6,
+          payment_response = $7,
+          paid_at = CASE WHEN $2 = 'PAID' THEN CURRENT_TIMESTAMP ELSE paid_at END,
+          status = CASE WHEN $2 = 'PAID' THEN 'PAID' ELSE 'PAYMENT_FAILED' END,
+          admin_message = CASE WHEN $2 = 'PAID' THEN 'Payment received.' ELSE 'Payment failed or balance is insufficient.' END,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $1
+    `, [
+      request.id,
+      payment.status,
+      payment.amount,
+      payment.currency,
+      payment.referenceId,
+      payment.invoiceId,
+      payment.response
+    ]);
+
+    if (!payment.success) {
+      const error = new Error(payment.response?.error || 'Payment failed or balance is insufficient. Invitation was not generated.');
+      error.statusCode = 402;
+      throw error;
+    }
 
     await ActivityLogService.log({
       actorUserId: userId,
-      actionType: 'INVITATION_REQUEST_CREATED',
+      actionType: 'INVITATION_REQUEST_PAID',
       entityType: 'invitation_requests',
-      entityId: result.rows[0].id,
-      description: `Invitation request created for ${receiver_name}`,
+      entityId: request.id,
+      description: `Paid invitation request created for ${receiver_name}`,
       metadata: { event_id }
     });
 
-    return result.rows[0];
+    return this.approveRequest(request.id, userId);
   },
 
   async listRequests(eventId) {
@@ -505,7 +754,7 @@ const InvitationManagementService = {
         error.statusCode = 404;
         throw error;
       }
-      if (request.status !== 'PENDING') {
+      if (!['PENDING', 'PAID'].includes(request.status)) {
         const error = new Error('Invitation request has already been processed');
         error.statusCode = 400;
         throw error;
@@ -543,10 +792,14 @@ const InvitationManagementService = {
         throw error;
       }
 
-      try {
-        await this.assertFairGuestInvitationCapacity(request.event_id, requester.eventparticipant_id, client);
-      } catch (error) {
-        return await rejectRequest(error.message, error.capacity);
+      if (request.status === 'PAID') {
+        await this.assertCapacity(request.event_id, 1, client);
+      } else {
+        try {
+          await this.assertFairGuestInvitationCapacity(request.event_id, requester.eventparticipant_id, client);
+        } catch (error) {
+          return await rejectRequest(error.message, error.capacity);
+        }
       }
 
       if (!requester?.email) {
@@ -619,10 +872,14 @@ const InvitationManagementService = {
         `, [request.event_id, seatGroupId, eventParticipantId]);
       }
 
-      try {
-        await this.assertFairGuestInvitationCapacity(request.event_id, requester.eventparticipant_id, client);
-      } catch (error) {
-        return await rejectRequest(error.message, error.capacity);
+      if (request.status === 'PAID') {
+        await this.assertCapacity(request.event_id, 1, client);
+      } else {
+        try {
+          await this.assertFairGuestInvitationCapacity(request.event_id, requester.eventparticipant_id, client);
+        } catch (error) {
+          return await rejectRequest(error.message, error.capacity);
+        }
       }
       const token = crypto.randomBytes(32).toString('hex');
       const invitationResult = await client.query(`

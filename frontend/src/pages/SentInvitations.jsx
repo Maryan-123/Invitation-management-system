@@ -11,6 +11,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
   const [events, setEvents] = useState([]);
   const [selectedEventId, setSelectedEventId] = useState('');
   const [participants, setParticipants] = useState([]);
+  const [participantType, setParticipantType] = useState('');
   const [capacity, setCapacity] = useState(null);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [loadingParticipants, setLoadingParticipants] = useState(false);
@@ -43,13 +44,17 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
       setCapacity(null);
       return;
     }
+    if (!participantType) {
+      setParticipants([]);
+      return;
+    }
 
     let isMounted = true;
     const loadParticipants = async () => {
       try {
         setLoadingParticipants(true);
         setError('');
-        const data = await invitationService.getSentParticipants(selectedEventId);
+        const data = await invitationService.getSentParticipants(selectedEventId, { type: participantType });
         if (!isMounted) return;
         setParticipants(data.participants || []);
         setCapacity(data.capacity || null);
@@ -61,7 +66,7 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
     };
     loadParticipants();
     return () => { isMounted = false; };
-  }, [selectedEventId, refreshKey]);
+  }, [selectedEventId, participantType, refreshKey]);
 
   const selectedEvent = useMemo(
     () => events.find(event => event.id === selectedEventId),
@@ -110,13 +115,29 @@ const SentInvitations = ({ user, setIsSidebarOpen }) => {
               </option>
             ))}
           </select>
+          {selectedEventId && (
+            <div className="mt-5">
+              <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                Which invitations do you want to resend?
+              </label>
+              <select
+                value={participantType}
+                onChange={(event) => setParticipantType(event.target.value)}
+                className="w-full max-w-2xl px-5 py-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
+              >
+                <option value="">Select graduate or guest</option>
+                <option value="students">Graduates</option>
+                <option value="guests">Guests</option>
+              </select>
+            </div>
+          )}
         </div>
       </section>
 
       {error && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{error}</div>}
       {message && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{message}</div>}
 
-      {selectedEventId && (
+      {selectedEventId && participantType && (
         <section className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full">
               <div>

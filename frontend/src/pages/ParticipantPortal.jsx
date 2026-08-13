@@ -30,6 +30,9 @@ const Detail = ({ label, value }) => (
   </div>
 );
 
+const invitationPaymentAmount = import.meta.env.VITE_INVITATION_PAYMENT_AMOUNT || '0.01';
+const invitationPaymentCurrency = import.meta.env.VITE_INVITATION_PAYMENT_CURRENCY || 'USD';
+
 const StatusNotice = ({ isEligible, reason }) => (
   <div className={`rounded-lg border p-5 ${
     isEligible
@@ -60,8 +63,10 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
   const [formData, setFormData] = useState({
     receiver_type: 'Family',
     receiver_name: '',
-    relationship: ''
+    relationship: '',
+    payer_account_no: ''
   });
+  const [acceptedPayment, setAcceptedPayment] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -75,9 +80,10 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
       setError('');
       await invitationService.createMoreInvitationRequest({
         event_id: invitation.event_id,
-        ...formData
+        ...formData,
+        accept_payment: acceptedPayment
       });
-      onSubmitted?.('Invitation request submitted successfully.');
+      onSubmitted?.('Payment successful. Your paid invitation was generated and emailed.');
       onClose();
     } catch (err) {
       setError(err.message || err.error || 'Could not submit invitation request');
@@ -100,6 +106,11 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
         <form onSubmit={submit} className="p-6 space-y-5">
           {error && <div className="rounded-lg bg-secondary/10 border border-secondary/20 px-5 py-3 text-sm font-bold text-secondary">{error}</div>}
 
+          <div className="rounded-lg border border-primary/20 bg-primary/5 px-5 py-4">
+            <p className="text-sm font-black text-zinc-900 dark:text-white">Additional invitations require payment.</p>
+            <p className="mt-1 text-xs font-bold text-zinc-500 dark:text-zinc-400">By continuing, you agree to pay {invitationPaymentAmount} {invitationPaymentCurrency}. The invitation is generated only after payment succeeds.</p>
+          </div>
+
           <label className="block">
             <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Receiver Type</span>
             <select
@@ -113,6 +124,28 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
               <option value="Wife / Husband">Wife / Husband</option>
               <option value="Other">Other</option>
             </select>
+          </label>
+
+          <label className="block">
+            <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Payment Account</span>
+            <input
+              value={formData.payer_account_no}
+              onChange={(event) => setFormData(current => ({ ...current, payer_account_no: event.target.value }))}
+              placeholder="252618827482"
+              className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
+            />
+          </label>
+
+          <label className="flex items-start gap-3 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 p-4">
+            <input
+              type="checkbox"
+              checked={acceptedPayment}
+              onChange={(event) => setAcceptedPayment(event.target.checked)}
+              className="mt-0.5 h-5 w-5 rounded border-zinc-300 text-primary focus:ring-primary"
+            />
+            <span className="text-sm font-bold text-zinc-700 dark:text-zinc-200">
+              I accept the payment and want to generate this additional invitation after successful payment.
+            </span>
           </label>
           <label className="block">
             <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">Person Name</span>
@@ -141,8 +174,8 @@ const RequestInvitationModal = ({ invitation, onClose, onSubmitted }) => {
 
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={onClose} className="px-5 py-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-black uppercase tracking-widest">Cancel</button>
-            <button type="submit" disabled={saving} className="px-5 py-3 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
-              {saving ? 'Submitting...' : 'Submit Request'}
+            <button type="submit" disabled={saving || !acceptedPayment} className="px-5 py-3 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
+              {saving ? 'Processing...' : 'Pay and Generate'}
             </button>
           </div>
         </form>
@@ -161,6 +194,7 @@ const ParticipantPortal = () => {
   const [loadingInvitation, setLoadingInvitation] = useState(false);
   const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  const [refreshInvitationKey, setRefreshInvitationKey] = useState(0);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
@@ -224,7 +258,7 @@ const ParticipantPortal = () => {
     return () => {
       isMounted = false;
     };
-  }, [selectedEventId]);
+  }, [selectedEventId, refreshInvitationKey]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -393,7 +427,10 @@ const ParticipantPortal = () => {
       <RequestInvitationModal
         invitation={requestModalOpen ? invitation : null}
         onClose={() => setRequestModalOpen(false)}
-        onSubmitted={(nextMessage) => setSuccessMessage(nextMessage)}
+        onSubmitted={(nextMessage) => {
+          setSuccessMessage(nextMessage);
+          setRefreshInvitationKey(current => current + 1);
+        }}
       />
     </div>
   );

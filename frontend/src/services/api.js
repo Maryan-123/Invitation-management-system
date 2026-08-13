@@ -145,9 +145,9 @@ export const invitationService = {
       throw error.response?.data || error.message;
     }
   },
-  getSentParticipants: async (eventId) => {
+  getSentParticipants: async (eventId, filters = {}) => {
     try {
-      const response = await api.get(`/invitations/management/events/${eventId}/sent-participants`);
+      const response = await api.get(`/invitations/management/events/${eventId}/sent-participants`, { params: filters });
       return response.data.data;
     } catch (error) {
       throw error.response?.data || error.message;
@@ -180,6 +180,14 @@ export const invitationService = {
   getMoreInvitationRequests: async (eventId) => {
     try {
       const response = await api.get(`/invitations/management/events/${eventId}/requests`);
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+  getInvitationRequestReport: async (eventId) => {
+    try {
+      const response = await api.get(`/invitations/management/events/${eventId}/request-report`);
       return response.data.data;
     } catch (error) {
       throw error.response?.data || error.message;

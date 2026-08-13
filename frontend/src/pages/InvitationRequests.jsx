@@ -20,6 +20,8 @@ const Detail = ({ label, value }) => (
   </div>
 );
 
+const money = (value, currency = 'USD') => `${Number(value || 0).toFixed(2)} ${currency}`;
+
 const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
   const [request, setRequest] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -103,6 +105,8 @@ const RequestDetailsModal = ({ requestId, onClose, onApproved }) => {
                   <div className="grid sm:grid-cols-2 gap-4">
                     <Detail label="Request Date/Time" value={formatDateTime(request.created_at)} />
                     <Detail label="Status" value={request.status} />
+                    <Detail label="Payment Status" value={request.payment_status} />
+                    <Detail label="Paid Amount" value={request.payment_amount ? money(request.payment_amount, request.payment_currency) : 'Not paid'} />
                     <Detail label="Event" value={request.event_name} />
                     <Detail label="Event Info" value={`${formatDateTime(request.event_date)} / ${request.location || 'Location pending'}`} />
                   </div>
@@ -132,6 +136,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
   const [events, setEvents] = useState([]);
   const [selectedEventId, setSelectedEventId] = useState('');
   const [requests, setRequests] = useState([]);
+  const [report, setReport] = useState(null);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [loadingRequests, setLoadingRequests] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState(null);
@@ -159,6 +164,7 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
   useEffect(() => {
     if (!selectedEventId) {
       setRequests([]);
+      setReport(null);
       return;
     }
     let isMounted = true;
@@ -167,7 +173,10 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
         setLoadingRequests(true);
         setError('');
         const data = await invitationService.getMoreInvitationRequests(selectedEventId);
-        if (isMounted) setRequests(data || []);
+        const reportData = await invitationService.getInvitationRequestReport(selectedEventId);
+        if (!isMounted) return;
+        setRequests(data || []);
+        setReport(reportData || null);
       } catch (err) {
         if (isMounted) setError(err.message || err.error || 'Could not load invitation requests');
       } finally {
@@ -208,6 +217,49 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
 
       {error && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{error}</div>}
       {message && <div className="mb-8 rounded-lg border border-secondary/20 bg-secondary/10 px-6 py-4 text-sm font-bold text-secondary">{message}</div>}
+
+      {selectedEventId && report && (
+        <section className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden mb-8">
+          <div className="px-6 md:px-8 py-7 border-b border-zinc-100 dark:border-zinc-800">
+            <h2 className="text-xl font-black text-zinc-900 dark:text-white">Paid Invitation Report</h2>
+          </div>
+          <div className="p-6 md:p-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <Detail label="Earned" value={money(report.summary?.total_earned, report.payments?.[0]?.currency || 'USD')} />
+            <Detail label="Paid Requests" value={report.summary?.paid_requests} />
+            <Detail label="Generated Paid Inv." value={report.summary?.generated_paid_invitations} />
+            <Detail label="Failed Payments" value={report.summary?.failed_payments} />
+            <Detail label="Invitations Left" value={report.capacity?.remaining_invitations ?? 'Unlimited'} />
+          </div>
+          <div className="overflow-x-auto border-t border-zinc-100 dark:border-zinc-800">
+            <table className="w-full text-left">
+              <thead className="bg-zinc-50 dark:bg-zinc-800/40">
+                <tr>
+                  <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Paid By</th>
+                  <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Receiver</th>
+                  <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Amount</th>
+                  <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Status</th>
+                  <th className="px-6 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Paid At</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                {(report.payments || []).length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="py-12 text-center text-sm font-bold text-zinc-400">No payment records yet.</td>
+                  </tr>
+                ) : report.payments.map(payment => (
+                  <tr key={payment.id}>
+                    <td className="px-6 py-5 text-sm font-black text-zinc-900 dark:text-white">{payment.requester_name || 'Not available'}</td>
+                    <td className="px-6 py-5 text-sm font-bold text-zinc-500">{payment.receiver_name || 'Not available'}</td>
+                    <td className="px-6 py-5 text-sm font-black text-zinc-700 dark:text-zinc-200">{money(payment.amount, payment.currency)}</td>
+                    <td className="px-6 py-5 text-sm font-black text-zinc-700 dark:text-zinc-200">{payment.status}</td>
+                    <td className="px-6 py-5 text-sm font-bold text-zinc-500">{formatDateTime(payment.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {selectedEventId && (
         <section className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden">

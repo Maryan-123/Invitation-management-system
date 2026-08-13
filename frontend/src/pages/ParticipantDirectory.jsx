@@ -453,6 +453,9 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen, fixedTypeSlug, subtitle 
 
   const title = typeMeta?.type_name || TYPE_TITLES[typeSlug] || 'Participants';
   const usernameLabel = typeMeta?.table_name === 'students' ? 'Student ID / Username' : 'Username';
+  const isGraduateEditor = fixedTypeSlug === 'graduates';
+  const canEditProfiles = typeSlug !== 'graduates' || isGraduateEditor;
+  const pageTitle = isGraduateEditor ? 'Edit Graduate List' : title;
 
   const generatePassword = async (participant) => {
     try {
@@ -488,7 +491,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen, fixedTypeSlug, subtitle 
   return (
     <div className="p-6 md:p-10 min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-all duration-500">
       <AdminHeader
-        title={title}
+        title={pageTitle}
         subtitle={subtitle || 'Directory of assigned graduates and guests.'}
         setIsOpen={setIsSidebarOpen}
         user={user}
@@ -656,7 +659,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen, fixedTypeSlug, subtitle 
                           <button
                             type="button"
                             onClick={() => setEditingParticipantId(participant.eventparticipant_id)}
-                            className="px-4 py-2.5 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-200 text-[11px] font-black uppercase tracking-widest hover:text-primary transition-colors"
+                            className={`px-4 py-2.5 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-200 text-[11px] font-black uppercase tracking-widest hover:text-primary transition-colors ${canEditProfiles ? '' : 'hidden'}`}
                           >
                             Edit
                           </button>

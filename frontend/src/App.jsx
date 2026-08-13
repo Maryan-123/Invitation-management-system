@@ -107,6 +107,19 @@ function App() {
               </ProtectedRoute>
             } 
           />
+          <Route
+            path="/admin/graduate-list-editor"
+            element={
+              <ProtectedRoute allowedRoles={['Admin']}>
+                <AdminLayout>
+                  <ParticipantDirectory
+                    fixedTypeSlug="graduates"
+                    subtitle="Select an event, fetch its uploaded graduate list, and edit graduate details."
+                  />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
           <Route 
             path="/admin/invitations/sent" 
             element={

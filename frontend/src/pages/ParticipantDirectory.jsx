@@ -293,7 +293,19 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
             {fields.map(field => (
               <label key={field.name} className="block">
                 <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-2">{field.label}</span>
-                {field.type === 'select' ? (
+                {field.type === 'checkbox' ? (
+                  <div className="flex items-center justify-between gap-4 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 px-5 py-3.5">
+                    <span className="text-sm font-bold text-zinc-800 dark:text-zinc-100">
+                      {formData[field.name] ? 'Yes' : 'No'}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData[field.name])}
+                      onChange={(event) => setFormData(current => ({ ...current, [field.name]: event.target.checked }))}
+                      className="h-5 w-5 rounded border-zinc-300 text-primary focus:ring-primary"
+                    />
+                  </div>
+                ) : field.type === 'select' ? (
                   <select
                     required={Boolean(field.required)}
                     value={formData[field.name] ?? ''}
@@ -343,9 +355,9 @@ const EditParticipantModal = ({ typeSlug, eventId, participantId, onClose, onSav
   );
 };
 
-const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
+const ParticipantDirectory = ({ user, setIsSidebarOpen, fixedTypeSlug, subtitle }) => {
   const params = useParams();
-  const typeSlug = normalizeTypeSlug(params.typeSlug);
+  const typeSlug = normalizeTypeSlug(fixedTypeSlug || params.typeSlug);
   const [events, setEvents] = useState([]);
   const [selectedEventId, setSelectedEventId] = useState('');
   const [typeMeta, setTypeMeta] = useState(null);
@@ -477,7 +489,7 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
     <div className="p-6 md:p-10 min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-all duration-500">
       <AdminHeader
         title={title}
-        subtitle="Directory of assigned graduates and guests."
+        subtitle={subtitle || 'Directory of assigned graduates and guests.'}
         setIsOpen={setIsSidebarOpen}
         user={user}
       />
@@ -571,13 +583,16 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Email</th>
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">{usernameLabel}</th>
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">GPA</th>
+                    {typeMeta?.table_name === 'students' && (
+                      <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Issues</th>
+                    )}
                     <th className="px-6 md:px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {participants.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="py-20 text-center text-sm text-zinc-400">
+                      <td colSpan={typeMeta?.table_name === 'students' ? 6 : 5} className="py-20 text-center text-sm text-zinc-400">
                         <p className="font-semibold text-base mb-1">No participants found.</p>
                         <p className="text-xs opacity-80">Ensure graduates or guests are assigned to this event.</p>
                       </td>
@@ -610,6 +625,25 @@ const ParticipantDirectory = ({ user, setIsSidebarOpen }) => {
                       <td className="px-6 md:px-8 py-5 text-sm font-black text-zinc-700 dark:text-zinc-200">
                         {participant.gpa ?? 'Not stored'}
                       </td>
+                      {typeMeta?.table_name === 'students' && (
+                        <td className="px-6 md:px-8 py-5">
+                          <div className="flex flex-wrap gap-2">
+                            {participant.has_finance_issue && (
+                              <span className="px-2 py-1 rounded text-[9px] font-black uppercase tracking-widest bg-secondary/10 text-secondary border border-secondary/20">
+                                Finance
+                              </span>
+                            )}
+                            {participant.has_exam_issue && (
+                              <span className="px-2 py-1 rounded text-[9px] font-black uppercase tracking-widest bg-secondary/10 text-secondary border border-secondary/20">
+                                Exam
+                              </span>
+                            )}
+                            {!participant.has_finance_issue && !participant.has_exam_issue && (
+                              <span className="text-xs font-bold text-zinc-400">None</span>
+                            )}
+                          </div>
+                        </td>
+                      )}
                       <td className="px-6 md:px-8 py-5">
                         <div className="flex items-center justify-end gap-3">
                           <button

@@ -83,6 +83,7 @@ const MENU_SECTIONS = [
     hasChildren: true,
     children: [
       { title: 'Graduates', path: '/admin/participants/graduates' },
+      { title: 'Edit Graduate List', path: '/admin/graduate-list-editor' },
       { title: 'Guests', path: '/admin/participants/guests' },
       { title: 'VIP Guests', path: '/admin/participants/vip_guests' }
     ]

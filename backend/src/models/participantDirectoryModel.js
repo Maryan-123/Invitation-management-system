@@ -132,8 +132,6 @@ const ParticipantDirectoryModel = {
   },
 
   async getEventsForType(typeId, status = 'all') {
-    const hasEventEndDate = await this.hasColumn('events', 'event_end_date');
-    const endDateSql = hasEventEndDate ? 'COALESCE(e.event_end_date, e.event_date)' : 'e.event_date';
     let query = `
       SELECT e.*,
         CASE 
@@ -141,8 +139,7 @@ const ParticipantDirectoryModel = {
           ELSE e.status
         END as status
       FROM events e
-      WHERE (${endDateSql})::date >= CURRENT_DATE
-        AND EXISTS (
+      WHERE EXISTS (
           SELECT 1
           FROM event_participants ep
           WHERE ep.event_id = e.id
@@ -202,6 +199,8 @@ const ParticipantDirectoryModel = {
         COALESCE(s.phone, g.phone) AS phone,
         s.student_id,
         s.gpa,
+        ss.has_finance_issue,
+        ss.has_exam_issue,
         u.id AS auth_user_id,
         CASE WHEN u.id IS NULL THEN FALSE ELSE TRUE END AS has_login
       FROM event_participants ep
@@ -209,6 +208,9 @@ const ParticipantDirectoryModel = {
       LEFT JOIN students s
         ON pt.table_name = 'students'
        AND ep.user_id = s.student_id
+      LEFT JOIN student_status ss
+        ON pt.table_name = 'students'
+       AND ss.student_id = s.student_id
       LEFT JOIN guests g
         ON pt.table_name = 'guests'
        AND ep.guest_ref_id = g.guest_id
@@ -253,6 +255,8 @@ const ParticipantDirectoryModel = {
         f.faculty_name,
         d.department_id,
         d.department_name,
+        COALESCE(ss.has_finance_issue, FALSE) AS has_finance_issue,
+        COALESCE(ss.has_exam_issue, FALSE) AS has_exam_issue,
         g.guest_id,
         u.id AS auth_user_id,
         CASE WHEN u.id IS NULL THEN FALSE ELSE TRUE END AS has_login,
@@ -264,7 +268,9 @@ const ParticipantDirectoryModel = {
             jsonb_build_object('name', 'phone', 'label', 'Phone Number', 'type', 'text', 'required', false),
             jsonb_build_object('name', 'gpa', 'label', 'GPA', 'type', 'number', 'required', false),
             jsonb_build_object('name', 'faculty_name', 'label', 'Faculty', 'type', 'text', 'required', false),
-            jsonb_build_object('name', 'department_name', 'label', 'Department', 'type', 'text', 'required', false)
+            jsonb_build_object('name', 'department_name', 'label', 'Department', 'type', 'text', 'required', false),
+            jsonb_build_object('name', 'has_finance_issue', 'label', 'Financial Issue', 'type', 'checkbox', 'required', false),
+            jsonb_build_object('name', 'has_exam_issue', 'label', 'Exam Issue', 'type', 'checkbox', 'required', false)
           )
           ELSE jsonb_build_array(
             jsonb_build_object(
@@ -297,6 +303,8 @@ const ParticipantDirectoryModel = {
           'department_id', d.department_id,
           'department', d.department_name,
           'gpa', s.gpa,
+          'has_finance_issue', COALESCE(ss.has_finance_issue, FALSE),
+          'has_exam_issue', COALESCE(ss.has_exam_issue, FALSE),
           'participant_status', ep.status,
           'status_reason', ep.reason,
           'event_status', e.status
@@ -307,6 +315,7 @@ const ParticipantDirectoryModel = {
       LEFT JOIN students s
         ON pt.table_name = 'students'
        AND ep.user_id = s.student_id
+      LEFT JOIN student_status ss ON ss.student_id = s.student_id
       LEFT JOIN faculties f ON s.faculty_id = f.faculty_id
       LEFT JOIN departments d ON s.department_id = d.department_id
       LEFT JOIN guests g
@@ -347,6 +356,13 @@ const ParticipantDirectoryModel = {
       const updateMap = new Map(updatePairs);
       const requestedTypeId = updateMap.get('type_id');
       let nextTypeId = current.type_id;
+      const toBoolean = (value) => (
+        value === true ||
+        value === 'true' ||
+        value === '1' ||
+        value === 1 ||
+        String(value).toLowerCase() === 'yes'
+      );
 
       if (tableName !== 'students' && requestedTypeId && requestedTypeId !== current.type_id) {
         const typeResult = await client.query(
@@ -437,6 +453,12 @@ const ParticipantDirectoryModel = {
           const nextGpa = updateMap.has('gpa') ? updateMap.get('gpa') : current.gpa;
           const finalFacultyId = nextFacultyId || current.faculty_id;
           const finalDepartmentId = nextDepartmentId || current.department_id;
+          const nextFinanceIssue = updateMap.has('has_finance_issue')
+            ? toBoolean(updateMap.get('has_finance_issue'))
+            : Boolean(current.has_finance_issue);
+          const nextExamIssue = updateMap.has('has_exam_issue')
+            ? toBoolean(updateMap.get('has_exam_issue'))
+            : Boolean(current.has_exam_issue);
 
           await client.query(
             `
@@ -473,6 +495,18 @@ const ParticipantDirectoryModel = {
               [nextStudentId, current.username]
             );
           }
+
+          await client.query(
+            `
+              INSERT INTO student_status (student_id, has_finance_issue, has_exam_issue)
+              VALUES ($1, $2, $3)
+              ON CONFLICT (student_id)
+              DO UPDATE SET
+                has_finance_issue = EXCLUDED.has_finance_issue,
+                has_exam_issue = EXCLUDED.has_exam_issue
+            `,
+            [nextStudentId, nextFinanceIssue, nextExamIssue]
+          );
         } else {
           const setClauses = [];
           const params = [];
@@ -498,6 +532,47 @@ const ParticipantDirectoryModel = {
               params
             );
           }
+        }
+
+        if (updateMap.has('has_finance_issue') || updateMap.has('has_exam_issue')) {
+          const nextFinanceIssue = updateMap.has('has_finance_issue')
+            ? toBoolean(updateMap.get('has_finance_issue'))
+            : Boolean(current.has_finance_issue);
+          const nextExamIssue = updateMap.has('has_exam_issue')
+            ? toBoolean(updateMap.get('has_exam_issue'))
+            : Boolean(current.has_exam_issue);
+
+          await client.query(
+            `
+              INSERT INTO student_status (student_id, has_finance_issue, has_exam_issue)
+              VALUES ($1, $2, $3)
+              ON CONFLICT (student_id)
+              DO UPDATE SET
+                has_finance_issue = EXCLUDED.has_finance_issue,
+                has_exam_issue = EXCLUDED.has_exam_issue
+            `,
+            [nextStudentId, nextFinanceIssue, nextExamIssue]
+          );
+
+          const reasons = [];
+          if (nextFinanceIssue) reasons.push('Finance issue');
+          if (nextExamIssue) reasons.push('Exam issue');
+
+          await client.query(
+            `
+              UPDATE event_participants
+              SET status = $1,
+                  reason = $2
+              WHERE eventparticipant_id = $3
+                AND event_id = $4
+            `,
+            [
+              reasons.length > 0 ? 'rejected' : 'eligible',
+              reasons.length > 0 ? reasons.join(', ') : null,
+              eventParticipantId,
+              eventId
+            ]
+          );
         }
       } else {
         const columnMap = { full_name: 'guest_name', email: 'email', phone: 'phone' };

@@ -163,12 +163,9 @@ Seat Group: ${seat.zone}`;
    * Automatically generates invitations for all eligible participants of an event
    * who don't already have one. Database-driven approach.
    */
-  async autoGenerateForEvent(eventId, client = db) {
+  async autoGenerateForEvent(eventId, invitationsPerParticipant = 2, client = db) {
     console.log(`[INVITATION] Auto-generating invitations for Event: ${eventId}`);
     
-    // Step 1: The Assign People flow owns classification, logical groups, and
-    // physical seat availability. This removes the old manual pre-step.
-    await SeatModel.ensureUnifiedAssignmentFlow(eventId, client);
     const startingCapacity = await InvitationManagementService.getCapacity(eventId, client);
     if (startingCapacity.remaining_invitations === 0) {
       return {
@@ -179,71 +176,69 @@ Seat Group: ${seat.zone}`;
       };
     }
 
-    // Step 2: Fetch Participants who need invitations with their resolved group.
+    // Fetch eligible participants without invitations (using LEFT JOIN so participants without seat assignments are included)
     const participantsRes = await client.query(`
       SELECT
         ep.eventparticipant_id,
+        pt.type_name,
         sa.seat_group_id,
         sg.name AS seat_group_name
       FROM event_participants ep 
-      JOIN seat_assignments sa
+      JOIN people_types pt ON pt.id = ep.type_id
+      LEFT JOIN seat_assignments sa
         ON sa.eventparticipant_id = ep.eventparticipant_id
        AND sa.event_id = ep.event_id
-      JOIN seat_groups sg ON sg.id = sa.seat_group_id
+      LEFT JOIN seat_groups sg ON sg.id = sa.seat_group_id
       WHERE ep.event_id = $1 
         AND ep.status = 'eligible'
         AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.eventparticipant_id = ep.eventparticipant_id)
-      ORDER BY sg.name, ep.eventparticipant_id
+      ORDER BY ep.eventparticipant_id
     `, [eventId]);
     const participants = participantsRes.rows;
 
     if (participants.length === 0) return { count: 0 };
-    const allowedCount = startingCapacity.remaining_invitations === null
-      ? participants.length
-      : Math.min(participants.length, startingCapacity.remaining_invitations);
-    const participantsToInvite = participants.slice(0, allowedCount);
-    const blockedCount = participants.length - participantsToInvite.length;
 
-    // Step 4: Atomic Assignment & Creation
     let createdCount = 0;
-    for (let i = 0; i < participantsToInvite.length; i++) {
-      const participant = participantsToInvite[i];
+    for (let i = 0; i < participants.length; i++) {
+      const participant = participants[i];
       const epId = participant.eventparticipant_id;
-      await InvitationManagementService.assertCapacity(eventId, 1, client);
-      const seatRes = await client.query(`
-        SELECT id
-        FROM seats
-        WHERE event_id = $1
-          AND zone = $2
-          AND status = 'Available'
-        ORDER BY seat_number, id
-        LIMIT 1
-      `, [eventId, participant.seat_group_name]);
 
-      if (seatRes.rowCount === 0) {
-        throw new Error(`No available seats in ${participant.seat_group_name}.`);
+      for (let g = 0; g < invitationsPerParticipant; g++) {
+        const attendeeType = g === 0 ? (participant.type_name || 'Graduate') : 'Guest';
+        const token = crypto.randomBytes(32).toString('hex');
+
+        let seatId = null;
+        if (participant.seat_group_name) {
+          const seatRes = await client.query(`
+            SELECT id
+            FROM seats
+            WHERE event_id = $1
+              AND zone = $2
+              AND status = 'Available'
+            ORDER BY seat_number, id
+            LIMIT 1
+          `, [eventId, participant.seat_group_name]);
+          if (seatRes.rowCount > 0) {
+            seatId = seatRes.rows[0].id;
+          }
+        }
+
+        await client.query(`
+          INSERT INTO invitations (id, event_id, eventparticipant_id, seat_id, seat_group_id, attendee_type, qr_token, quantity, status, comm_status)
+          VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, 1, 'ACTIVE', 'PENDING')
+        `, [eventId, epId, seatId, participant.seat_group_id || null, attendeeType, token]);
+
+        if (seatId) {
+          await client.query("UPDATE seats SET status = 'Occupied' WHERE id = $1", [seatId]);
+        }
+        createdCount++;
       }
-
-      const seatId = seatRes.rows[0].id;
-      const token = crypto.randomBytes(32).toString('hex');
-
-      await client.query(`
-        INSERT INTO invitations (id, event_id, eventparticipant_id, seat_id, seat_group_id, qr_token, quantity, status, comm_status)
-        VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, 1, 'ACTIVE', 'PENDING')
-      `, [eventId, epId, seatId, participant.seat_group_id, token]);
-
-      await client.query("UPDATE seats SET status = 'Occupied' WHERE id = $1", [seatId]);
-      createdCount++;
     }
 
     console.log(`[INVITATION] Created ${createdCount} new invitations for event ${eventId}`);
     return {
       count: createdCount,
-      blocked: blockedCount,
-      message: blockedCount > 0
-        ? 'Event capacity is full. No more invitations are available for this event.'
-        : undefined,
-      capacity: await InvitationManagementService.getCapacity(eventId, client)
+      participantCount: participants.length
     };
   },
 

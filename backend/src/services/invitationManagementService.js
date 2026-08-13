@@ -713,7 +713,12 @@ const InvitationManagementService = {
         description: `Payment failed for invitation request: ${cleanReceiverName}`,
         metadata: { event_id, payment }
       });
-      const error = new Error(payment.response?.error || 'Payment failed or balance is insufficient. Invitation was not generated.');
+      const gatewayMsg = 
+        payment.response?.params?.description ||
+        payment.response?.responseMsg ||
+        payment.response?.error ||
+        'Payment failed or balance is insufficient. Invitation was not generated.';
+      const error = new Error(gatewayMsg);
       error.statusCode = 402;
       throw error;
     }

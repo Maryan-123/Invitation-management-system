@@ -90,6 +90,7 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
   const [requestOpen, setRequestOpen] = useState(false);
   const [receiverName, setReceiverName] = useState('');
   const [relationship, setRelationship] = useState('');
+  const [payerAccountNo, setPayerAccountNo] = useState('');
   const [requestMessage, setRequestMessage] = useState('');
   const selectedEventIdRef = useRef('');
 
@@ -167,8 +168,8 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
   }, []);
 
   const submitRequest = useCallback(async () => {
-    if (!selectedEventId || !receiverName.trim() || !relationship.trim()) {
-      setRequestMessage('Complete all fields before submitting.');
+    if (!selectedEventId || !receiverName.trim() || !relationship.trim() || !payerAccountNo.trim()) {
+      setRequestMessage('Complete all fields including your EVC Plus phone number.');
       return;
     }
     setRequestMessage('');
@@ -178,15 +179,19 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
         receiver_type: 'Guest',
         receiver_name: receiverName.trim(),
         relationship: relationship.trim(),
+        accept_payment: true,
+        payer_account_no: payerAccountNo.trim(),
       });
       setReceiverName('');
       setRelationship('');
+      setPayerAccountNo('');
       setRequestOpen(false);
-      setRequestMessage('Invitation request submitted.');
+      setRequestMessage('Payment processed. Your request is waiting for admin approval.');
     } catch (requestError) {
-      setRequestMessage(requestError instanceof Error ? requestError.message : 'Unable to submit request.');
+      const errMsg = typeof requestError === 'string' ? requestError : ((requestError as any)?.error || (requestError as any)?.message || 'Unable to submit request.');
+      setRequestMessage(errMsg);
     }
-  }, [receiverName, relationship, selectedEventId]);
+  }, [receiverName, relationship, payerAccountNo, selectedEventId]);
 
   if (isLoading) {
     return (
@@ -348,6 +353,8 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
         <View style={styles.modalShade}>
           <View style={styles.modalCard}>
             <Text style={styles.cardTitle}>Request Invitation</Text>
+            <Text style={styles.muted}>Additional invitation fee: $0.01 USD via EVC Plus</Text>
+            {requestMessage ? <Text style={styles.error}>{requestMessage}</Text> : null}
             <TextInput
               placeholder="Guest full name"
               placeholderTextColor={palette.muted}
@@ -356,18 +363,26 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
               onChangeText={setReceiverName}
             />
             <TextInput
-              placeholder="Relationship"
+              placeholder="Relationship (e.g. Brother, Parent)"
               placeholderTextColor={palette.muted}
               style={styles.input}
               value={relationship}
               onChangeText={setRelationship}
+            />
+            <TextInput
+              placeholder="EVC Plus Phone Number (e.g. 618827482)"
+              placeholderTextColor={palette.muted}
+              keyboardType="phone-pad"
+              style={styles.input}
+              value={payerAccountNo}
+              onChangeText={setPayerAccountNo}
             />
             <View style={styles.modalActions}>
               <Pressable style={styles.secondaryButton} onPress={() => setRequestOpen(false)}>
                 <Text style={styles.secondaryButtonText}>Cancel</Text>
               </Pressable>
               <Pressable style={styles.primaryButtonSmall} onPress={submitRequest}>
-                <Text style={styles.primaryButtonText}>Submit</Text>
+                <Text style={styles.primaryButtonText}>Pay $0.01 & Submit</Text>
               </Pressable>
             </View>
           </View>

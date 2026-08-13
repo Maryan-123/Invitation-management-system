@@ -107,7 +107,8 @@ const RequestInvitationModal = ({ invitation, eventId, onClose, onSubmitted }) =
       onSubmitted?.('Payment received. Your request is waiting for admin approval. After admin accepts, the extra QR invitation will appear here.');
       onClose();
     } catch (err) {
-      setError(err.message || err.error || 'Could not submit invitation request');
+      const errMsg = typeof err === 'string' ? err : (err?.error || err?.message || 'Could not submit invitation request');
+      setError(errMsg);
     } finally {
       setSaving(false);
     }

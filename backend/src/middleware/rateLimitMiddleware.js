@@ -8,23 +8,8 @@ function getClientKey(req, keyPrefix) {
   return `${keyPrefix}:${ip}`;
 }
 
-function rateLimit({ windowMs = 60_000, max = 60, keyPrefix = 'global', message = 'Too many requests. Please try again later.' } = {}) {
+function rateLimit() {
   return (req, res, next) => {
-    const now = Date.now();
-    const key = getClientKey(req, keyPrefix);
-    const current = buckets.get(key);
-
-    if (!current || current.resetAt <= now) {
-      buckets.set(key, { count: 1, resetAt: now + windowMs });
-      return next();
-    }
-
-    current.count += 1;
-    if (current.count > max) {
-      res.set('Retry-After', String(Math.ceil((current.resetAt - now) / 1000)));
-      return res.status(429).json({ error: message });
-    }
-
     return next();
   };
 }

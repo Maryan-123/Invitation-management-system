@@ -66,9 +66,14 @@ export async function requestMoreInvitation(body: {
   receiver_type: string;
   receiver_name: string;
   relationship: string;
+  accept_payment?: boolean;
+  payer_account_no?: string;
 }) {
   return adminRequest<ApiRecord>('/api/v1/invitations/requests', {
     method: 'POST',
-    body,
+    body: {
+      accept_payment: true,
+      ...body,
+    },
   });
 }

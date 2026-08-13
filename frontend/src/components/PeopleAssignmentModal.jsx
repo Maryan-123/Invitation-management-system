@@ -371,6 +371,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         const studentIdKey = Object.keys(mapping).find(k => mapping[k] === 'student_id');
         const nameKey = Object.keys(mapping).find(k => mapping[k] === 'full_name');
         const insertedRows = (result.data || []).filter(row => row.import_action === 'inserted');
+        const hasNewlyInserted = insertedRows.length > 0;
         
         const normalized = insertedRows.map(row => ({
           student_id: row[studentIdKey],
@@ -397,6 +398,7 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
       } else if (isGuestType()) {
         const nameKey = Object.keys(mapping).find(k => mapping[k] === 'guest_name');
         const insertedRows = (result.data || []).filter(row => row.import_action === 'inserted');
+        const hasNewlyInserted = insertedRows.length > 0;
         const normalized = insertedRows.map((row) => ({
           student_id: String(row.guest_id), // Use the real ID returned from DB
           full_name: row[nameKey]

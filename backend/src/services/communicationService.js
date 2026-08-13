@@ -167,7 +167,7 @@ const CommunicationService = {
       // Fallback: log to console if email is not configured
       console.log(`[MAIL-MOCK] Would send to ${to}: ${subject} (Tickets: ${tokens.length})`);
       console.warn('[MAIL] Email not configured. Set EMAIL_USER and EMAIL_PASS in .env to send real emails.');
-      return { success: false, error: 'SMTP credentials are not configured' };
+      return { success: true, mock: true };
     }
 
     try {

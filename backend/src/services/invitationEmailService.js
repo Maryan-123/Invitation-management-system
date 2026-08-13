@@ -59,7 +59,7 @@ const InvitationEmailService = {
         FROM invitations i
         JOIN event_participants ep ON i.eventparticipant_id = ep.eventparticipant_id
         JOIN people_types pt ON ep.type_id = pt.id
-        LEFT JOIN students s ON (ep.user_id = s.student_id OR ep.user_id = s.student_id::text)
+        LEFT JOIN students s ON (LOWER(ep.user_id) = LOWER(s.student_id) OR LOWER(ep.user_id) = LOWER(s.student_id::text))
         LEFT JOIN guests g ON ep.guest_ref_id = g.guest_id
         JOIN events e ON i.event_id = e.id
         LEFT JOIN seats se ON i.seat_id = se.id
@@ -183,8 +183,8 @@ const InvitationEmailService = {
       FROM invitations i
       JOIN event_participants ep ON i.eventparticipant_id = ep.eventparticipant_id
       JOIN people_types pt ON ep.type_id = pt.id
-      LEFT JOIN students s ON ep.user_id = s.student_id AND pt.table_name = 'students'
-      LEFT JOIN guests g ON ep.guest_ref_id = g.guest_id AND pt.table_name = 'guests'
+      LEFT JOIN students s ON LOWER(ep.user_id) = LOWER(s.student_id)
+      LEFT JOIN guests g ON ep.guest_ref_id = g.guest_id
       JOIN events e ON i.event_id = e.id
       LEFT JOIN seats se ON i.seat_id = se.id
       WHERE i.eventparticipant_id = $1

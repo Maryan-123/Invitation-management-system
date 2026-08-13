@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const REQUEST_TIMEOUT_MS = 15000;
+const REQUEST_TIMEOUT_MS = 120000;
 const DEFAULT_API_ORIGIN = 'https://api.digitalinvitationmanagementsystem.it.com';
 const configuredApiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_API_ORIGIN;
 

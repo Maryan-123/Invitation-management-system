@@ -35,7 +35,7 @@ type RoleRoute =
   | '/admin-dashboard'
   | '/qr-scanner';
 
-const REQUEST_TIMEOUT_MS = 12000;
+const REQUEST_TIMEOUT_MS = 120000;
 
 const roleRoutes: Record<string, RoleRoute> = {
   graduate: '/graduate-portal',

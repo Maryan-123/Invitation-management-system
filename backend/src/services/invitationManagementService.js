@@ -23,7 +23,8 @@ const formatEventDate = (value) => {
   };
 };
 
-const getPaymentAmount = () => Number(process.env.INVITATION_PAYMENT_AMOUNT || 0.01);
+const DEFAULT_PAYMENT_API_URL = 'https://api.waafipay.net/asm';
+const getPaymentAmount = () => Number(process.env.INVITATION_PAYMENT_AMOUNT || 0.001);
 const getPaymentCurrency = () => process.env.INVITATION_PAYMENT_CURRENCY || 'USD';
 const getEvCPlusCountryCode = () => process.env.EVC_PLUS_COUNTRY_CODE || '252';
 
@@ -87,7 +88,8 @@ const InvitationManagementService = {
     await client.query('CREATE INDEX IF NOT EXISTS idx_invitation_requests_requester ON invitation_requests(requester_user_id)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_invitation_deliveries_event ON invitation_deliveries(event_id)');
     await client.query("ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_status VARCHAR(30) NOT NULL DEFAULT 'NOT_REQUIRED'");
-    await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_amount NUMERIC(12, 2)');
+    await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_amount NUMERIC(12, 3)');
+    await client.query('ALTER TABLE invitation_requests ALTER COLUMN payment_amount TYPE NUMERIC(12, 3)');
     await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_currency VARCHAR(10)');
     await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_reference VARCHAR(120)');
     await client.query('ALTER TABLE invitation_requests ADD COLUMN IF NOT EXISTS payment_invoice VARCHAR(120)');
@@ -99,7 +101,7 @@ const InvitationManagementService = {
         request_id UUID REFERENCES invitation_requests(id) ON DELETE CASCADE,
         event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
         payer_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
-        amount NUMERIC(12, 2) NOT NULL,
+        amount NUMERIC(12, 3) NOT NULL,
         currency VARCHAR(10) NOT NULL,
         account_no VARCHAR(60),
         reference_id VARCHAR(120) NOT NULL,
@@ -109,6 +111,7 @@ const InvitationManagementService = {
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
       )
     `);
+    await client.query('ALTER TABLE invitation_payments ALTER COLUMN amount TYPE NUMERIC(12, 3)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_invitation_payments_event ON invitation_payments(event_id)');
   },
 
@@ -479,11 +482,11 @@ const InvitationManagementService = {
     return result.rows[0];
   },
 
-  buildPaymentPayload({ requestId, amount, currency, accountNo }) {
+  buildPaymentPayload({ requestId, paymentRequestId, referenceId, invoiceId, amount, currency, accountNo }) {
     const timestamp = new Date().toISOString();
     return {
       schemaVersion: '1.0',
-      requestId,
+      requestId: paymentRequestId,
       timestamp,
       channelName: process.env.PAYMENT_CHANNEL_NAME || 'WEB',
       serviceName: process.env.PAYMENT_SERVICE_NAME || 'API_PURCHASE',
@@ -496,8 +499,8 @@ const InvitationManagementService = {
           accountNo
         },
         transactionInfo: {
-          referenceId: requestId,
-          invoiceId: requestId,
+          referenceId,
+          invoiceId,
           amount,
           currency,
           description: process.env.INVITATION_PAYMENT_DESCRIPTION || 'Additional invitation'
@@ -510,8 +513,19 @@ const InvitationManagementService = {
     const amount = getPaymentAmount();
     const currency = getPaymentCurrency();
     const evcPlusAccountNo = buildEvCPlusAccountNo(accountNo);
-    const payload = this.buildPaymentPayload({ requestId, amount, currency, accountNo: evcPlusAccountNo });
-    const paymentUrl = process.env.PAYMENT_API_URL;
+    const paymentRequestId = `${Date.now()}${crypto.randomInt(100, 999)}`;
+    const referenceId = `${Date.now()}${crypto.randomInt(1000, 9999)}`;
+    const invoiceId = `${Date.now()}${crypto.randomInt(1000, 9999)}`;
+    const payload = this.buildPaymentPayload({
+      requestId,
+      paymentRequestId,
+      referenceId,
+      invoiceId,
+      amount,
+      currency,
+      accountNo: evcPlusAccountNo
+    });
+    const paymentUrl = process.env.PAYMENT_API_URL || DEFAULT_PAYMENT_API_URL;
 
     console.log('[INVITATION-PAYMENT] Starting EVC Plus payment:', {
       requestId,
@@ -521,37 +535,6 @@ const InvitationManagementService = {
       currency,
       accountNo: evcPlusAccountNo
     });
-
-    if (!paymentUrl) {
-      const responseData = { error: 'Payment gateway is not configured.' };
-      console.error('[INVITATION-PAYMENT] Gateway URL missing:', { requestId, eventId });
-      await db.query(`
-        INSERT INTO invitation_payments (
-          request_id, event_id, payer_user_id, amount, currency, account_no,
-          reference_id, invoice_id, status, gateway_response
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'FAILED', $9::jsonb)
-      `, [
-        requestId,
-        eventId,
-        userId,
-        amount,
-        currency,
-        payload.serviceParams.payerInfo.accountNo,
-        payload.serviceParams.transactionInfo.referenceId,
-        payload.serviceParams.transactionInfo.invoiceId,
-        JSON.stringify(responseData)
-      ]);
-      return {
-        success: false,
-        status: 'FAILED',
-        amount,
-        currency,
-        referenceId: payload.serviceParams.transactionInfo.referenceId,
-        invoiceId: payload.serviceParams.transactionInfo.invoiceId,
-        response: responseData
-      };
-    }
 
     let responseData;
     let success = false;

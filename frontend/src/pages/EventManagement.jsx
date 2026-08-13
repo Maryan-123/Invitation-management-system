@@ -311,20 +311,20 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                         </button>
                         )}
                         {event.status !== 'finished' && (
-                        <button 
-                          onClick={() => {
-                            setManagingEvent(event);
-                            setIsManageModalOpen(true);
-                          }}
-                          className="w-11 h-11 flex items-center justify-center rounded-lg bg-zinc-50 dark:bg-zinc-800 text-zinc-400 hover:text-primary hover:bg-white dark:hover:bg-zinc-700 hover:shadow-sm transition-all duration-300"
-                          title="Seat groups"
-                        >
-                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                          </svg>
-                        </button>
+                        // <button 
+                        //   onClick={() => {
+                        //     setManagingEvent(event);
+                        //     setIsManageModalOpen(true);
+                        //   }}
+                        //   className="w-11 h-11 flex items-center justify-center rounded-lg bg-zinc-50 dark:bg-zinc-800 text-zinc-400 hover:text-primary hover:bg-white dark:hover:bg-zinc-700 hover:shadow-sm transition-all duration-300"
+                        //   title="Seat groups"
+                        // >
+                        //   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        //     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        //   </svg>
+                        // </button>
                         )}
-                        <button 
+                        {/* <button 
                           onClick={() => {
                             setStaffModalEvent(event);
                             setIsStaffModalOpen(true);
@@ -335,7 +335,7 @@ const EventManagement = ({ user, setIsSidebarOpen }) => {
                           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a3 3 0 11-6 0 3 3 0 016 0z" />
                           </svg>
-                        </button>
+                        </button> */}
                         <button 
                           onClick={() => handleDelete(event.id)}
                           className="w-11 h-11 flex items-center justify-center rounded-lg bg-secondary/10 dark:bg-secondary/20 text-secondary hover:text-secondary hover:bg-white dark:hover:bg-secondary/30 hover:shadow-sm transition-all duration-300"

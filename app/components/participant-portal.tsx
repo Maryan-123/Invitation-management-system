@@ -266,7 +266,10 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                 <Detail label="Venue" value={valueText(selectedInvitation?.location || selectedEvent?.location, 'Location not set')} styles={styles} />
                 <Detail label="Eligibility" value={isEligible ? 'Eligible' : 'Non-eligible'} styles={styles} />
                 {!isEligible ? <Detail label="Reason" value={statusReason || 'Not specified'} styles={styles} /> : null}
-                <Detail label="Seat" value={valueText(selectedInvitation?.seat_number || selectedInvitation?.seat_group, 'Not assigned')} styles={styles} />
+                {/* <Detail label="Seat" value={valueText(selectedInvitation?.seat_number || selectedInvitation?.seat_group, 'Not assigned')} styles={styles} /> */}
+                {(selectedInvitation?.seat_number || selectedInvitation?.seat_group) ? (
+                  <Detail label="Seat" value={selectedInvitation.seat_number || selectedInvitation.seat_group} styles={styles} />
+                ) : null}
               </View>
               {!isEligible ? (
                 <View style={styles.warningCard}>
@@ -284,16 +287,17 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                     const rawRole = inv.invitation_type || inv.attendee_type || inv.role || 'Participant';
                     const isGuest = String(rawRole).toLowerCase() === 'guest';
                     const itemRole = valueText(rawRole, 'Participant');
-                    const itemSeat = valueText(inv.seat_number || inv.seat_group, 'Not assigned');
                     const baseName = valueText(inv.full_name, fullName || 'Participant');
-                    const itemName = isGuest ? `${baseName} (Guest)` : baseName;
+                    const itemName = isGuest ? 'Guest' : baseName;
+                    const hasSeat = !!(inv.seat_number || inv.seat_group);
                     return (
                       <View key={valueText(inv.id, String(idx))} style={[styles.detail, { padding: 12, gap: 8 }]}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                           <Text style={{ color: palette.text, fontSize: 16, fontWeight: '800' }}>{itemName}</Text>
                           <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' }}>{itemRole}</Text>
                         </View>
-                        <Text style={styles.muted}>Seat: {itemSeat}</Text>
+                        {/* <Text style={styles.muted}>Seat: {itemSeat}</Text> */}
+                        {hasSeat ? <Text style={styles.muted}>Seat: {inv.seat_number || inv.seat_group}</Text> : null}
                         <View style={styles.qrPanel}>
                           {itemQr ? (
                             <Image source={{ uri: itemQr }} style={styles.qrImage} resizeMode="contain" />

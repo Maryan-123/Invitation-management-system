@@ -343,7 +343,8 @@ const ParticipantPortal = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <Detail label="Date and Time" value={formatDateTime(invitation.event_date)} />
                   <Detail label="Participant Role" value={invitation.invitation_type} />
-                  <Detail label="Seat Group" value={invitation.seat_group || 'Not assigned yet'} />
+                  {/* <Detail label="Seat Group" value={invitation.seat_group || 'Not assigned yet'} /> */}
+                  {invitation.seat_group && <Detail label="Seat Group" value={invitation.seat_group} />}
                   {invitation.seat_number && <Detail label="Seat Number" value={invitation.seat_number} />}
                 </div>
 
@@ -353,15 +354,15 @@ const ParticipantPortal = () => {
                     <div className={`grid ${relatedInvitations.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2'} gap-4`}>
                       {relatedInvitations.map((item, idx) => {
                         const isGuest = String(item.invitation_type || item.attendee_type || '').toLowerCase() === 'guest';
-                        const itemName = isGuest 
-                          ? (item.full_name ? `${item.full_name} (Guest)` : 'Guest Invitation')
-                          : (item.full_name || 'Graduate');
+                        const itemName = isGuest ? 'Guest' : (item.full_name || 'Graduate');
                         const itemRole = item.invitation_type || item.attendee_type || (isGuest ? 'Guest' : 'Graduate');
+                        const hasSeatInfo = !!(item.seat_number || item.seat_group);
                         return (
                           <div key={item.id || item.eventparticipant_id || idx} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
                             <p className="text-sm font-black text-zinc-900 dark:text-white">{itemName}</p>
                             <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mt-1">{itemRole}</p>
-                            <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mt-2">Seat: {item.seat_number || item.seat_group || 'Not assigned yet'}</p>
+                            {/* <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mt-2">Seat: {item.seat_number || item.seat_group || 'Not assigned yet'}</p> */}
+                            {hasSeatInfo && <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mt-2">Seat: {item.seat_number || item.seat_group}</p>}
                             {item.qr_code && (
                               <img src={item.qr_code} alt={`${itemName} QR code`} className={`mt-4 ${relatedInvitations.length === 1 ? 'w-48 h-48' : 'w-28 h-28'} object-contain bg-white rounded-lg border border-zinc-200 p-2`} />
                             )}

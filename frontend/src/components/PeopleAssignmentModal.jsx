@@ -502,6 +502,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
   };
 
   const handleFinalSave = () => {
+    // Commented out completion alert popup on Done click as requested
+    /*
     if (!importSummary) return onClose();
 
     const summary = importSummary.summary || importSummary;
@@ -521,6 +523,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
       message,
       isFinal: true
     });
+    */
+    onClose();
   };
 
   const toggleExclusion = (studentId) => {

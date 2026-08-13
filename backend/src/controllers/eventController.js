@@ -69,6 +69,27 @@ const EventController = {
     }
   },
 
+  async updateCapacity(req, res) {
+    try {
+      const { capacity } = req.body;
+      if (capacity === undefined || capacity === null || isNaN(capacity)) {
+        return sendError(res, 'Valid capacity number is required', 400);
+      }
+      const updatedEvent = await EventService.updateEvent(req.params.id, { max_capacity: parseInt(capacity, 10) });
+      await ActivityLogService.log({
+        actorUserId: req.user.id,
+        actionType: 'EVENT_CAPACITY_UPDATED',
+        entityType: 'events',
+        entityId: req.params.id,
+        description: `Event capacity updated to ${capacity} for event: ${updatedEvent.event_name}`
+      });
+      return sendSuccess(res, updatedEvent, 'Event capacity updated successfully');
+    } catch (error) {
+      const statusCode = error.message === 'Event not found' ? 404 : 500;
+      return sendError(res, error.message, statusCode);
+    }
+  },
+
   async delete(req, res) {
     try {
       await EventService.removeEvent(req.params.id);

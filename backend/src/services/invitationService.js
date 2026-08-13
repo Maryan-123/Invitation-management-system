@@ -245,6 +245,92 @@ Seat Group: ${seat.zone}`;
         : undefined,
       capacity: await InvitationManagementService.getCapacity(eventId, client)
     };
+  },
+
+  async validateBatchCapacity(eventId, invitationsPerParticipant = 2, client = db) {
+    const countRes = await client.query(
+      "SELECT COUNT(*)::int AS count FROM event_participants WHERE event_id = $1 AND status = 'eligible'",
+      [eventId]
+    );
+    const uploadedCount = parseInt(countRes.rows[0]?.count || 0, 10);
+
+    const breakdownRes = await client.query(`
+      SELECT pt.type_name, COUNT(*)::int AS count
+      FROM event_participants ep
+      JOIN people_types pt ON ep.type_id = pt.id
+      WHERE ep.event_id = $1 AND ep.status = 'eligible'
+      GROUP BY pt.type_name
+    `, [eventId]);
+    const breakdown = breakdownRes.rows;
+
+    const eventRes = await client.query('SELECT max_capacity FROM events WHERE id = $1', [eventId]);
+    if (eventRes.rowCount === 0) {
+      throw new Error('Event not found');
+    }
+    const capacity = eventRes.rows[0].max_capacity || 0;
+
+    const requiredInvitations = uploadedCount * invitationsPerParticipant;
+    const isMatched = requiredInvitations === capacity;
+
+    const message = isMatched
+      ? `Capacity validation successful: ${uploadedCount} uploaded participants require ${requiredInvitations} invitations, matching event capacity of ${capacity}.`
+      : `Event capacity is ${capacity}, but ${uploadedCount} uploaded participants require ${requiredInvitations} invitations (${uploadedCount} × ${invitationsPerParticipant}). These numbers don't match.`;
+
+    return {
+      uploadedCount,
+      capacity,
+      requiredInvitations,
+      invitationsPerParticipant,
+      isMatched,
+      breakdown,
+      message
+    };
+  },
+
+  async generateBatchInvitations(eventId, invitationsPerParticipant = 2) {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const validation = await this.validateBatchCapacity(eventId, invitationsPerParticipant, client);
+      if (!validation.isMatched) {
+        throw new Error(validation.message);
+      }
+
+      const participantsRes = await client.query(`
+        SELECT ep.eventparticipant_id, ep.user_id, ep.type_id, pt.type_name
+        FROM event_participants ep
+        JOIN people_types pt ON ep.type_id = pt.id
+        WHERE ep.event_id = $1 AND ep.status = 'eligible'
+      `, [eventId]);
+      const participants = participantsRes.rows;
+
+      let generatedCount = 0;
+      for (const p of participants) {
+        for (let i = 0; i < invitationsPerParticipant; i++) {
+          const attendeeType = i === 0 ? (p.type_name || 'Graduate') : 'Guest';
+          const token = crypto.randomBytes(32).toString('hex');
+          await client.query(`
+            INSERT INTO invitations (id, event_id, eventparticipant_id, attendee_type, qr_token, quantity, status, comm_status)
+            VALUES (gen_random_uuid(), $1, $2, $3, $4, 1, 'ACTIVE', 'PENDING')
+          `, [eventId, p.eventparticipant_id, attendeeType, token]);
+          generatedCount++;
+        }
+      }
+
+      await client.query('COMMIT');
+      return {
+        success: true,
+        totalGenerated: generatedCount,
+        participantCount: participants.length,
+        invitationsPerParticipant
+      };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 };
 

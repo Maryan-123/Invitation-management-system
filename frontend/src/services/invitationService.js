@@ -27,6 +27,26 @@ const invitationService = {
   verifyInvitation: async (token) => {
     const response = await axios.post(`${API_URL}/verify`, { token });
     return response.data;
+  },
+
+  validateBatchCapacity: async (eventId, invitationsPerParticipant = 2) => {
+    const response = await axios.post(`${API_URL}/validate-batch`, {
+      eventId,
+      invitationsPerParticipant
+    }, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    return response.data.data;
+  },
+
+  generateBatchInvitations: async (eventId, invitationsPerParticipant = 2) => {
+    const response = await axios.post(`${API_URL}/generate-batch`, {
+      eventId,
+      invitationsPerParticipant
+    }, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    return response.data;
   }
 };
 

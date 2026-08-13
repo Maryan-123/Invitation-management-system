@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import AlertModal from './AlertModal';
 import ConfirmModal from './ConfirmModal';
 import { peopleService, eventModelService } from '../services/api';
+import invitationService from '../services/invitationService';
 import ManualRegistrationForm from './ManualRegistrationForm';
 
 const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
@@ -27,6 +28,14 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
   const [importedStudents, setImportedStudents] = useState([]);
   const [exclusions, setExclusions] = useState([]); // Array of { student_id, reason }
   const [importSummary, setImportSummary] = useState(null);
+
+  // Divide Invitations & Capacity Validation States
+  const [validationData, setValidationData] = useState(null);
+  const [invitationsPerParticipant, setInvitationsPerParticipant] = useState(2);
+  const [newCapacityInput, setNewCapacityInput] = useState('');
+  const [validatingLoading, setValidatingLoading] = useState(false);
+  const [generatingLoading, setGeneratingLoading] = useState(false);
+  const [updatingCapacityLoading, setUpdatingCapacityLoading] = useState(false);
 
   // Modal & Alert States
   const [alertConfig, setAlertConfig] = useState({ isOpen: false, type: 'success', message: '' });
@@ -379,8 +388,12 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         setExclusions(autoExclusions);
         setImportedStudents(normalized);
         setImportSummary(result);
-        const hasNewlyInserted = Number(result.inserted || result.addedToEvent || 0) > 0;
-        setStep(hasNewlyInserted ? 5 : 6);
+        if (hasNewlyInserted) {
+          setStep(5);
+        } else {
+          await loadBatchValidation(selectedEventId, invitationsPerParticipant);
+          setStep(6);
+        }
       } else if (isGuestType()) {
         const nameKey = Object.keys(mapping).find(k => mapping[k] === 'guest_name');
         const insertedRows = (result.data || []).filter(row => row.import_action === 'inserted');
@@ -390,17 +403,66 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
         }));
         setImportedStudents(normalized);
         setImportSummary(result);
-        const hasNewlyInserted = Number(result.inserted || result.addedToEvent || 0) > 0;
-        setStep(hasNewlyInserted ? 5 : 6);
+        if (hasNewlyInserted) {
+          setStep(5);
+        } else {
+          await loadBatchValidation(selectedEventId, invitationsPerParticipant);
+          setStep(6);
+        }
       } else {
         setImportSummary(result);
-        setStep(6); // Step 6 = Success
+        await loadBatchValidation(selectedEventId, invitationsPerParticipant);
+        setStep(6);
       }
     } catch (err) {
       console.error('Import Error Details:', err);
       showAlert('error', err.message || 'Import failed.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadBatchValidation = async (overrideEventId, overrideMultiplier) => {
+    const targetEventId = overrideEventId || selectedEventId;
+    const targetMultiplier = overrideMultiplier !== undefined ? overrideMultiplier : invitationsPerParticipant;
+    if (!targetEventId) return;
+    setValidatingLoading(true);
+    try {
+      const res = await invitationService.validateBatchCapacity(targetEventId, targetMultiplier);
+      setValidationData(res);
+      setNewCapacityInput(res.capacity || 0);
+    } catch (err) {
+      showAlert('error', err.message || 'Could not validate capacity.');
+    } finally {
+      setValidatingLoading(false);
+    }
+  };
+
+  const handleInlineCapacityUpdate = async () => {
+    if (!selectedEventId || !newCapacityInput || isNaN(newCapacityInput)) return;
+    setUpdatingCapacityLoading(true);
+    try {
+      await eventModelService.updateCapacity(selectedEventId, parseInt(newCapacityInput, 10));
+      showAlert('success', `Event capacity updated to ${newCapacityInput}.`);
+      await loadBatchValidation(selectedEventId, invitationsPerParticipant);
+    } catch (err) {
+      showAlert('error', err.message || 'Failed to update capacity.');
+    } finally {
+      setUpdatingCapacityLoading(false);
+    }
+  };
+
+  const handleGenerateInvitations = async () => {
+    if (!validationData || !validationData.isMatched) return;
+    setGeneratingLoading(true);
+    try {
+      const res = await invitationService.generateBatchInvitations(selectedEventId, invitationsPerParticipant);
+      showAlert('success', `Successfully generated ${res.data?.totalGenerated || 0} invitations!`);
+      setStep(7); // Final completion step
+    } catch (err) {
+      showAlert('error', err.message || 'Invitation generation failed.');
+    } finally {
+      setGeneratingLoading(false);
     }
   };
 
@@ -425,8 +487,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
             typeId: selectedTypeId,
             typeName: type?.type_name
           });
-          showAlert('success', 'Success! Participant list has been saved.');
-          setStep(6); // Step 6 = Success
+          showAlert('success', 'Participant list saved! Proceeding to Divide Invitations & Capacity Validation.');
+          await loadBatchValidation(selectedEventId, invitationsPerParticipant);
+          setStep(6); // Step 6 = Divide Invitations & Capacity Validation
         } catch (err) {
           showAlert('error', err.message || 'Could not save participant list.');
         } finally {
@@ -486,15 +549,15 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
   const getDisplayStep = () => {
     if (step <= 2) return 1;
     if (isUploadMode || assignmentMode === null) return step - 1;
-    // Manual: step 3 maps to 2, step 5 maps to 3, step 6 maps to 4
     if (step === 3) return 2;
     if (step === 5) return 3;
     if (step === 6) return 4;
+    if (step === 7) return 5;
     return step - 1;
   };
   const totalSteps = isAdvanced
-    ? (isUploadMode ? 5 : 4)
-    : (isUploadMode ? 4 : 3);
+    ? (isUploadMode ? 6 : 5)
+    : (isUploadMode ? 5 : 4);
   const displayStep = getDisplayStep();
   const currentStepLabel = Math.min(displayStep, totalSteps);
   const typeLabel = peopleTypes.find(t => t.id === selectedTypeId)?.type_name || 'People';
@@ -539,8 +602,8 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
               const isDone = currentStepLabel > stepNum;
               const isActive = currentStepLabel === stepNum;
               const stepLabels = isUploadMode
-                ? ['Event & Type', 'Method', 'Upload', 'Map Columns', 'Review']
-                : ['Event & Type', 'Method', 'Register', 'Review'];
+                ? ['Event & Type', 'Method', 'Upload', 'Map Columns', 'Review', 'Divide Invitations']
+                : ['Event & Type', 'Method', 'Register', 'Review', 'Divide Invitations'];
               return (
                 <React.Fragment key={stepNum}>
                   <div className="flex flex-col items-center">
@@ -892,72 +955,169 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
             </div>
           )}
 
-          {/* STEP 6: Success */}
+          {/* STEP 6: Divide Invitations & Capacity Validation */}
           {step === 6 && (
-            <div className="animate-in zoom-in duration-700">
-               <div className="text-center mb-8">
-                  <div className="w-20 h-20 bg-green-50 dark:bg-green-900/20 rounded-full mx-auto flex items-center justify-center mb-6 border border-green-100 dark:border-green-800">
-                     <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                     </svg>
-                  </div>
-                   <h3 className="text-2xl font-semibold text-zinc-900 dark:text-white mb-1">{importTitle}</h3>
-                   <p className="text-sm text-zinc-500 dark:text-zinc-400">{importStatusText}</p>
-               </div>
+            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-5">
+              <div>
+                <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">Divide Invitations & Capacity Validation</h3>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                  Validate that event capacity matches required invitation counts before generating invitations.
+                </p>
+              </div>
 
-                {importSummary && (
-                  <div className="rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden mb-6">
-                    <div className="px-5 py-3 border-b border-zinc-100 dark:border-zinc-800">
-                      <h4 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Import summary</h4>
+              {validatingLoading ? (
+                <div className="py-12 text-center text-sm text-zinc-500">Validating live capacity...</div>
+              ) : (
+                <>
+                  {/* Summary Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
+                      <span className="text-xs text-zinc-500 block">Total Uploaded List</span>
+                      <span className="text-2xl font-bold text-zinc-900 dark:text-white mt-1 block">
+                        {validationData?.uploadedCount ?? 0}
+                      </span>
+                      <span className="text-[11px] text-zinc-400">participants</span>
                     </div>
-                    <div className="grid grid-cols-2 divide-x divide-zinc-100 dark:divide-zinc-800">
-                      <div className="p-5 space-y-4">
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-zinc-500">Records processed</span>
-                          <span className="text-sm font-semibold text-zinc-900 dark:text-white">{summary.recordsProcessed}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-zinc-500">{typeLabel} added</span>
-                          <span className="text-sm font-semibold text-secondary">+{summary.inserted || 0}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-zinc-500">{typeLabel} updated</span>
-                          <span className="text-sm font-semibold text-blue-500">~{summary.updated || 0}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-zinc-500">Unchanged</span>
-                          <span className="text-sm font-semibold text-zinc-600 dark:text-zinc-400">{summary.unchanged || 0}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-zinc-500">Skipped (capacity)</span>
-                          <span className="text-sm font-semibold text-red-500">{summary.capacitySkipped || 0}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-zinc-500">Duplicates skipped</span>
-                          <span className="text-sm font-semibold text-red-500">{summary.duplicatesSkipped || 0}</span>
-                        </div>
-                      </div>
-                      <div className="p-5 space-y-4">
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-zinc-500">Slots remaining</span>
-                          <span className="text-sm font-semibold text-secondary">{summary.slotsRemaining}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-zinc-500">Already registered</span>
-                          <span className="text-sm font-semibold text-primary">{summary.alreadyRegistered}</span>
-                        </div>
-                        {isStudentType() && (
-                          <div className="flex justify-between items-center">
-                            <span className="text-xs text-zinc-500">New faculties/depts</span>
-                            <span className="text-sm font-semibold text-primary">{summary.newFacultiesOrDepts}</span>
-                          </div>
-                        )}
-                      </div>
+
+                    <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
+                      <span className="text-xs text-zinc-500 block">Event Capacity</span>
+                      <span className="text-2xl font-bold text-primary mt-1 block">
+                        {validationData?.capacity ?? 0}
+                      </span>
+                      <span className="text-[11px] text-zinc-400">configured seats</span>
+                    </div>
+
+                    <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
+                      <span className="text-xs text-zinc-500 block">Total Required Invitations</span>
+                      <span className="text-2xl font-bold text-secondary mt-1 block">
+                        {validationData?.requiredInvitations ?? 0}
+                      </span>
+                      <span className="text-[11px] text-zinc-400">
+                        {validationData?.uploadedCount || 0} × {invitationsPerParticipant} (1 self + guest)
+                      </span>
                     </div>
                   </div>
-                )}
 
-               <button onClick={handleFinalSave} className="w-full bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-3 rounded-lg shadow-sm shadow-primary/20 transition-colors">Done</button>
+                  {/* Multiplier & Breakdown */}
+                  <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h4 className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Invitations Per Participant</h4>
+                        <p className="text-[11px] text-zinc-500">Configurable invitations count (Default: 2 - 1 Self + 1 Guest)</p>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="number"
+                          min="1"
+                          max="10"
+                          value={invitationsPerParticipant}
+                          onChange={(e) => {
+                            const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                            setInvitationsPerParticipant(val);
+                            loadBatchValidation(selectedEventId, val);
+                          }}
+                          className="w-20 px-3 py-1.5 border border-zinc-300 dark:border-zinc-700 rounded-lg text-sm bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white"
+                        />
+                        <span className="text-xs text-zinc-500">per person</span>
+                      </div>
+                    </div>
+
+                    {/* Participant Type Breakdown */}
+                    {validationData?.breakdown && validationData.breakdown.length > 0 && (
+                      <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800">
+                        <h5 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">Participant Type Breakdown</h5>
+                        <div className="flex flex-wrap gap-2">
+                          {validationData.breakdown.map((item, idx) => (
+                            <span key={idx} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+                              {item.count} {item.type_name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Validation Status & Inline Capacity Increase */}
+                  {validationData?.isMatched ? (
+                    <div className="p-4 rounded-xl bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800/60 text-green-800 dark:text-green-300 text-xs flex items-center space-x-3">
+                      <svg className="w-5 h-5 text-green-600 dark:text-green-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <div>
+                        <p className="font-semibold">Validation Passed</p>
+                        <p className="mt-0.5">{validationData.message}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 space-y-4">
+                      <div className="flex items-start space-x-3 text-xs">
+                        <svg className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <div>
+                          <p className="font-semibold text-sm">Capacity Mismatch Warning</p>
+                          <p className="mt-1 leading-relaxed">{validationData?.message}</p>
+                        </div>
+                      </div>
+
+                      {/* Inline Capacity Increase Input */}
+                      <div className="pt-3 border-t border-amber-200/60 dark:border-amber-800/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div className="flex-1">
+                          <label className="text-xs font-semibold text-amber-950 dark:text-amber-100 block mb-1">Increase Event Capacity Inline</label>
+                          <input
+                            type="number"
+                            value={newCapacityInput}
+                            onChange={(e) => setNewCapacityInput(e.target.value)}
+                            placeholder="Enter new capacity"
+                            className="w-full px-3 py-2 border border-amber-300 dark:border-amber-700 rounded-lg text-sm bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+                        <button
+                          onClick={handleInlineCapacityUpdate}
+                          disabled={updatingCapacityLoading}
+                          className="sm:self-end bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors disabled:opacity-50"
+                        >
+                          {updatingCapacityLoading ? 'Updating...' : 'Update Capacity & Re-validate'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Actions */}
+                  <div className="flex space-x-3 pt-2">
+                    <button
+                      onClick={() => setStep(5)}
+                      className="px-5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+                    >
+                      Back
+                    </button>
+                    <button
+                      onClick={handleGenerateInvitations}
+                      disabled={!validationData?.isMatched || generatingLoading}
+                      className="flex-1 bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-2.5 px-8 rounded-lg shadow-sm shadow-primary/20 transition-all disabled:opacity-50"
+                    >
+                      {generatingLoading ? 'Generating Invitations...' : 'Generate Invitations'}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* STEP 7: Success */}
+          {step === 7 && (
+            <div className="animate-in zoom-in duration-700 space-y-6">
+              <div className="text-center mb-6">
+                <div className="w-20 h-20 bg-green-50 dark:bg-green-900/20 rounded-full mx-auto flex items-center justify-center mb-6 border border-green-100 dark:border-green-800">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h3 className="text-2xl font-semibold text-zinc-900 dark:text-white mb-1">Invitations Successfully Generated!</h3>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">All capacity validation checks passed and batch invitations were created.</p>
+              </div>
+
+              <button onClick={handleFinalSave} className="w-full bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-3 rounded-lg shadow-sm shadow-primary/20 transition-colors">Done</button>
             </div>
           )}
         </div>

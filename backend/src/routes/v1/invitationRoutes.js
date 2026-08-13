@@ -12,6 +12,8 @@ const participantRoles = ['Graduate', 'Guest', 'Special Guest'];
 // Admin only: Invitation Generation Batches
 router.get('/batches/:eventId', authMiddleware, roleMiddleware(['Admin']), InvitationController.getBatches);
 router.post('/batches', authMiddleware, roleMiddleware(['Admin']), InvitationController.createBatch);
+router.post('/validate-batch', authMiddleware, roleMiddleware(['Admin']), InvitationController.validateBatchCapacity);
+router.post('/generate-batch', authMiddleware, roleMiddleware(['Admin']), InvitationController.generateBatchInvitations);
 router.get('/management/events', authMiddleware, roleMiddleware(['Admin']), InvitationController.getManagementEvents);
 router.get('/management/events/:eventId/sent-participants', authMiddleware, roleMiddleware(['Admin']), InvitationController.getSentParticipants);
 router.get('/management/events/:eventId/participant-summary', authMiddleware, roleMiddleware(['Admin']), InvitationController.getParticipantInvitationSummary);

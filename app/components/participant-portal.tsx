@@ -53,9 +53,9 @@ function formatDate(value: unknown) {
 }
 
 function getQrImage(invitation: PortalInvitation | null) {
-  const qr = valueText(invitation?.qr_code, '');
+  const qr = valueText(invitation?.qr_code || invitation?.qr_token, '');
   if (!qr) return '';
-  return qr.startsWith('data:image') ? qr : `data:image/png;base64,${qr}`;
+  return qr.startsWith('data:image') || qr.startsWith('http') ? qr : `data:image/png;base64,${qr}`;
 }
 
 function attendanceLabel(invitation: PortalInvitation | null) {
@@ -104,6 +104,14 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
   const isEligible = participantStatus === 'eligible';
   const statusReason = statusReasonOf(selectedInvitation) || statusReasonOf(selectedEvent);
   const hasEvents = events.length > 0;
+
+  const relatedInvitations = useMemo(() => {
+    const raw = asRecord(selectedInvitation).related_invitations || asRecord(selectedInvitation).data?.related_invitations;
+    if (Array.isArray(raw) && raw.length > 0) return raw as PortalInvitation[];
+    const filtered = invitations.filter((item) => String(item.event_id) === String(selectedEventId));
+    if (filtered.length > 0) return filtered;
+    return selectedInvitation ? [selectedInvitation] : [];
+  }, [selectedInvitation, invitations, selectedEventId]);
 
   useEffect(() => {
     const allowedRoles = kind === 'graduate' ? ['Graduate'] : kind === 'guest' ? ['Guest'] : ['Special Guest'];
@@ -268,8 +276,37 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                   </Text>
                 </View>
               ) : null}
-              <View style={styles.qrPanel}>
-                {!isEligible ? (
+              {isEligible ? (
+                <View style={{ gap: 12, marginTop: 8 }}>
+                  <Text style={styles.cardLabel}>Issued Invitations ({relatedInvitations.length})</Text>
+                  {relatedInvitations.map((inv, idx) => {
+                    const itemQr = getQrImage(inv);
+                    const itemRole = valueText(inv.invitation_type || inv.attendee_type || inv.role, 'Participant');
+                    const itemSeat = valueText(inv.seat_number || inv.seat_group, 'Not assigned');
+                    const itemName = valueText(inv.full_name, fullName || 'Participant');
+                    return (
+                      <View key={valueText(inv.id, String(idx))} style={[styles.detail, { padding: 12, gap: 8 }]}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <Text style={{ color: palette.text, fontSize: 16, fontWeight: '800' }}>{itemName}</Text>
+                          <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' }}>{itemRole}</Text>
+                        </View>
+                        <Text style={styles.muted}>Seat: {itemSeat}</Text>
+                        <View style={styles.qrPanel}>
+                          {itemQr ? (
+                            <Image source={{ uri: itemQr }} style={styles.qrImage} resizeMode="contain" />
+                          ) : (
+                            <View style={styles.qrPlaceholder}>
+                              <MaterialCommunityIcons name="qrcode" size={44} color={palette.muted} />
+                              <Text style={styles.muted}>QR code not available yet.</Text>
+                            </View>
+                          )}
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              ) : (
+                <View style={styles.qrPanel}>
                   <View style={styles.qrPlaceholder}>
                     <MaterialCommunityIcons name="ticket-outline" size={44} color={palette.danger} />
                     <Text style={styles.warningTitle}>No invitation issued</Text>
@@ -277,15 +314,8 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                       {statusReason || 'This event is currently marked as non-eligible for you.'}
                     </Text>
                   </View>
-                ) : qrImage ? (
-                  <Image source={{ uri: qrImage }} style={styles.qrImage} resizeMode="contain" />
-                ) : (
-                  <View style={styles.qrPlaceholder}>
-                    <MaterialCommunityIcons name="qrcode" size={44} color={palette.muted} />
-                    <Text style={styles.muted}>QR code is not available yet.</Text>
-                  </View>
-                )}
-              </View>
+                </View>
+              )}
               {canRequestMore && isEligible ? (
                 <Pressable style={styles.primaryButton} onPress={() => setRequestOpen(true)}>
                   <MaterialCommunityIcons name="account-plus-outline" size={19} color="#ffffff" />

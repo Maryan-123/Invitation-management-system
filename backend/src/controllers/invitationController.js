@@ -3,6 +3,7 @@ const InvitationModel = require('../models/invitationModel');
 const QRCodeService = require('../services/qrcodeService');
 const InvitationManagementService = require('../services/invitationManagementService');
 const ActivityLogService = require('../services/activityLogService');
+const InvitationService = require('../services/invitationService');
 
 const InvitationController = {
   /**
@@ -279,6 +280,32 @@ const InvitationController = {
       }
     } catch (error) {
       res.status(500).json({ error: error.message });
+    }
+  },
+
+  async validateBatchCapacity(req, res) {
+    try {
+      const { eventId, invitationsPerParticipant = 2 } = req.body;
+      if (!eventId) {
+        return res.status(400).json({ error: 'eventId is required' });
+      }
+      const data = await InvitationService.validateBatchCapacity(eventId, invitationsPerParticipant);
+      res.json({ status: 'success', data });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  async generateBatchInvitations(req, res) {
+    try {
+      const { eventId, invitationsPerParticipant = 2 } = req.body;
+      if (!eventId) {
+        return res.status(400).json({ error: 'eventId is required' });
+      }
+      const result = await InvitationService.generateBatchInvitations(eventId, invitationsPerParticipant);
+      res.json({ status: 'success', data: result, message: 'Invitations generated successfully' });
+    } catch (error) {
+      res.status(400).json({ error: error.message });
     }
   }
 };

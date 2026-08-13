@@ -13,6 +13,7 @@ router.get('/:id/participants', authMiddleware, roleMiddleware(['Admin']), Event
 // Admin only routes for managing events
 router.post('/', authMiddleware, roleMiddleware(['Admin']), EventController.create);
 router.put('/:id', authMiddleware, roleMiddleware(['Admin']), EventController.update);
+router.patch('/:id/capacity', authMiddleware, roleMiddleware(['Admin']), EventController.updateCapacity);
 router.delete('/:id', authMiddleware, roleMiddleware(['Admin']), EventController.delete);
 
 // Event staff assignment management routes

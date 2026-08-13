@@ -78,6 +78,14 @@ export const eventModelService = {
       throw error.response?.data || error.message;
     }
   },
+  updateCapacity: async (id, capacity) => {
+    try {
+      const response = await api.patch(`/events/${id}/capacity`, { capacity });
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
   delete: async (id) => {
     try {
       const response = await api.delete(`/events/${id}`);

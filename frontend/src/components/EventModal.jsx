@@ -118,7 +118,7 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
     });
   };
 
-  const minDate = new Date().toISOString().slice(0, 16);
+  const minDate = event ? undefined : new Date().toISOString().slice(0, 16);
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-zinc-950/60  transition-all duration-500 animate-in fade-in">

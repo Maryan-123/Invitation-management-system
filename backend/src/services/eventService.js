@@ -53,11 +53,11 @@ const EventService = {
 
     const updatedData = {
       event_name: eventData.event_name || event.event_name,
-      description: eventData.description || event.description,
+      description: eventData.description !== undefined ? eventData.description : event.description,
       event_date: eventData.event_date || event.event_date,
       location: eventData.location || event.location,
       status: eventData.status || event.status,
-      max_capacity: eventData.max_capacity || event.max_capacity
+      max_capacity: eventData.max_capacity !== undefined ? eventData.max_capacity : event.max_capacity
     };
 
     return await EventModel.update(id, updatedData);

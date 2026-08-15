@@ -243,17 +243,22 @@ Seat Group: ${seat.zone}`;
   },
 
   async validateBatchCapacity(eventId, invitationsPerParticipant = 2, client = db) {
-    const countRes = await client.query(
-      "SELECT COUNT(*)::int AS count FROM event_participants WHERE event_id = $1 AND status = 'eligible'",
-      [eventId]
-    );
+    const countRes = await client.query(`
+      SELECT COUNT(*)::int AS count 
+      FROM event_participants ep
+      WHERE ep.event_id = $1 
+        AND ep.status = 'eligible'
+        AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.eventparticipant_id = ep.eventparticipant_id)
+    `, [eventId]);
     const uploadedCount = parseInt(countRes.rows[0]?.count || 0, 10);
 
     const breakdownRes = await client.query(`
       SELECT pt.type_name, COUNT(*)::int AS count
       FROM event_participants ep
       JOIN people_types pt ON ep.type_id = pt.id
-      WHERE ep.event_id = $1 AND ep.status = 'eligible'
+      WHERE ep.event_id = $1 
+        AND ep.status = 'eligible'
+        AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.eventparticipant_id = ep.eventparticipant_id)
       GROUP BY pt.type_name
     `, [eventId]);
     const breakdown = breakdownRes.rows;
@@ -296,7 +301,9 @@ Seat Group: ${seat.zone}`;
         SELECT ep.eventparticipant_id, ep.user_id, ep.type_id, pt.type_name
         FROM event_participants ep
         JOIN people_types pt ON ep.type_id = pt.id
-        WHERE ep.event_id = $1 AND ep.status = 'eligible'
+        WHERE ep.event_id = $1 
+          AND ep.status = 'eligible'
+          AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.eventparticipant_id = ep.eventparticipant_id)
       `, [eventId]);
       const participants = participantsRes.rows;
 

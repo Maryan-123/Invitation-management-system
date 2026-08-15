@@ -11,6 +11,7 @@ const app = express();
 
 const requiredCorsOrigins = [
   'https://digitalinvitationmanagementsystem.it.com',
+  'https://www.digitalinvitationmanagementsystem.it.com',
   'http://kk0g84k04ow0cgs8owsckgwg.38.242.148.212.sslip.io'
 ];
 

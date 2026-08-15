@@ -438,6 +438,81 @@ const InvitationManagementService = {
 
   async resendParticipantInvitation(eventId, eventParticipantId) {
     const capacity = await this.getCapacity(eventId);
+
+    // Check if this participant already has an invitation record in the DB
+    const existingInv = await db.query(`
+      SELECT id FROM invitations
+      WHERE eventparticipant_id = $1
+      LIMIT 1
+    `, [eventParticipantId]);
+
+    if (existingInv.rowCount === 0) {
+      // No invitation yet — generate one on-the-fly for this single participant
+      console.log(`[RESEND] No invitation found for ep ${eventParticipantId} — auto-generating one first`);
+
+      // Check capacity before generating
+      if (capacity.remaining_invitations === 0) {
+        const err = new Error('Event capacity is full. Cannot generate a new invitation for this participant.');
+        err.statusCode = 409;
+        err.capacity = capacity;
+        throw err;
+      }
+
+      // Fetch participant info to generate the invitation
+      const epRes = await db.query(`
+        SELECT
+          ep.eventparticipant_id,
+          ep.event_id,
+          pt.type_name,
+          sa.seat_group_id,
+          sg.name AS seat_group_name
+        FROM event_participants ep
+        JOIN people_types pt ON pt.id = ep.type_id
+        LEFT JOIN seat_assignments sa ON sa.eventparticipant_id = ep.eventparticipant_id AND sa.event_id = ep.event_id
+        LEFT JOIN seat_groups sg ON sg.id = sa.seat_group_id
+        WHERE ep.eventparticipant_id = $1
+          AND ep.event_id = $2
+          AND ep.status = 'eligible'
+        LIMIT 1
+      `, [eventParticipantId, eventId]);
+
+      if (epRes.rowCount === 0) {
+        const err = new Error('Participant not found or not eligible for this event. Cannot generate invitation.');
+        err.statusCode = 404;
+        throw err;
+      }
+
+      const ep = epRes.rows[0];
+      const crypto = require('crypto');
+
+      // Generate the primary invitation (for the participant themselves)
+      const token = crypto.randomBytes(32).toString('hex');
+      let seatId = null;
+
+      if (ep.seat_group_name) {
+        const seatRes = await db.query(`
+          SELECT id FROM seats
+          WHERE event_id = $1
+            AND zone = $2
+            AND status = 'Available'
+          ORDER BY seat_number, id
+          LIMIT 1
+        `, [eventId, ep.seat_group_name]);
+        if (seatRes.rowCount > 0) {
+          seatId = seatRes.rows[0].id;
+          await db.query("UPDATE seats SET status = 'Occupied' WHERE id = $1", [seatId]);
+        }
+      }
+
+      await db.query(`
+        INSERT INTO invitations (id, event_id, eventparticipant_id, seat_id, seat_group_id, attendee_type, qr_token, quantity, status, comm_status)
+        VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, 1, 'ACTIVE', 'PENDING')
+      `, [eventId, eventParticipantId, seatId, ep.seat_group_id || null, ep.type_name || 'Graduate', token]);
+
+      console.log(`[RESEND] Auto-generated invitation for ep ${eventParticipantId}`);
+    }
+
+    // Now send/resend the invitation email
     const sent = await InvitationEmailService.resendParticipantInvitation(eventParticipantId);
     if ((sent.sent || 0) === 0) {
       return { ...sent, capacity };
@@ -462,6 +537,7 @@ const InvitationManagementService = {
       capacity: await this.getCapacity(eventId)
     };
   },
+
 
   async findRequesterParticipant(userId, eventId, client = db) {
     const result = await client.query(`

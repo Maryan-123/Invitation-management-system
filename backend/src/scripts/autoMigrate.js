@@ -404,13 +404,24 @@ async function runMigrations() {
       END IF;
     END $$;
 
-    -- Ensure constraint is updated for existing databases
-    ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_role_check;
-    ALTER TABLE public.users ADD CONSTRAINT users_role_check CHECK (role = ANY(ARRAY[
-      'Admin','Graduate','Guest','Special Guest',
-      'Attendance Staff','Event Staff','VIP Guest',
-      'Finance Staff','Exam Staff'
-    ]));
+    -- Ensure constraint is updated for databases that still use users.role.
+    DO $$
+    BEGIN
+      IF EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'users'
+          AND column_name = 'role'
+      ) THEN
+        ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_role_check;
+        ALTER TABLE public.users ADD CONSTRAINT users_role_check CHECK (role = ANY(ARRAY[
+          'Admin','Graduate','Guest','Special Guest',
+          'Attendance Staff','Event Staff','VIP Guest',
+          'Finance Staff','Exam Staff'
+        ]));
+      END IF;
+    END $$;
   `;
 
   try {

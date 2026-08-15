@@ -13,11 +13,14 @@ const getRedirectPath = (role) => {
     Guest: '/guest',
     'Special Guest': '/vip',
     'Attendance Staff': '/attendance',
+    'Event Staff': '/attendance',
     'Finance Staff': '/finance',
     'Exam Staff': '/exam'
   };
   return paths[normalizedRole] || '/';
 };
+
+const isBcryptHash = (value) => /^\$2[aby]\$\d{2}\$/.test(String(value || ''));
 
 const AuthService = {
   async login(username, password) {
@@ -37,8 +40,13 @@ const AuthService = {
       throw new Error('Invalid username or password');
     }
 
-    // 3. Verify password using hash comparison
-    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+    // 3. Verify password. Some older/imported rows stored generated passwords
+    // directly, so accept those while keeping bcrypt as the normal path.
+    const cleanPassword = String(password || '');
+    const storedPassword = String(user.password_hash || '');
+    const isPasswordValid = isBcryptHash(storedPassword)
+      ? await bcrypt.compare(cleanPassword, storedPassword)
+      : cleanPassword === storedPassword;
     if (!isPasswordValid) {
       throw new Error('Invalid username or password');
     }

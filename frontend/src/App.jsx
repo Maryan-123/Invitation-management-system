@@ -204,7 +204,7 @@ function App() {
           <Route 
             path="/attendance" 
             element={
-              <ProtectedRoute allowedRoles={['Attendance Staff', 'Admin']}>
+              <ProtectedRoute allowedRoles={['Attendance Staff', 'Event Staff', 'Admin']}>
                 <AttendancePortal />
               </ProtectedRoute>
             } 
@@ -258,7 +258,7 @@ function App() {
           <Route
             path="*"
             element={
-              <ProtectedRoute allowedRoles={['Admin', 'Finance Staff', 'Exam Staff', 'Attendance Staff', 'Guest', 'Special Guest']}>
+              <ProtectedRoute allowedRoles={['Admin', 'Graduate', 'Finance Staff', 'Exam Staff', 'Attendance Staff', 'Event Staff', 'Guest', 'Special Guest']}>
                 <Navigate to="/login" replace />
               </ProtectedRoute>
             }

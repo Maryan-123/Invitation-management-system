@@ -31,6 +31,7 @@ export const getRoleRedirectPath = (role) => {
     Guest: '/guest',
     'Special Guest': '/vip',
     'Attendance Staff': '/attendance',
+    'Event Staff': '/attendance',
     'Finance Staff': '/finance',
     'Exam Staff': '/exam'
   };

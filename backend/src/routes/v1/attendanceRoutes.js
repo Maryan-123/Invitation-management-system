@@ -6,7 +6,7 @@ const checkEventAssignment = require('../../middleware/eventAssignmentMiddleware
 const rateLimit = require('../../middleware/rateLimitMiddleware');
 
 const router = express.Router();
-const attendanceRoles = ['Admin', 'Attendance Staff'];
+const attendanceRoles = ['Admin', 'Attendance Staff', 'Event Staff'];
 
 router.get('/events', authMiddleware, roleMiddleware(attendanceRoles), AttendanceController.listEvents);
 router.post(

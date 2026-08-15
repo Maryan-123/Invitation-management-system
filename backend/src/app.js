@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const routes = require('./routes');
+const v1Routes = require('./routes/v1');
 const errorHandler = require('./middleware/errorHandler');
 const rateLimit = require('./middleware/rateLimitMiddleware');
 const { sanitizeRequest, securityHeaders } = require('./middleware/securityMiddleware');
@@ -41,6 +42,7 @@ app.get('/health', (req, res) => {
 
 // App Routes
 app.use('/api', routes);
+app.use('/api', v1Routes);
 
 // Global Error Handler
 app.use(errorHandler);

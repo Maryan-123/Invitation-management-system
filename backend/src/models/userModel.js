@@ -78,7 +78,9 @@ const UserModel = {
         ${updatedAtSelect}
       FROM users u
       ${roleJoin}
-      WHERE u.username = $1
+      WHERE LOWER(TRIM(u.username)) = LOWER(TRIM($1))
+      ORDER BY u.created_at DESC NULLS LAST
+      LIMIT 1
     `;
     const result = await db.query(query, [username]);
     return result.rows[0];

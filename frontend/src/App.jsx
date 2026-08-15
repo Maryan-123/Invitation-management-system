@@ -225,29 +225,21 @@ function App() {
               </ProtectedRoute>
             } 
           />
-        <Route
-              path="/finance"
-              element={
-                <ProtectedRoute allowedRoles={['Finance Staff', 'Admin']}>
-                  <FinancePortal />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/exam"
-              element={
-                <ProtectedRoute allowedRoles={['Exam Staff', 'Admin']}>
-                  <ExamPortal />
-                </ProtectedRoute>
-              }
-            />
-            {/* Catch-all route for unknown paths */}
-      <Route
-        path="*"
-        element={<ProtectedRoute allowedRoles={['Admin', 'Finance Staff', 'Exam Staff', 'Attendance Staff', 'Guest', 'Special Guest']}>
-          <Navigate to="/login" replace />
-        </ProtectedRoute>}
-      />  );
+
+          />
+          {/* Catch-all route for unknown paths */}
+          <Route
+            path="*"
+            element={
+              <ProtectedRoute allowedRoles={['Admin', 'Finance Staff', 'Exam Staff', 'Attendance Staff', 'Guest', 'Special Guest']}>
+                <Navigate to="/login" replace />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </div>
+    </Router>
+  );
 }
 
 export default App;

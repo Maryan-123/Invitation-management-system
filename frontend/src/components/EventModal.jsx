@@ -94,17 +94,19 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
 
     if (!validateForm()) return;
     
-    // Strict Date Check: event_date >= today
-    const now = new Date();
-    const selectedDate = new Date(formData.event_date);
-    
-    // Compare date parts (YYYY-MM-DD) to allow today
-    const todayStr = now.toISOString().split('T')[0];
-    const selectedStr = selectedDate.toISOString().split('T')[0];
+    // Strict Date Check: event_date >= today (Only on creation)
+    if (!event) {
+      const now = new Date();
+      const selectedDate = new Date(formData.event_date);
+      
+      // Compare date parts (YYYY-MM-DD) to allow today
+      const todayStr = now.toISOString().split('T')[0];
+      const selectedStr = selectedDate.toISOString().split('T')[0];
 
-    if (selectedStr < todayStr) {
-      alert("Invalid event date. Event date must be today or a future date.");
-      return;
+      if (selectedStr < todayStr) {
+        alert("Invalid event date. Event date must be today or a future date.");
+        return;
+      }
     }
 
     onSave({

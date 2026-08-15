@@ -247,12 +247,16 @@ const InvitationController = {
           }))
       );
 
+      const InvitationManagementService = require('../services/invitationManagementService');
+      const capacityInfo = await InvitationManagementService.getCapacity(req.params.eventId).catch(() => null);
+
       res.json({
         status: 'success',
         data: {
           ...invitation,
           qr_code: invitation.qr_token ? await QRCodeService.generateQRCode(invitation.qr_token) : null,
-          related_invitations: relatedInvitations
+          related_invitations: relatedInvitations,
+          capacity: capacityInfo
         }
       });
     } catch (error) {

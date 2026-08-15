@@ -48,15 +48,8 @@ const EventService = {
       throw new Error('Event not found');
     }
     
-    // STRICT DATE VALIDATION: Check incoming update if date is changing
-    if (eventData.event_date) {
-      const today = new Date().toISOString().split('T')[0];
-      const eventDate = new Date(eventData.event_date).toISOString().split('T')[0];
-
-      if (eventDate < today) {
-        throw new Error('Invalid event date. Event date must be today or a future date.');
-      }
-    }
+    // Relaxed date validation on update: we allow editing events that started in the past.
+    // We do not enforce eventDate >= today on update to permit correcting old records or updating capacity.
 
     const updatedData = {
       event_name: eventData.event_name || event.event_name,

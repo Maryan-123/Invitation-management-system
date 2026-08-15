@@ -434,13 +434,21 @@ const ParticipantPortal = () => {
                 )}
 
                 {isEligible && (
-                  <button
-                    type="button"
-                    onClick={() => setRequestModalOpen(true)}
-                    className="mt-8 px-5 py-3 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary transition-colors"
-                  >
-                    Request More Invitation
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setRequestModalOpen(true)}
+                      disabled={invitation.capacity?.remaining_invitations === 0}
+                      className="mt-8 px-5 py-3 rounded-lg bg-primary text-white text-[11px] font-black uppercase tracking-widest hover:bg-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Request More Invitation
+                    </button>
+                    {invitation.capacity?.remaining_invitations === 0 && (
+                      <p className="mt-3 text-xs font-bold text-red-500">
+                        Event capacity is full. Please request the admin to increase capacity to get the requested invitation.
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
 

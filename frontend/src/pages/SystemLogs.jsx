@@ -31,6 +31,7 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
   const [page, setPage] = useState(0);
   const [limit] = useState(20);
   const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
   const [error, setError] = useState('');
 
   const loadLogs = async () => {
@@ -40,7 +41,8 @@ const SystemLogs = ({ user, setIsSidebarOpen }) => {
       const data = await logService.getLogs({
         search,
         limit,
-        offset: page * limit
+        offset: page * limit,
+        ...(roleFilter && { role: roleFilter })
       });
       setLogs(data.logs);
       setTotal(data.total);

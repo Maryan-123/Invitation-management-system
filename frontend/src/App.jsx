@@ -21,6 +21,8 @@ import AttendancePortal from './pages/AttendancePortal';
 import UserManagement from './pages/UserManagement';
 import EventReports from './pages/EventReports';
 import SystemLogs from './pages/SystemLogs';
+import FinancePortal from './pages/FinancePortal';
+import ExamPortal from './pages/ExamPortal';
 
 function App() {
   return (
@@ -222,7 +224,23 @@ function App() {
               </ProtectedRoute>
             } 
           />
-        </Routes>
+        <Route
+              path="/finance"
+              element={
+                <ProtectedRoute allowedRoles={['Finance Staff', 'Admin']}>
+                  <FinancePortal />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/exam"
+              element={
+                <ProtectedRoute allowedRoles={['Exam Staff', 'Admin']}>
+                  <ExamPortal />
+                </ProtectedRoute>
+              }
+            />
+            </Routes>
       </div>
     </Router>
   );

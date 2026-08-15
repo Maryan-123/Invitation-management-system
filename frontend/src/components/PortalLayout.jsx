@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
+import Sidebar from './Sidebar';
 import { useNavigate } from 'react-router-dom';
-
 const PortalLayout = ({ children }) => {
   const navigate = useNavigate();
   useEffect(() => {
@@ -17,3 +17,4 @@ const PortalLayout = ({ children }) => {
     </div>
   );
 };
+export default PortalLayout;

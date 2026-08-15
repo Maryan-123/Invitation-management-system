@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import GraduateDashboard from './pages/GraduateDashboard';
@@ -19,6 +19,7 @@ import InvitationRequests from './pages/InvitationRequests';
 import ParticipantInvitationSummary from './pages/ParticipantInvitationSummary';
 import AttendancePortal from './pages/AttendancePortal';
 import UserManagement from './pages/UserManagement';
+import HomeRedirect from './pages/HomeRedirect';
 import EventReports from './pages/EventReports';
 import SystemLogs from './pages/SystemLogs';
 import FinancePortal from './pages/FinancePortal';
@@ -29,7 +30,7 @@ function App() {
     <Router>
       <div className="min-h-screen transition-colors duration-300 bg-zinc-50 dark:bg-zinc-950 text-primary dark:text-zinc-50 selection:bg-secondary/10 selection:text-primary">
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<HomeRedirect />} />
           <Route path="/login" element={<LoginPage />} />
           <Route 
             path="/graduate" 
@@ -240,10 +241,13 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            </Routes>
-      </div>
-    </Router>
-  );
+            {/* Catch-all route for unknown paths */}
+      <Route
+        path="*"
+        element={<ProtectedRoute allowedRoles={['Admin', 'Finance Staff', 'Exam Staff', 'Attendance Staff', 'Guest', 'Special Guest']}>
+          <Navigate to="/login" replace />
+        </ProtectedRoute>}
+      />  );
 }
 
 export default App;

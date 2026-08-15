@@ -148,14 +148,14 @@ const PeopleService = {
 
     if (strategy === 'student') {
       const result = await this.importStudents(eventId, mapping, dataOrPath, confirmCapacity, isPath, typeMeta.id);
-      if (dispatchInvitations && result.status !== 'capacity_exceeded' && (result.addedToEvent || 0) > 0) {
+      if (dispatchInvitations && result.status !== 'capacity_exceeded') {
         result.invitations = await this._generateAndQueueInvitationEmails(eventId, 'UPLOAD-IMPORT');
       }
       return result;
     }
     if (strategy === 'guest') {
       const result = await this.importGuests(eventId, mapping, dataOrPath, confirmCapacity, isPath, typeMeta.id);
-      if (dispatchInvitations && result.status !== 'capacity_exceeded' && (result.addedToEvent || 0) > 0) {
+      if (dispatchInvitations && result.status !== 'capacity_exceeded') {
         result.invitations = await this._generateAndQueueInvitationEmails(eventId, 'UPLOAD-IMPORT');
       }
       return result;

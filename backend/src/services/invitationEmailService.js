@@ -32,10 +32,48 @@ const InvitationEmailService = {
     console.log(`[EMAIL-SERVICE] Checking for pending/failed invitations for Event: ${eventId}`);
     await ensureDeliverySchema();
 
-    // 1. Fetch deliverable invitations with student/guest and event details.
-    // FAILED is included so invitations are not permanently stuck after a
-    // temporary SMTP/configuration problem.
-    // We join event_participants to get the user_id (student_id)
+    // 1. Unblock any previously blocked invitations if event capacity has increased or max_capacity is null
+    try {
+      await db.query(`
+        UPDATE invitations unblock_i
+        SET comm_status = 'PENDING'
+        FROM (
+          SELECT
+            i.id,
+            e.max_capacity,
+            SUM(i.quantity) OVER (PARTITION BY i.event_id ORDER BY i.created_at ASC NULLS LAST, i.id) AS capacity_position
+          FROM invitations i
+          JOIN events e ON e.id = i.event_id
+          WHERE i.event_id = $1
+        ) ranked
+        WHERE unblock_i.id = ranked.id
+          AND unblock_i.comm_status = 'BLOCKED_CAPACITY'
+          AND (ranked.max_capacity IS NULL OR ranked.capacity_position <= ranked.max_capacity)
+      `, [eventId]);
+
+      // 2. Mark any invitations overflowing current max capacity as BLOCKED_CAPACITY
+      await db.query(`
+        UPDATE invitations overflow_i
+        SET comm_status = 'BLOCKED_CAPACITY'
+        FROM (
+          SELECT
+            i.id,
+            e.max_capacity,
+            SUM(i.quantity) OVER (PARTITION BY i.event_id ORDER BY i.created_at ASC NULLS LAST, i.id) AS capacity_position
+          FROM invitations i
+          JOIN events e ON e.id = i.event_id
+          WHERE i.event_id = $1
+            AND e.max_capacity IS NOT NULL
+        ) ranked
+        WHERE overflow_i.id = ranked.id
+          AND COALESCE(overflow_i.comm_status, 'PENDING') IN ('PENDING', 'FAILED')
+          AND ranked.capacity_position > ranked.max_capacity
+      `, [eventId]);
+    } catch (unblockErr) {
+      console.warn('[EMAIL-SERVICE] Non-fatal error during capacity unblock check:', unblockErr.message);
+    }
+
+    // 3. Fetch deliverable invitations with student/guest and event details.
     const query = `
       SELECT *
       FROM (
@@ -59,36 +97,23 @@ const InvitationEmailService = {
         FROM invitations i
         JOIN event_participants ep ON i.eventparticipant_id = ep.eventparticipant_id
         JOIN people_types pt ON ep.type_id = pt.id
-        LEFT JOIN students s ON (LOWER(ep.user_id) = LOWER(s.student_id) OR LOWER(ep.user_id) = LOWER(s.student_id::text))
-        LEFT JOIN guests g ON ep.guest_ref_id = g.guest_id
+        LEFT JOIN students s
+          ON pt.table_name = 'students'
+         AND (LOWER(TRIM(ep.user_id::text)) = LOWER(TRIM(s.student_id::text)))
+        LEFT JOIN guests g
+          ON (pt.table_name = 'guests' AND ep.guest_ref_id = g.guest_id)
+          OR (pt.table_name = 'guests' AND LOWER(TRIM(ep.user_id::text)) = LOWER(TRIM(g.guest_id::text)))
         JOIN events e ON i.event_id = e.id
         LEFT JOIN seats se ON i.seat_id = se.id
         WHERE i.event_id = $1
       ) pending
       WHERE COALESCE(comm_status, 'PENDING') IN ('PENDING', 'FAILED')
         AND email IS NOT NULL
+        AND TRIM(email) != ''
         AND (max_capacity IS NULL OR capacity_position <= max_capacity)
     `;
-    
-    try {
-      await db.query(`
-        UPDATE invitations overflow_i
-        SET comm_status = 'BLOCKED_CAPACITY'
-        FROM (
-          SELECT
-            i.id,
-            e.max_capacity,
-            SUM(i.quantity) OVER (PARTITION BY i.event_id ORDER BY i.created_at ASC NULLS LAST, i.id) AS capacity_position
-          FROM invitations i
-          JOIN events e ON e.id = i.event_id
-          WHERE i.event_id = $1
-            AND e.max_capacity IS NOT NULL
-        ) ranked
-        WHERE overflow_i.id = ranked.id
-          AND COALESCE(overflow_i.comm_status, 'PENDING') IN ('PENDING', 'FAILED')
-          AND ranked.capacity_position > ranked.max_capacity
-      `, [eventId]);
 
+    try {
       const result = await db.query(query, [eventId]);
       const pending = result.rows;
       
@@ -183,12 +208,19 @@ const InvitationEmailService = {
       FROM invitations i
       JOIN event_participants ep ON i.eventparticipant_id = ep.eventparticipant_id
       JOIN people_types pt ON ep.type_id = pt.id
-      LEFT JOIN students s ON LOWER(ep.user_id) = LOWER(s.student_id)
-      LEFT JOIN guests g ON ep.guest_ref_id = g.guest_id
+      LEFT JOIN students s
+        ON pt.table_name = 'students'
+       AND (LOWER(TRIM(ep.user_id::text)) = LOWER(TRIM(s.student_id::text)))
+      LEFT JOIN guests g
+        ON (pt.table_name = 'guests' AND ep.guest_ref_id = g.guest_id)
+        OR (pt.table_name = 'guests' AND LOWER(TRIM(ep.user_id::text)) = LOWER(TRIM(g.guest_id::text)))
       JOIN events e ON i.event_id = e.id
       LEFT JOIN seats se ON i.seat_id = se.id
       WHERE i.eventparticipant_id = $1
         AND COALESCE($2, s.email, g.email) IS NOT NULL
+        AND TRIM(COALESCE($2, s.email, g.email)) != ''
+      ORDER BY i.created_at DESC NULLS LAST
+    `;
       ORDER BY i.created_at DESC NULLS LAST
     `;
 

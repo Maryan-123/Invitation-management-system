@@ -12,6 +12,8 @@ const dashboardRoutes = require('./dashboardRoutes');
 const userManagementRoutes = require('./userManagementRoutes');
 const reportRoutes = require('./reportRoutes');
 const logRoutes = require('./logRoutes');
+const financeRoutes = require('./financeRoutes');
+const examRoutes = require('./examRoutes');
 
 const router = express.Router();
 
@@ -30,5 +32,7 @@ router.use('/dashboard', dashboardRoutes);
 router.use('/users', userManagementRoutes);
 router.use('/reports', reportRoutes);
 router.use('/logs', logRoutes);
+router.use('/finance', financeRoutes);
+router.use('/exam', examRoutes);
 
 module.exports = router;

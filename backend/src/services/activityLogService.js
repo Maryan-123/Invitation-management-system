@@ -66,6 +66,11 @@ const ActivityLogService = {
       conditions.push(`actor_user_id = $${params.length}`);
     }
 
+    if (filters.role) {
+      params.push(filters.role);
+      conditions.push(`u.role = $${params.length}`);
+    }
+
     const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const limit = parseInt(filters.limit) || 100;
     const offset = parseInt(filters.offset) || 0;

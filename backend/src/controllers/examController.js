@@ -1,0 +1,148 @@
+const db = require('../config/database');
+const InvitationManagementService = require('../services/invitationManagementService');
+const ActivityLogService = require('../services/activityLogService');
+const { sendSuccess, sendError } = require('../utils/responseFormatter');
+
+const ExamController = {
+  async getEvents(req, res) {
+    try {
+      const result = await db.query(`
+        SELECT id, event_name, event_date, location, status, max_capacity
+        FROM events
+        WHERE status = 'active'
+        ORDER BY event_date ASC
+      `);
+      return sendSuccess(res, result.rows, 'Active events retrieved successfully');
+    } catch (error) {
+      console.error('Error fetching active events for exam:', error);
+      return sendError(res, error.message || 'Internal server error');
+    }
+  },
+
+  async getGraduates(req, res) {
+    try {
+      const { eventId } = req.params;
+      if (!eventId) {
+        return res.status(400).json({ error: 'eventId is required' });
+      }
+
+      const result = await db.query(`
+        SELECT 
+          ep.eventparticipant_id,
+          s.student_id,
+          s.full_name,
+          s.email,
+          s.phone,
+          ss.has_finance_issue,
+          ss.has_exam_issue,
+          ep.status AS participant_status,
+          ep.reason AS participant_reason
+        FROM event_participants ep
+        JOIN students s ON s.student_id = ep.user_id
+        JOIN student_status ss ON ss.student_id = s.student_id
+        WHERE ep.event_id = $1 
+          AND ss.has_exam_issue = TRUE
+        ORDER BY s.full_name ASC
+      `, [eventId]);
+
+      return sendSuccess(res, result.rows, 'Graduates with exam issues retrieved successfully');
+    } catch (error) {
+      console.error('Error fetching graduates for exam:', error);
+      return sendError(res, error.message || 'Internal server error');
+    }
+  },
+
+  async clearExamIssue(req, res) {
+    const client = await db.pool.connect();
+    try {
+      const { eventId, studentId } = req.params;
+      if (!eventId || !studentId) {
+        return res.status(400).json({ error: 'eventId and studentId are required' });
+      }
+
+      await client.query('BEGIN');
+
+      // 1. Clear exam issue in student_status
+      await client.query(`
+        UPDATE student_status
+        SET has_exam_issue = FALSE
+        WHERE student_id = $1
+      `, [studentId]);
+
+      // 2. Check remaining issues
+      const statusRes = await client.query(`
+        SELECT has_finance_issue, has_exam_issue
+        FROM student_status
+        WHERE student_id = $1
+      `, [studentId]);
+
+      const status = statusRes.rows[0];
+      if (!status) {
+        throw new Error('Student status record not found');
+      }
+
+      const hasOtherIssue = status.has_finance_issue;
+      let eligibilityChanged = false;
+      let eventParticipantId = null;
+
+      // 3. Update participant record
+      if (!hasOtherIssue) {
+        const updateParticipantRes = await client.query(`
+          UPDATE event_participants
+          SET status = 'eligible', reason = NULL
+          WHERE user_id = $1 AND event_id = $2
+          RETURNING eventparticipant_id
+        `, [studentId, eventId]);
+        
+        if (updateParticipantRes.rowCount > 0) {
+          eligibilityChanged = true;
+          eventParticipantId = updateParticipantRes.rows[0].eventparticipant_id;
+        }
+      } else {
+        // Still has finance issue, update reason to reflect only finance issue
+        await client.query(`
+          UPDATE event_participants
+          SET reason = 'Finance issue'
+          WHERE user_id = $1 AND event_id = $2
+        `, [studentId, eventId]);
+      }
+
+      // 4. Log the clearance activity
+      await ActivityLogService.log({
+        actorUserId: req.user.id,
+        actionType: 'EXAM_CLEARANCE',
+        entityType: 'students',
+        entityId: studentId,
+        description: `Exam issue cleared for student ${studentId} by ${req.user.username || req.user.id}. Eligibility updated: ${eligibilityChanged}`,
+        metadata: { eventId, studentId, eligibilityChanged }
+      }, client);
+
+      await client.query('COMMIT');
+
+      // 5. Trigger automated invitation generation & sending if newly eligible
+      let invitationResult = null;
+      if (eligibilityChanged && eventParticipantId) {
+        try {
+          invitationResult = await InvitationManagementService.resendParticipantInvitation(eventId, eventParticipantId);
+        } catch (invErr) {
+          console.error(`[EXAM-CLEARANCE] Automated invitation dispatch failed for EP ${eventParticipantId}:`, invErr);
+        }
+      }
+
+      return sendSuccess(res, {
+        studentId,
+        eligibilityChanged,
+        invitationsDispatched: invitationResult?.sent || 0
+      }, 'Exam issue cleared successfully');
+
+    } catch (error) {
+      await client.query('ROLLBACK');
+      console.error('Error clearing exam issue:', error);
+      return sendError(res, error.message || 'Internal server error');
+    } finally {
+      client.release();
+    }
+  }
+};
+
+module.exports = ExamController;

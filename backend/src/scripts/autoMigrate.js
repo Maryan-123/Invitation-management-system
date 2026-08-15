@@ -30,7 +30,8 @@ async function runMigrations() {
       CONSTRAINT users_username_check CHECK (char_length(username) >= 3),
       CONSTRAINT users_role_check CHECK (role = ANY(ARRAY[
         'Admin','Graduate','Guest','Special Guest',
-        'Attendance Staff','Event Staff','VIP Guest'
+        'Attendance Staff','Event Staff','VIP Guest',
+        'Finance Staff','Exam Staff'
       ]))
     );
 
@@ -380,8 +381,18 @@ async function runMigrations() {
       ('Guest',            'Guest portal access'),
       ('VIP Guest',        'VIP guest portal access'),
       ('Attendance Staff', 'QR scanner / gate staff'),
-      ('Event Staff',      'Event management staff')
+      ('Event Staff',      'Event management staff'),
+      ('Finance Staff',    'Finance issues and clearance management'),
+      ('Exam Staff',       'Exam issues and clearance management')
     ON CONFLICT (role_name) DO NOTHING;
+
+    -- Ensure constraint is updated for existing databases
+    ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_role_check;
+    ALTER TABLE public.users ADD CONSTRAINT users_role_check CHECK (role = ANY(ARRAY[
+      'Admin','Graduate','Guest','Special Guest',
+      'Attendance Staff','Event Staff','VIP Guest',
+      'Finance Staff','Exam Staff'
+    ]));
   `;
 
   try {

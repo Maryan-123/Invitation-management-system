@@ -10,7 +10,9 @@ const getRedirectPath = (role) => {
     Graduate: '/graduate',
     Guest: '/guest',
     'Special Guest': '/vip',
-    'Attendance Staff': '/attendance'
+    'Attendance Staff': '/attendance',
+    'Finance Staff': '/finance',
+    'Exam Staff': '/exam'
   };
   return paths[role] || '/';
 };

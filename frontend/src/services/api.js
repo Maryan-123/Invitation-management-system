@@ -601,4 +601,58 @@ export const participantDirectoryService = {
   }
 };
 
+export const financeService = {
+  getEvents: async () => {
+    try {
+      const response = await api.get('/finance/events');
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+  getGraduates: async (eventId) => {
+    try {
+      const response = await api.get(`/finance/events/${eventId}/graduates`);
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+  clearFinanceIssue: async (eventId, studentId) => {
+    try {
+      const response = await api.post(`/finance/events/${eventId}/graduates/${studentId}/clear`);
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  }
+};
+
+export const examService = {
+  getEvents: async () => {
+    try {
+      const response = await api.get('/exam/events');
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+  getGraduates: async (eventId) => {
+    try {
+      const response = await api.get(`/exam/events/${eventId}/graduates`);
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+  clearExamIssue: async (eventId, studentId) => {
+    try {
+      const response = await api.post(`/exam/events/${eventId}/graduates/${studentId}/clear`);
+      return response.data.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  }
+};
+
 export default api;

@@ -447,8 +447,8 @@ const InvitationManagementService = {
     `, [eventParticipantId]);
 
     if (existingInv.rowCount === 0) {
-      // No invitation yet — generate one on-the-fly for this single participant
-      console.log(`[RESEND] No invitation found for ep ${eventParticipantId} — auto-generating one first`);
+      // No invitation yet — generate 2 on-the-fly (participant + guest), same as autoGenerateForEvent
+      console.log(`[RESEND] No invitation found for ep ${eventParticipantId} — auto-generating invitations first`);
 
       // Check capacity before generating
       if (capacity.remaining_invitations === 0) {
@@ -458,7 +458,7 @@ const InvitationManagementService = {
         throw err;
       }
 
-      // Fetch participant info to generate the invitation
+      // Fetch participant info to generate the invitations
       const epRes = await db.query(`
         SELECT
           ep.eventparticipant_id,
@@ -485,31 +485,36 @@ const InvitationManagementService = {
       const ep = epRes.rows[0];
       const crypto = require('crypto');
 
-      // Generate the primary invitation (for the participant themselves)
-      const token = crypto.randomBytes(32).toString('hex');
-      let seatId = null;
+      // Generate 2 invitations: index 0 = participant themselves, index 1 = their guest
+      // This matches the same logic as autoGenerateForEvent (invitationsPerParticipant = 2)
+      const invitationsPerParticipant = 2;
+      for (let g = 0; g < invitationsPerParticipant; g++) {
+        const attendeeType = g === 0 ? (ep.type_name || 'Graduate') : 'Guest';
+        const token = crypto.randomBytes(32).toString('hex');
+        let seatId = null;
 
-      if (ep.seat_group_name) {
-        const seatRes = await db.query(`
-          SELECT id FROM seats
-          WHERE event_id = $1
-            AND zone = $2
-            AND status = 'Available'
-          ORDER BY seat_number, id
-          LIMIT 1
-        `, [eventId, ep.seat_group_name]);
-        if (seatRes.rowCount > 0) {
-          seatId = seatRes.rows[0].id;
-          await db.query("UPDATE seats SET status = 'Occupied' WHERE id = $1", [seatId]);
+        if (ep.seat_group_name) {
+          const seatRes = await db.query(`
+            SELECT id FROM seats
+            WHERE event_id = $1
+              AND zone = $2
+              AND status = 'Available'
+            ORDER BY seat_number, id
+            LIMIT 1
+          `, [eventId, ep.seat_group_name]);
+          if (seatRes.rowCount > 0) {
+            seatId = seatRes.rows[0].id;
+            await db.query("UPDATE seats SET status = 'Occupied' WHERE id = $1", [seatId]);
+          }
         }
+
+        await db.query(`
+          INSERT INTO invitations (id, event_id, eventparticipant_id, seat_id, seat_group_id, attendee_type, qr_token, quantity, status, comm_status)
+          VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, 1, 'ACTIVE', 'PENDING')
+        `, [eventId, eventParticipantId, seatId, ep.seat_group_id || null, attendeeType, token]);
       }
 
-      await db.query(`
-        INSERT INTO invitations (id, event_id, eventparticipant_id, seat_id, seat_group_id, attendee_type, qr_token, quantity, status, comm_status)
-        VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, 1, 'ACTIVE', 'PENDING')
-      `, [eventId, eventParticipantId, seatId, ep.seat_group_id || null, ep.type_name || 'Graduate', token]);
-
-      console.log(`[RESEND] Auto-generated invitation for ep ${eventParticipantId}`);
+      console.log(`[RESEND] Auto-generated ${invitationsPerParticipant} invitations for ep ${eventParticipantId}`);
     }
 
     // Now send/resend the invitation email

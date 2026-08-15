@@ -226,7 +226,7 @@ function App() {
             } 
           />
 
-          />
+
           {/* Catch-all route for unknown paths */}
           <Route
             path="*"

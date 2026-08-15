@@ -125,206 +125,160 @@ const ExamPortal = () => {
 
   return (
     <PortalLayout>
-      {/* Header */}
-      <header className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 shadow-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <div className="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
-              <img src="/logo.png" alt="University Logo" className="h-9 w-9 object-contain" />
-            </div>
+      <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <img src="/logo.png" alt="University Logo" className="h-10 w-10 object-contain shrink-0" />
             <div>
-              <h1 className="text-lg font-black tracking-tight uppercase">Exam Clearance Portal</h1>
-              <p className="text-[10px] font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Graduation system</p>
+              <h1 className="text-base font-bold text-zinc-950 dark:text-white">Exam Clearance</h1>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">Review and clear academic holds</p>
             </div>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center gap-3">
             <div className="hidden md:block text-right">
-              <p className="text-xs font-black text-zinc-900 dark:text-white">{user?.username}</p>
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-tighter">{user?.role}</p>
+              <p className="text-sm font-semibold text-zinc-900 dark:text-white">{user?.username}</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{user?.role}</p>
             </div>
             <button
               onClick={handleLogout}
-              className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800 text-zinc-400 hover:text-secondary hover:bg-zinc-100 dark:hover:bg-zinc-700/50 transition-all border border-zinc-200/50 dark:border-zinc-700 active:scale-95 flex items-center gap-2 text-xs font-black uppercase tracking-wider"
+              className="h-9 px-3 rounded-md border border-zinc-200 bg-white text-sm font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 flex items-center gap-2"
             >
-              <LogOut size={16} />
-              <span className="hidden sm:inline">Sign Out</span>
+              <LogOut size={15} />
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main */}
-      <main className="flex-1 max-w-7xl mx-auto px-6 py-8 w-full grid lg:grid-cols-[320px_1fr] gap-8">
+      <main className="w-full px-4 sm:px-6 py-4 space-y-4">
+        {(successMsg || errorMsg) && (
+          <div className={`rounded-md border px-4 py-3 text-sm flex items-start gap-2 ${
+            successMsg
+              ? 'border-green-200 bg-green-50 text-green-800 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-300'
+              : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300'
+          }`}>
+            {successMsg ? <CheckCircle size={16} className="mt-0.5 shrink-0" /> : <AlertCircle size={16} className="mt-0.5 shrink-0" />}
+            <span>{successMsg || errorMsg}</span>
+          </div>
+        )}
 
-        {/* Left Sidebar */}
-        <section className="space-y-6">
-          <div className="bg-white dark:bg-zinc-900 p-6 rounded-xl border border-zinc-200/60 dark:border-zinc-800 shadow-sm space-y-5">
+        <section className="rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="grid gap-3 p-4 lg:grid-cols-[minmax(240px,360px)_1fr_auto] lg:items-end">
             <div>
-              <h2 className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-1">Ceremony Event</h2>
-              <p className="text-xs text-zinc-500">Select which active graduation event to audit.</p>
-            </div>
-
-            {loadingEvents ? (
-              <div className="py-4 text-center text-xs text-zinc-400 flex items-center justify-center gap-2">
-                <RefreshCw size={12} className="animate-spin text-secondary" />
-                <span>Loading active events...</span>
-              </div>
-            ) : events.length === 0 ? (
-              <div className="p-4 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-800/40 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-2">
-                <AlertCircle size={16} className="shrink-0 mt-0.5" />
-                <span>No active events. Please activate events from the admin dashboard.</span>
-              </div>
-            ) : (
-              <div className="space-y-3">
+              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Event</label>
+              {loadingEvents ? (
+                <div className="h-10 rounded-md border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-500 flex items-center gap-2 dark:border-zinc-700 dark:bg-zinc-800">
+                  <RefreshCw size={14} className="animate-spin text-secondary" />
+                  Loading events
+                </div>
+              ) : events.length === 0 ? (
+                <div className="h-10 rounded-md border border-amber-200 bg-amber-50 px-3 text-sm text-amber-800 flex items-center gap-2 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+                  <AlertCircle size={14} />
+                  No active events
+                </div>
+              ) : (
                 <select
                   value={selectedEventId}
                   onChange={(e) => setSelectedEventId(e.target.value)}
-                  className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg outline-none focus:ring-4 focus:ring-secondary/10 focus:border-secondary transition-all font-bold text-xs cursor-pointer text-zinc-800 dark:text-white"
+                  className="h-10 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-900 outline-none focus:border-secondary dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                 >
                   {events.map((e) => (
                     <option key={e.id} value={e.id}>{e.event_name}</option>
                   ))}
                 </select>
+              )}
+            </div>
 
-                {selectedEvent && (
-                  <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/40 dark:border-zinc-800/50 space-y-3 text-[11px]">
-                    <div>
-                      <span className="text-zinc-400 block font-semibold uppercase tracking-wider">Date & Time</span>
-                      <span className="font-bold text-zinc-700 dark:text-zinc-200">{new Date(selectedEvent.event_date).toLocaleString()}</span>
-                    </div>
-                    <div>
-                      <span className="text-zinc-400 block font-semibold uppercase tracking-wider">Location</span>
-                      <span className="font-bold text-zinc-700 dark:text-zinc-200">{selectedEvent.location}</span>
-                    </div>
-                    <div>
-                      <span className="text-zinc-400 block font-semibold uppercase tracking-wider">Max Capacity</span>
-                      <span className="font-bold text-zinc-700 dark:text-zinc-200">{selectedEvent.max_capacity || 'N/A'} seats</span>
-                    </div>
-                  </div>
-                )}
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Search</label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={15} />
+                <input
+                  type="text"
+                  placeholder="Name, student ID, or email"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-10 w-full rounded-md border border-zinc-300 bg-white pl-9 pr-3 text-sm text-zinc-900 outline-none focus:border-secondary dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                />
               </div>
-            )}
+            </div>
+
+            <div className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-950">
+              <span className="font-semibold text-zinc-900 dark:text-white">{filteredGraduates.length}</span>
+              <span className="ml-1 text-zinc-500 dark:text-zinc-400">exam holds</span>
+            </div>
           </div>
+
+          {selectedEvent && (
+            <div className="border-t border-zinc-200 px-4 py-2 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400 flex flex-wrap gap-x-5 gap-y-1">
+              <span><strong className="text-zinc-900 dark:text-zinc-200">Date:</strong> {new Date(selectedEvent.event_date).toLocaleString()}</span>
+              <span><strong className="text-zinc-900 dark:text-zinc-200">Location:</strong> {selectedEvent.location}</span>
+              <span><strong className="text-zinc-900 dark:text-zinc-200">Capacity:</strong> {selectedEvent.max_capacity || 'N/A'}</span>
+            </div>
+          )}
         </section>
 
-        {/* Right Content */}
-        <section className="space-y-6">
-          {successMsg && (
-            <div className="p-4 rounded-xl bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800/60 text-green-800 dark:text-green-300 text-xs flex items-start gap-3 shadow-sm animate-in fade-in slide-in-from-top-3">
-              <CheckCircle size={18} className="shrink-0 text-green-600 mt-0.5" />
-              <div>
-                <p className="font-bold uppercase tracking-wider">Clearance Success</p>
-                <p className="mt-1 font-semibold leading-relaxed">{successMsg}</p>
-              </div>
-            </div>
-          )}
-          {errorMsg && (
-            <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200/50 dark:border-red-900/40 text-red-700 dark:text-red-400 text-xs flex items-start gap-3 shadow-sm animate-in fade-in slide-in-from-top-3">
-              <AlertCircle size={18} className="shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold uppercase tracking-wider">Operation Error</p>
-                <p className="mt-1 font-semibold leading-relaxed">{errorMsg}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Search bar */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 rounded-xl p-5 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="relative w-full md:max-w-md">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
-              <input
-                type="text"
-                placeholder="Search graduates by name, ID, or email..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200/50 dark:border-zinc-700 text-xs font-bold outline-none focus:ring-4 focus:ring-secondary/10 transition-all placeholder:text-zinc-400/50 text-zinc-900 dark:text-white"
-              />
-            </div>
-            <div className="text-[10px] text-zinc-400 uppercase tracking-widest font-black shrink-0">
-              {filteredGraduates.length} graduates shown
-            </div>
+        <section className="rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 overflow-hidden">
+          <div className="grid grid-cols-[1.2fr_0.9fr_0.8fr_0.8fr_auto] gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+            <span>Graduate</span>
+            <span>Email</span>
+            <span>Phone</span>
+            <span>Status</span>
+            <span className="text-right">Action</span>
           </div>
 
-          {/* Graduate Cards */}
           {loadingGraduates ? (
-            <div className="py-24 text-center text-xs text-zinc-400 flex flex-col items-center justify-center gap-3">
-              <div className="w-8 h-8 rounded-full border-[3px] border-secondary border-t-transparent animate-spin"></div>
-              <span>Fetching student academic profiles...</span>
+            <div className="px-4 py-8 text-sm text-zinc-500 flex items-center gap-2">
+              <RefreshCw size={16} className="animate-spin text-secondary" />
+              Loading graduates with exam holds
             </div>
           ) : filteredGraduates.length === 0 ? (
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 rounded-xl p-20 text-center flex flex-col items-center justify-center shadow-sm">
-              <div className="w-16 h-16 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 flex items-center justify-center text-zinc-300 dark:text-zinc-600 mb-4 border border-zinc-100 dark:border-zinc-700/50">
-                <BookOpen size={30} />
-              </div>
-              <p className="font-bold text-sm text-zinc-900 dark:text-white mb-1">No graduates with active exam issue.</p>
-              <p className="text-xs text-zinc-500 max-w-sm leading-relaxed">
-                All graduates for this event are cleared of academic holds, or no event is selected.
-              </p>
+            <div className="px-4 py-10 text-center">
+              <BookOpen size={28} className="mx-auto text-zinc-300 dark:text-zinc-600" />
+              <p className="mt-2 text-sm font-semibold text-zinc-900 dark:text-white">No exam holds found</p>
+              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Everyone in this event is clear for exam records.</p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 gap-4">
-              {filteredGraduates.map((grad) => {
-                const hasFinanceHold = grad.has_finance_issue;
-                const isClearing = actionLoading === grad.student_id;
-                return (
-                  <div
-                    key={grad.student_id}
-                    className="bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 hover:border-secondary/30 dark:hover:border-secondary/30 rounded-xl p-5 shadow-sm transition-all duration-300 flex flex-col justify-between gap-4 group"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="font-black text-sm text-zinc-900 dark:text-white leading-tight uppercase group-hover:text-secondary transition-colors">
-                            {grad.full_name}
-                          </h3>
-                          <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 tracking-tight block mt-0.5">
-                            ID: {grad.student_id}
-                          </span>
-                        </div>
-                        <span className="px-2.5 py-1 rounded bg-amber-50 dark:bg-amber-950/20 text-amber-600 border border-amber-200/40 dark:border-amber-900/40 text-[9px] font-black uppercase tracking-wider shrink-0 flex items-center gap-1.5 animate-pulse">
-                          <BookOpen size={10} />
-                          <span>Exam Hold</span>
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3 text-[10px] pt-1">
-                        <div className="space-y-0.5">
-                          <span className="text-zinc-400 block font-semibold">Email</span>
-                          <span className="font-bold text-zinc-700 dark:text-zinc-300 truncate block max-w-[140px]">{grad.email || 'N/A'}</span>
-                        </div>
-                        <div className="space-y-0.5">
-                          <span className="text-zinc-400 block font-semibold">Phone</span>
-                          <span className="font-bold text-zinc-700 dark:text-zinc-300 truncate block">{grad.phone || 'N/A'}</span>
-                        </div>
-                      </div>
-                    </div>
+            filteredGraduates.map((grad) => {
+              const hasFinanceHold = grad.has_finance_issue;
+              const isClearing = actionLoading === grad.student_id;
 
-                    <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-3">
-                      <div>
-                        {hasFinanceHold ? (
-                          <span className="inline-flex items-center gap-1 text-[9px] font-bold text-red-600 dark:text-red-500 bg-red-50 dark:bg-red-950/10 border border-red-200/30 px-2 py-0.5 rounded">
-                            <Landmark size={10} />
-                            <span>Also has Finance Hold</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[9px] font-bold text-green-600 dark:text-green-500 bg-green-50 dark:bg-green-950/10 border border-green-200/30 px-2 py-0.5 rounded">
-                            <CheckCircle size={10} />
-                            <span>No other holds</span>
-                          </span>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => handleClearIssue(grad.student_id)}
-                        disabled={isClearing || !!actionLoading}
-                        className="px-3.5 py-2 text-[10px] font-black uppercase tracking-widest bg-secondary hover:bg-secondary/95 text-white rounded-lg active:scale-95 disabled:opacity-50 disabled:scale-100 disabled:pointer-events-none transition-all flex items-center gap-1.5 shadow-sm"
-                      >
-                        {isClearing ? <RefreshCw size={12} className="animate-spin" /> : <CheckCircle size={12} />}
-                        <span>{isClearing ? 'Clearing...' : 'Clear Hold'}</span>
-                      </button>
-                    </div>
+              return (
+                <div
+                  key={grad.student_id}
+                  className="grid grid-cols-1 gap-2 border-b border-zinc-100 px-4 py-3 text-sm last:border-b-0 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-950 md:grid-cols-[1.2fr_0.9fr_0.8fr_0.8fr_auto] md:items-center"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-zinc-950 dark:text-white truncate">{grad.full_name}</p>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">ID: {grad.student_id}</p>
                   </div>
-                );
-              })}
-            </div>
+                  <span className="text-zinc-600 dark:text-zinc-300 truncate">{grad.email || 'N/A'}</span>
+                  <span className="text-zinc-600 dark:text-zinc-300">{grad.phone || 'N/A'}</span>
+                  <span className="flex flex-wrap gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
+                      <BookOpen size={12} /> Exam hold
+                    </span>
+                    {hasFinanceHold ? (
+                      <span className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-300">
+                        <Landmark size={12} /> Finance hold
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold bg-green-50 text-green-700 dark:bg-green-950/30 dark:text-green-300">
+                        <CheckCircle size={12} /> No other hold
+                      </span>
+                    )}
+                  </span>
+                  <button
+                    onClick={() => handleClearIssue(grad.student_id)}
+                    disabled={isClearing || !!actionLoading}
+                    className="h-9 justify-self-start md:justify-self-end rounded-md bg-secondary px-3 text-sm font-semibold text-white hover:bg-secondary/90 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {isClearing ? <RefreshCw size={14} className="animate-spin" /> : <CheckCircle size={14} />}
+                    {isClearing ? 'Clearing' : 'Clear'}
+                  </button>
+                </div>
+              );
+            })
           )}
         </section>
       </main>

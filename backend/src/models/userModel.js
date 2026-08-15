@@ -41,6 +41,7 @@ const UserModel = {
     const hasPhone = columns.has('phone');
     const hasEmail = columns.has('email');
     const hasUpdatedAt = columns.has('updated_at');
+    const hasGeneratedPassword = columns.has('generated_password');
 
     const nameSelect = hasFullname
       ? 'u.fullname'
@@ -61,6 +62,7 @@ const UserModel = {
         : 'NULL AS role';
     const roleIdSelect = hasRoleId ? 'u.role_id' : 'NULL AS role_id';
     const updatedAtSelect = hasUpdatedAt ? 'u.updated_at' : 'NULL AS updated_at';
+    const generatedPasswordSelect = hasGeneratedPassword ? 'u.generated_password' : 'NULL AS generated_password';
     const roleJoin = hasRoleId ? 'LEFT JOIN roles r ON u.role_id = r.id' : '';
 
     const query = `
@@ -75,7 +77,8 @@ const UserModel = {
         ${roleSelect},
         u.is_active,
         u.created_at,
-        ${updatedAtSelect}
+        ${updatedAtSelect},
+        ${generatedPasswordSelect}
       FROM users u
       ${roleJoin}
       WHERE LOWER(TRIM(u.username)) = LOWER(TRIM($1))

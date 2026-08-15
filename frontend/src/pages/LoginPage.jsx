@@ -33,6 +33,10 @@ const LoginPage = () => {
 
     try {
       const data = await authService.login(username, password);
+      console.info('[AUTH] Login succeeded', {
+        role: data.user?.role || data.role,
+        redirectPath: data.redirect_path
+      });
       localStorage.setItem('token', data.token);
       const user = {
         ...data.user,
@@ -42,10 +46,12 @@ const LoginPage = () => {
 
       navigate(data.redirect_path || getRoleRedirectPath(user.role), { replace: true });
     } catch (err) {
+      console.error('[AUTH] Login failed in page handler', err);
       const errorMessage =
         err.response?.data?.message ||
         err.response?.data?.error ||
         err.message ||
+        err.error ||
         (typeof err === 'string' ? err : 'Login failed. Please check your username and password.');
       setError(errorMessage);
     } finally {

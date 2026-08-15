@@ -3,6 +3,8 @@ import { getApiBaseUrl } from './apiConfig';
 
 const BASE_URL = getApiBaseUrl();
 
+console.info('[API] Base URL:', BASE_URL);
+
 const api = axios.create({
   baseURL: BASE_URL,
   timeout: 120000,
@@ -21,8 +23,28 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.config?.url?.includes('/auth/login')) {
+      console.info('[API] Login response', {
+        baseURL: response.config.baseURL,
+        url: response.config.url,
+        status: response.status
+      });
+    }
+    return response;
+  },
   (error) => {
+    if (error.config?.url?.includes('/auth/login')) {
+      console.error('[API] Login request failed', {
+        baseURL: error.config.baseURL,
+        url: error.config.url,
+        method: error.config.method,
+        status: error.response?.status,
+        response: error.response?.data,
+        message: error.message
+      });
+    }
+
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
@@ -37,6 +59,11 @@ const getError = (error) =>
 export const authService = {
   login: async (username, password) => {
     try {
+      console.info('[AUTH] Sending login request', {
+        usernameLength: String(username || '').trim().length,
+        passwordLength: String(password || '').length,
+        apiBaseUrl: BASE_URL
+      });
       const response = await api.post('/auth/login', { username, password });
       return response.data;
     } catch (error) {

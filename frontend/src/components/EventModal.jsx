@@ -113,8 +113,8 @@ const EventModal = ({ isOpen, onClose, onSave, event = null }) => {
       ...formData,
       event_name: formData.event_name.trim(),
       location: formData.location.trim(),
-      status: formData.status.trim(),
-      max_capacity: formData.max_capacity.trim()
+      status: String(formData.status).trim(),
+      max_capacity: String(formData.max_capacity).trim()
     });
   };
 

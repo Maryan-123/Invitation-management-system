@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { financeService } from '../services/api';
 import { 
-  Search, ShieldAlert, LogOut, CheckCircle, AlertCircle, RefreshCw, Landmark, Clock, FileText, ChevronRight
+  Search, ShieldAlert, LogOut, CheckCircle, AlertCircle, RefreshCw, Landmark
 } from 'lucide-react';
 import PortalLayout from '../components/PortalLayout';
 import { normalizeRole } from '../utils/roleUtils';
+import { getDisplayError } from '../utils/errorUtils';
 
 const FinancePortal = () => {
   const [user, setUser] = useState(null);
@@ -31,13 +32,19 @@ const FinancePortal = () => {
       navigate('/login');
       return;
     }
-    const parsedUser = JSON.parse(storedUser);
-    const role = normalizeRole(parsedUser.role);
-    if (role !== 'Finance Staff' && role !== 'Admin') {
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      const role = normalizeRole(parsedUser.role);
+      if (role !== 'Finance Staff' && role !== 'Admin') {
+        navigate('/login');
+        return;
+      }
+      setUser({ ...parsedUser, role });
+    } catch {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
       navigate('/login');
-      return;
     }
-    setUser({ ...parsedUser, role });
   }, [navigate]);
 
   // 2. Load Active Events
@@ -51,15 +58,15 @@ const FinancePortal = () => {
         setSelectedEventId(data[0].id);
       }
     } catch (err) {
-      setErrorMsg(err.message || 'Could not load active events.');
+      setErrorMsg(getDisplayError(err, 'Could not load active events from the backend.'));
     } finally {
       setLoadingEvents(false);
     }
   };
 
   useEffect(() => {
-    loadEvents();
-  }, []);
+    if (user) loadEvents();
+  }, [user]);
 
   // 3. Load Graduates with Finance Issues
   const loadGraduates = async (eventId) => {
@@ -70,7 +77,7 @@ const FinancePortal = () => {
       const data = await financeService.getGraduates(eventId);
       setGraduates(data || []);
     } catch (err) {
-      setErrorMsg(err.message || 'Failed to load graduates list.');
+      setErrorMsg(getDisplayError(err, 'Failed to load graduates list from the backend.'));
     } finally {
       setLoadingGraduates(false);
     }
@@ -113,7 +120,7 @@ const FinancePortal = () => {
       // Auto-clear success message after 7 seconds
       setTimeout(() => setSuccessMsg(''), 7000);
     } catch (err) {
-      setErrorMsg(err.message || 'Clearance operation failed.');
+      setErrorMsg(getDisplayError(err, 'Clearance operation failed.'));
     } finally {
       setActionLoading(null);
     }
@@ -145,7 +152,7 @@ const FinancePortal = () => {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-              <Landmark size={24} />
+              <img src="/logo.png" alt="University Logo" className="h-9 w-9 object-contain" />
             </div>
             <div>
               <h1 className="text-lg font-black tracking-tight uppercase">Finance Clearance Portal</h1>

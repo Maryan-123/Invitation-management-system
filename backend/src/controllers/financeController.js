@@ -9,7 +9,7 @@ const FinanceController = {
       const result = await db.query(`
         SELECT id, event_name, event_date, location, status, max_capacity
         FROM events
-        WHERE status = 'active'
+        WHERE LOWER(TRIM(status)) = 'active'
         ORDER BY event_date ASC
       `);
       return sendSuccess(res, result.rows, 'Active events retrieved successfully');
@@ -33,15 +33,15 @@ const FinanceController = {
           s.full_name,
           s.email,
           s.phone,
-          ss.has_finance_issue,
-          ss.has_exam_issue,
+          COALESCE(ss.has_finance_issue, FALSE) AS has_finance_issue,
+          COALESCE(ss.has_exam_issue, FALSE) AS has_exam_issue,
           ep.status AS participant_status,
           ep.reason AS participant_reason
         FROM event_participants ep
         JOIN students s ON s.student_id = ep.user_id
-        JOIN student_status ss ON ss.student_id = s.student_id
+        LEFT JOIN student_status ss ON ss.student_id = s.student_id
         WHERE ep.event_id = $1 
-          AND ss.has_finance_issue = TRUE
+          AND COALESCE(ss.has_finance_issue, FALSE) = TRUE
         ORDER BY s.full_name ASC
       `, [eventId]);
 

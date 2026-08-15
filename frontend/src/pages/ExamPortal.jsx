@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { examService } from '../services/api';
 import { 
-  Search, ShieldAlert, LogOut, CheckCircle, AlertCircle, RefreshCw, BookOpen, Landmark
+  Search, LogOut, CheckCircle, AlertCircle, RefreshCw, BookOpen, Landmark
 } from 'lucide-react';
 import PortalLayout from '../components/PortalLayout';
 import { normalizeRole } from '../utils/roleUtils';
+import { getDisplayError } from '../utils/errorUtils';
 
 const ExamPortal = () => {
   const [user, setUser] = useState(null);
@@ -28,10 +29,16 @@ const ExamPortal = () => {
     const storedUser = localStorage.getItem('user');
     const token = localStorage.getItem('token');
     if (!storedUser || !token) { navigate('/login'); return; }
-    const parsedUser = JSON.parse(storedUser);
-    const role = normalizeRole(parsedUser.role);
-    if (role !== 'Exam Staff' && role !== 'Admin') { navigate('/login'); return; }
-    setUser({ ...parsedUser, role });
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      const role = normalizeRole(parsedUser.role);
+      if (role !== 'Exam Staff' && role !== 'Admin') { navigate('/login'); return; }
+      setUser({ ...parsedUser, role });
+    } catch {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      navigate('/login');
+    }
   }, [navigate]);
 
   // 2. Load active events
@@ -43,13 +50,15 @@ const ExamPortal = () => {
       setEvents(data || []);
       if (data && data.length > 0) setSelectedEventId(data[0].id);
     } catch (err) {
-      setErrorMsg(err.message || 'Could not load active events.');
+      setErrorMsg(getDisplayError(err, 'Could not load active events from the backend.'));
     } finally {
       setLoadingEvents(false);
     }
   };
 
-  useEffect(() => { loadEvents(); }, []);
+  useEffect(() => {
+    if (user) loadEvents();
+  }, [user]);
 
   // 3. Load graduates with exam issues
   const loadGraduates = async (eventId) => {
@@ -60,7 +69,7 @@ const ExamPortal = () => {
       const data = await examService.getGraduates(eventId);
       setGraduates(data || []);
     } catch (err) {
-      setErrorMsg(err.message || 'Failed to load graduates list.');
+      setErrorMsg(getDisplayError(err, 'Failed to load graduates list from the backend.'));
     } finally {
       setLoadingGraduates(false);
     }
@@ -90,7 +99,7 @@ const ExamPortal = () => {
       setGraduates(prev => prev.filter(g => g.student_id !== studentId));
       setTimeout(() => setSuccessMsg(''), 7000);
     } catch (err) {
-      setErrorMsg(err.message || 'Clearance operation failed.');
+      setErrorMsg(getDisplayError(err, 'Clearance operation failed.'));
     } finally {
       setActionLoading(null);
     }
@@ -121,7 +130,7 @@ const ExamPortal = () => {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <div className="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
-              <BookOpen size={24} />
+              <img src="/logo.png" alt="University Logo" className="h-9 w-9 object-contain" />
             </div>
             <div>
               <h1 className="text-lg font-black tracking-tight uppercase">Exam Clearance Portal</h1>

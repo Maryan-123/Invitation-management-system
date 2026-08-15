@@ -976,9 +976,9 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
               ) : (
                 <>
                   {/* Summary Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
-                      <span className="text-xs text-zinc-500 block">Total Uploaded List</span>
+                      <span className="text-xs text-zinc-500 block">Total Eligible</span>
                       <span className="text-2xl font-bold text-zinc-900 dark:text-white mt-1 block">
                         {validationData?.uploadedCount ?? 0}
                       </span>
@@ -1002,7 +1002,18 @@ const PeopleAssignmentModal = ({ isOpen, onClose, user }) => {
                         {validationData?.uploadedCount || 0} × {invitationsPerParticipant} (1 self + guest)
                       </span>
                     </div>
+
+                    <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
+                      <span className="text-xs text-zinc-500 block">Already Generated</span>
+                      <span className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1 block">
+                        {validationData?.alreadyGenerated ?? 0}
+                      </span>
+                      <span className="text-[11px] text-zinc-400">
+                        {validationData?.pendingCount ?? 0} pending
+                      </span>
+                    </div>
                   </div>
+
 
                   {/* Multiplier & Breakdown */}
                   <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">

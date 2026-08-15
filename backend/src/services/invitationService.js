@@ -243,22 +243,41 @@ Seat Group: ${seat.zone}`;
   },
 
   async validateBatchCapacity(eventId, invitationsPerParticipant = 2, client = db) {
-    const countRes = await client.query(`
+    // Total eligible participants (for display in summary)
+    const totalRes = await client.query(`
+      SELECT COUNT(*)::int AS count 
+      FROM event_participants ep
+      WHERE ep.event_id = $1 
+        AND ep.status = 'eligible'
+    `, [eventId]);
+    const totalEligible = parseInt(totalRes.rows[0]?.count || 0, 10);
+
+    // Participants who still need invitations generated (exclude already-invited ones)
+    const pendingRes = await client.query(`
       SELECT COUNT(*)::int AS count 
       FROM event_participants ep
       WHERE ep.event_id = $1 
         AND ep.status = 'eligible'
         AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.eventparticipant_id = ep.eventparticipant_id)
     `, [eventId]);
-    const uploadedCount = parseInt(countRes.rows[0]?.count || 0, 10);
+    const pendingCount = parseInt(pendingRes.rows[0]?.count || 0, 10);
 
+    // Already-generated invitations count
+    const alreadyGeneratedRes = await client.query(`
+      SELECT COUNT(*)::int AS count
+      FROM invitations i
+      JOIN event_participants ep ON ep.eventparticipant_id = i.eventparticipant_id
+      WHERE ep.event_id = $1 AND ep.status = 'eligible'
+    `, [eventId]);
+    const alreadyGenerated = parseInt(alreadyGeneratedRes.rows[0]?.count || 0, 10);
+
+    // Breakdown by type (all eligible participants)
     const breakdownRes = await client.query(`
       SELECT pt.type_name, COUNT(*)::int AS count
       FROM event_participants ep
       JOIN people_types pt ON ep.type_id = pt.id
       WHERE ep.event_id = $1 
         AND ep.status = 'eligible'
-        AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.eventparticipant_id = ep.eventparticipant_id)
       GROUP BY pt.type_name
     `, [eventId]);
     const breakdown = breakdownRes.rows;
@@ -269,17 +288,29 @@ Seat Group: ${seat.zone}`;
     }
     const capacity = eventRes.rows[0].max_capacity || 0;
 
-    const requiredInvitations = uploadedCount * invitationsPerParticipant;
+    // Required invitations = total eligible × per-participant (what WILL be generated total)
+    const requiredInvitations = totalEligible * invitationsPerParticipant;
+    // Still pending to generate
+    const pendingInvitations = pendingCount * invitationsPerParticipant;
+
     const isMatched = capacity >= requiredInvitations;
 
-    const message = isMatched
-      ? `Capacity validation successful: ${uploadedCount} uploaded participants require ${requiredInvitations} invitations (${uploadedCount} × ${invitationsPerParticipant}), within event capacity of ${capacity}.`
-      : `Event capacity is ${capacity}, but ${uploadedCount} uploaded participants require ${requiredInvitations} invitations (${uploadedCount} × ${invitationsPerParticipant}). Capacity is insufficient to issue these invitations.`;
+    let message;
+    if (pendingCount === 0) {
+      message = `All ${totalEligible} eligible participants already have invitations generated (${alreadyGenerated} invitations total). Event capacity: ${capacity}.`;
+    } else if (isMatched) {
+      message = `Capacity validation successful: ${totalEligible} participants require ${requiredInvitations} invitations (${totalEligible} × ${invitationsPerParticipant}), within event capacity of ${capacity}. ${pendingCount} participant(s) still pending generation.`;
+    } else {
+      message = `Event capacity is ${capacity}, but ${totalEligible} participants require ${requiredInvitations} invitations (${totalEligible} × ${invitationsPerParticipant}). Capacity is insufficient.`;
+    }
 
     return {
-      uploadedCount,
+      uploadedCount: totalEligible,       // total eligible (for display)
+      pendingCount,                        // participants still needing invitations
+      alreadyGenerated,                    // already generated invitations
       capacity,
       requiredInvitations,
+      pendingInvitations,
       invitationsPerParticipant,
       isMatched,
       breakdown,

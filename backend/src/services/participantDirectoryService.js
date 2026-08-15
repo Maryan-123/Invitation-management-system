@@ -114,15 +114,28 @@ const ParticipantDirectoryService = {
       throw new Error('Participant not found for this event and type');
     }
 
+    // Always attempt to resend invitation if the participant has an email address.
+    // This ensures that after any edit (email, name, etc.) the invitation is
+    // dispatched with the most current participant data.
     let resend = null;
-    if (result.emailChanged && result.after.email) {
-      resend = await InvitationManagementService.resendParticipantInvitation(eventId, eventParticipantId);
+    const emailToSend = result.after?.email;
+    if (emailToSend && String(emailToSend).trim() !== '') {
+      try {
+        resend = await InvitationManagementService.resendParticipantInvitation(eventId, eventParticipantId);
+        if ((resend?.sent || 0) === 0 && resend?.reason) {
+          console.log(`[PARTICIPANT-EDIT] Invitation resend skipped: ${resend.reason}`);
+        }
+      } catch (resendErr) {
+        // Non-fatal: profile was saved successfully even if resend fails
+        console.warn(`[PARTICIPANT-EDIT] Invitation resend failed (non-fatal):`, resendErr.message);
+      }
     }
 
     return {
       type,
       participant: result.after,
       emailChanged: result.emailChanged,
+      typeChanged: result.typeChanged,
       invitationResent: resend?.sent || 0
     };
   }

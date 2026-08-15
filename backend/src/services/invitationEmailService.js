@@ -189,17 +189,38 @@ const InvitationEmailService = {
     }
   },
 
+  /**
+   * Resends invitation emails for a specific participant.
+   * This ONLY resends existing invitations — it does NOT create new ones.
+   * @param {number} eventParticipantId 
+   * @param {string|null} emailOverride - Optional email override 
+   */
   async resendParticipantInvitation(eventParticipantId, emailOverride = null) {
     await ensureDeliverySchema();
+
+    // First, check if any invitations exist for this participant at all (regardless of email)
+    const existsQuery = `
+      SELECT COUNT(*)::int AS total
+      FROM invitations i
+      WHERE i.eventparticipant_id = $1
+    `;
+    const existsResult = await db.query(existsQuery, [eventParticipantId]);
+    if ((existsResult.rows[0]?.total || 0) === 0) {
+      console.log(`[EMAIL-SERVICE] No invitations exist for participant ${eventParticipantId} — skipping resend`);
+      return { sent: 0, reason: 'No invitation found for this participant. Please generate invitations first.' };
+    }
+
+    // Now fetch with full join to get email and details
     const query = `
       SELECT 
         i.id as invitation_id,
         i.event_id,
         i.eventparticipant_id,
         i.qr_token,
+        i.comm_status,
         se.seat_number,
         se.zone as seat_group_name,
-        COALESCE($2, s.email, g.email) as email,
+        COALESCE($2::text, s.email, g.email) as email,
         COALESCE(s.full_name, g.guest_name) as full_name,
         pt.type_name,
         e.event_name,
@@ -217,22 +238,26 @@ const InvitationEmailService = {
       JOIN events e ON i.event_id = e.id
       LEFT JOIN seats se ON i.seat_id = se.id
       WHERE i.eventparticipant_id = $1
-        AND COALESCE($2, s.email, g.email) IS NOT NULL
-        AND TRIM(COALESCE($2, s.email, g.email)) != ''
-      ORDER BY i.created_at DESC NULLS LAST
-    `;
       ORDER BY i.created_at DESC NULLS LAST
     `;
 
-    const result = await db.query(query, [eventParticipantId, emailOverride]);
+    const result = await db.query(query, [eventParticipantId, emailOverride || null]);
     const invitations = result.rows;
+
     if (invitations.length === 0) {
-      return { sent: 0, reason: 'No invitation found for participant' };
+      return { sent: 0, reason: 'No invitation found for this participant. Please generate invitations first.' };
+    }
+
+    // Check if we have an email to send to
+    const invWithEmail = invitations.filter(inv => inv.email && String(inv.email).trim() !== '');
+    if (invWithEmail.length === 0) {
+      console.warn(`[EMAIL-SERVICE] Participant ${eventParticipantId} has invitations but no email address stored.`);
+      return { sent: 0, reason: 'This participant has no email address stored. Please update their profile with an email address first.' };
     }
 
     let sent = 0;
     let lastError = null;
-    for (const inv of invitations) {
+    for (const inv of invWithEmail) {
       let formattedDate = 'TBD';
       let formattedTime = 'TBD';
       if (inv.event_date instanceof Date) {

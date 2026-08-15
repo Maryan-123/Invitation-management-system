@@ -1,5 +1,6 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { normalizeRole } from '../utils/roleUtils';
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const location = useLocation();
@@ -19,7 +20,10 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
+  const normalizedRole = normalizeRole(user.role);
+  const normalizedAllowedRoles = allowedRoles?.map(normalizeRole);
+
+  if (allowedRoles && !normalizedAllowedRoles.includes(normalizedRole)) {
     // Redirect to home if user does not have the required role
     return <Navigate to="/" replace />;
   }

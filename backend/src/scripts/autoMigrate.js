@@ -379,12 +379,30 @@ async function runMigrations() {
       ('Admin',            'Full system access'),
       ('Graduate',         'Graduating student portal access'),
       ('Guest',            'Guest portal access'),
+      ('Special Guest',    'VIP guest portal access'),
       ('VIP Guest',        'VIP guest portal access'),
       ('Attendance Staff', 'QR scanner / gate staff'),
       ('Event Staff',      'Event management staff'),
       ('Finance Staff',    'Finance issues and clearance management'),
       ('Exam Staff',       'Exam issues and clearance management')
     ON CONFLICT (role_name) DO NOTHING;
+
+    DO $$
+    BEGIN
+      IF to_regclass('public.roles') IS NOT NULL THEN
+        INSERT INTO public.roles (name, description)
+        VALUES
+          ('Admin',            'Full system access'),
+          ('Graduate',         'Graduating student portal access'),
+          ('Guest',            'Guest portal access'),
+          ('Special Guest',    'VIP guest portal access'),
+          ('Attendance Staff', 'QR scanner / gate staff'),
+          ('Event Staff',      'Event management staff'),
+          ('Finance Staff',    'Finance issues and clearance management'),
+          ('Exam Staff',       'Exam issues and clearance management')
+        ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description;
+      END IF;
+    END $$;
 
     -- Ensure constraint is updated for existing databases
     ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_role_check;

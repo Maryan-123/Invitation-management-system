@@ -21,6 +21,9 @@ async function migrate() {
       ('Admin', 'Administrator with full access'),
       ('Staff/User', 'Standard staff or user'),
       ('Attendance Staff', 'Staff for attendance'),
+      ('Finance Staff', 'Finance issues and clearance management'),
+      ('Exam Staff', 'Exam issues and clearance management'),
+      ('Event Staff', 'Event management staff'),
       ('Graduate', 'Graduate user'),
       ('Guest', 'Guest user'),
       ('Special Guest', 'Special VIP Guest')

@@ -3,8 +3,10 @@ const jwt = require('jsonwebtoken');
 const UserModel = require('../models/userModel');
 const ActivityLogService = require('./activityLogService');
 const { getJwtSecret, getJwtSecretStatus } = require('../config/jwtSecret');
+const { normalizeRole } = require('../utils/roleUtils');
 
 const getRedirectPath = (role) => {
+  const normalizedRole = normalizeRole(role);
   const paths = {
     Admin: '/admin',
     Graduate: '/graduate',
@@ -14,7 +16,7 @@ const getRedirectPath = (role) => {
     'Finance Staff': '/finance',
     'Exam Staff': '/exam'
   };
-  return paths[role] || '/';
+  return paths[normalizedRole] || '/';
 };
 
 const AuthService = {
@@ -48,9 +50,11 @@ const AuthService = {
     }
 
     // 4. Generate JWT token
+    const normalizedRole = normalizeRole(user.role);
+
     const tokenPayload = {
       id: user.id,
-      role: user.role,
+      role: normalizedRole,
     };
 
     const token = jwt.sign(tokenPayload, jwtSecret, {
@@ -62,7 +66,7 @@ const AuthService = {
     const safeUser = {
       id: user.id,
       username: user.username,
-      role: user.role,
+      role: normalizedRole,
       created_at: user.created_at,
     };
 

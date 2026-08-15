@@ -5,6 +5,7 @@ import {
   Search, ShieldAlert, LogOut, CheckCircle, AlertCircle, RefreshCw, Landmark, Clock, FileText, ChevronRight
 } from 'lucide-react';
 import PortalLayout from '../components/PortalLayout';
+import { normalizeRole } from '../utils/roleUtils';
 
 const FinancePortal = () => {
   const [user, setUser] = useState(null);
@@ -31,11 +32,12 @@ const FinancePortal = () => {
       return;
     }
     const parsedUser = JSON.parse(storedUser);
-    if (parsedUser.role !== 'Finance Staff' && parsedUser.role !== 'Admin') {
+    const role = normalizeRole(parsedUser.role);
+    if (role !== 'Finance Staff' && role !== 'Admin') {
       navigate('/login');
       return;
     }
-    setUser(parsedUser);
+    setUser({ ...parsedUser, role });
   }, [navigate]);
 
   // 2. Load Active Events

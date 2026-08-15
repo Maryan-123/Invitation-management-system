@@ -5,6 +5,7 @@ import {
   Search, ShieldAlert, LogOut, CheckCircle, AlertCircle, RefreshCw, BookOpen, Landmark
 } from 'lucide-react';
 import PortalLayout from '../components/PortalLayout';
+import { normalizeRole } from '../utils/roleUtils';
 
 const ExamPortal = () => {
   const [user, setUser] = useState(null);
@@ -28,8 +29,9 @@ const ExamPortal = () => {
     const token = localStorage.getItem('token');
     if (!storedUser || !token) { navigate('/login'); return; }
     const parsedUser = JSON.parse(storedUser);
-    if (parsedUser.role !== 'Exam Staff' && parsedUser.role !== 'Admin') { navigate('/login'); return; }
-    setUser(parsedUser);
+    const role = normalizeRole(parsedUser.role);
+    if (role !== 'Exam Staff' && role !== 'Admin') { navigate('/login'); return; }
+    setUser({ ...parsedUser, role });
   }, [navigate]);
 
   // 2. Load active events

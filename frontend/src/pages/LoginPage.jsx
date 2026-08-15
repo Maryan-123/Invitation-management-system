@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '../services/api';
+import { getRoleRedirectPath, normalizeRole } from '../utils/roleUtils';
 
 const LoginPage = () => {
   const [username, setUsername] = useState('');
@@ -22,9 +23,13 @@ const LoginPage = () => {
     try {
       const data = await authService.login(username, password);
       localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      const user = {
+        ...data.user,
+        role: normalizeRole(data.user?.role || data.role)
+      };
+      localStorage.setItem('user', JSON.stringify(user));
 
-      navigate(data.redirect_path || '/');
+      navigate(data.redirect_path || getRoleRedirectPath(user.role), { replace: true });
     } catch (err) {
       const errorMessage =
         err.response?.data?.message ||

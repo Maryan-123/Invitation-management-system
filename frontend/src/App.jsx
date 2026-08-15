@@ -227,6 +227,33 @@ function App() {
           />
 
 
+          {/* Exam Portal */}
+          <Route
+            path="/exam"
+            element={
+              <ProtectedRoute allowedRoles={['Exam Staff', 'Admin']}>
+                <ExamPortal />
+              </ProtectedRoute>
+            }
+          />
+          {/* Finance Portal */}
+          <Route
+            path="/finance"
+            element={
+              <ProtectedRoute allowedRoles={['Finance Staff', 'Admin']}>
+                <FinancePortal />
+              </ProtectedRoute>
+            }
+          />
+          {/* System Logs */}
+          <Route
+            path="/system-logs"
+            element={
+              <ProtectedRoute allowedRoles={['Admin']}>
+                <SystemLogs />
+              </ProtectedRoute>
+            }
+          />
           {/* Catch-all route for unknown paths */}
           <Route
             path="*"

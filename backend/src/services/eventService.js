@@ -23,7 +23,7 @@ const EventService = {
   },
 
   async createEvent(eventData) {
-    // Primary Field Check (Ensuring alignment with frontend property names)
+    // Primary Field Check
     if (!eventData.event_name || !eventData.event_date || !eventData.location) {
       throw new Error('Event Name, Date, and Location are required');
     }
@@ -35,7 +35,28 @@ const EventService = {
     if (eventDate < today) {
       throw new Error('Invalid event date. Event date must be today or a future date.');
     }
-    
+
+    // DUPLICATE CHECK: Prevent same event name or same date
+    const duplicateRes = await db.query(
+      `SELECT id, event_name, event_date
+       FROM events
+       WHERE LOWER(TRIM(event_name)) = LOWER(TRIM($1))
+          OR event_date::date = $2::date`,
+      [eventData.event_name, eventData.event_date]
+    );
+
+    if (duplicateRes.rowCount > 0) {
+      const dup = duplicateRes.rows[0];
+      const dupDate = new Date(dup.event_date).toISOString().split('T')[0];
+
+      if (dup.event_name.toLowerCase().trim() === eventData.event_name.toLowerCase().trim()) {
+        throw new Error(`An event with the name "${dup.event_name}" already exists. Please use a different name.`);
+      }
+      if (dupDate === eventDate) {
+        throw new Error(`An event is already scheduled on ${dupDate} ("${dup.event_name}"). Please choose a different date.`);
+      }
+    }
+
     return await EventModel.create({
       ...eventData,
       status: eventData.status || 'active'

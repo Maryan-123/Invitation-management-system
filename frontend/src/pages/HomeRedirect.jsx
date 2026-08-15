@@ -1,19 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getRoleRedirectPath } from '../utils/roleUtils';
 import LandingPage from './LandingPage';
-
-const getRoleRedirectPath = (role) => {
-  switch (role) {
-    case 'Admin': return '/admin';
-    case 'Exam Staff': return '/exam';
-    case 'Finance Staff': return '/finance';
-    case 'Attendance Staff': return '/attendance';
-    case 'Graduate': return '/graduate';
-    case 'Guest': return '/guest';
-    case 'Special Guest': return '/vip';
-    default: return null;
-  }
-};
 
 export default function HomeRedirect() {
   const navigate = useNavigate();
@@ -28,7 +16,10 @@ export default function HomeRedirect() {
     try {
       const user = JSON.parse(storedUser);
       const path = getRoleRedirectPath(user.role);
-      if (path) navigate(path, { replace: true });
+      // getRoleRedirectPath falls back to '/login' for unknown roles — skip that
+      if (path && path !== '/login') {
+        navigate(path, { replace: true });
+      }
     } catch {
       // Corrupted storage — clear and stay on landing page
       localStorage.removeItem('token');
@@ -36,6 +27,6 @@ export default function HomeRedirect() {
     }
   }, [navigate]);
 
-  // Show landing page while we determine auth state
+  // Show landing page for unauthenticated visitors
   return <LandingPage />;
 }

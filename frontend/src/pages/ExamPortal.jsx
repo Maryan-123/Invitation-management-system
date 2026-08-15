@@ -317,7 +317,7 @@ const ExamPortal = () => {
           )}
         </section>
       </main>
-    </div>
+    </PortalLayout>
   );
 };
 

@@ -360,7 +360,7 @@ const FinancePortal = () => {
           )}
         </section>
       </main>
-    </div>
+    </PortalLayout>
   );
 };
 

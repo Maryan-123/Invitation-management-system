@@ -4,6 +4,7 @@ import { examService } from '../services/api';
 import { 
   Search, ShieldAlert, LogOut, CheckCircle, AlertCircle, RefreshCw, BookOpen, Landmark
 } from 'lucide-react';
+import PortalLayout from '../components/PortalLayout';
 
 const ExamPortal = () => {
   const [user, setUser] = useState(null);
@@ -112,7 +113,7 @@ const ExamPortal = () => {
   const selectedEvent = events.find(e => e.id === selectedEventId);
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 transition-colors duration-300 flex flex-col">
+    <PortalLayout>
       {/* Header */}
       <header className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">

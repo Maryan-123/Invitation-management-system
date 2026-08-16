@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Brand } from '@/constants/theme';
+import { GraduatePortalLayout } from '@/components/graduate-portal-layout';
 import { useAutoRefresh } from '@/hooks/use-auto-refresh';
 import {
   asRecord,
@@ -220,6 +221,57 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
       setRequestMessage(errMsg);
     }
   }, [acceptedPayment, payerAccountNo, receiverName, receiverType, relationship, selectedEventId]);
+
+  if (kind === 'graduate') {
+    return (
+      <GraduatePortalLayout
+        title={title}
+        fullName={fullName}
+        profileEmail={valueText(profileInvitation?.email || profileInvitation?.username, roleLabels[kind])}
+        invitationStatus={valueText(selectedInvitation?.status, 'Pending')}
+        attendanceLabel={attendanceLabel(selectedInvitation)}
+        error={error}
+        requestMessage={requestMessage}
+        isLoading={isLoading}
+        isRefreshing={isRefreshing}
+        hasEvents={hasEvents}
+        events={events}
+        selectedEventId={selectedEventId}
+        selectedEvent={selectedEvent}
+        selectedInvitation={selectedInvitation}
+        relatedInvitations={relatedInvitations}
+        isEligible={isEligible}
+        statusReason={statusReason}
+        canRequestMore={canRequestMore}
+        requestOpen={requestOpen}
+        receiverType={receiverType}
+        receiverName={receiverName}
+        relationship={relationship}
+        payerAccountNo={payerAccountNo}
+        acceptedPayment={acceptedPayment}
+        invitationPaymentAmount={invitationPaymentAmount}
+        invitationPaymentCurrency={invitationPaymentCurrency}
+        evcPlusCountryCode={evcPlusCountryCode}
+        formatDate={formatDate}
+        titleOf={titleOf}
+        valueText={valueText}
+        eventIdOf={eventIdOf}
+        getQrImage={getQrImage}
+        onRefresh={refresh}
+        onLogout={logout}
+        onSelectEvent={selectEvent}
+        onOpenRequest={() => setRequestOpen(true)}
+        onCloseRequest={() => setRequestOpen(false)}
+        onSubmitRequest={submitRequest}
+        onReceiverTypeChange={setReceiverType}
+        onReceiverNameChange={setReceiverName}
+        onRelationshipChange={setRelationship}
+        onPayerAccountNoChange={(value) => setPayerAccountNo(onlyDigits(value))}
+        onAcceptedPaymentChange={setAcceptedPayment}
+        participantStatusOf={participantStatusOf}
+      />
+    );
+  }
 
   if (isLoading) {
     return (

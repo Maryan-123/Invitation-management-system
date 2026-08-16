@@ -1,12 +1,11 @@
 import { ParticipantPortal } from '@/components/participant-portal';
-import { Brand } from '@/constants/theme';
 
 export default function GraduatePortalScreen() {
   return (
     <ParticipantPortal
       kind="graduate"
       title="Graduate Portal"
-      accent={Brand.primary}
+      accent="#1B3A8C"
       icon="school-outline"
       canRequestMore
     />

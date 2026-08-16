@@ -78,7 +78,7 @@ const RequestInvitationModal = ({ invitation, eventId, onClose, onSubmitted }) =
 
   const submit = async (event) => {
     event.preventDefault();
-    const evcPlusNumber = onlyDigits(formData.payer_account_no);
+    const evcPlusNumber = onlyDigits(formData.payer_account_no).slice(-9);
     const selectedRequestEventId = invitation.event_id || eventId;
 
     if (!/^\d{9}$/.test(evcPlusNumber)) {
@@ -156,14 +156,14 @@ const RequestInvitationModal = ({ invitation, eventId, onClose, onSubmitted }) =
             <input
               required
               inputMode="numeric"
-              pattern="[0-9]{9}"
-              maxLength={9}
+              pattern="[0-9]{9,12}"
+              maxLength={12}
               value={formData.payer_account_no}
-              onChange={(event) => setFormData(current => ({ ...current, payer_account_no: onlyDigits(event.target.value).slice(0, 9) }))}
+              onChange={(event) => setFormData(current => ({ ...current, payer_account_no: onlyDigits(event.target.value) }))}
               placeholder="618827482"
               className="w-full px-5 py-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm font-bold outline-none"
             />
-            <span className="mt-2 block text-xs font-bold text-zinc-500 dark:text-zinc-400">EVC Plus account used for payment: {formData.payer_account_no.length === 9 ? `${evcPlusCountryCode}${formData.payer_account_no}` : 'Enter 9 digits'}</span>
+            <span className="mt-2 block text-xs font-bold text-zinc-500 dark:text-zinc-400">EVC Plus account used for payment: {formData.payer_account_no.length >= 9 ? `${evcPlusCountryCode}${formData.payer_account_no.slice(-9)}` : 'Enter 9 digits'}</span>
           </label>
 
           <label className="flex items-start gap-3 rounded-lg bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 p-4">

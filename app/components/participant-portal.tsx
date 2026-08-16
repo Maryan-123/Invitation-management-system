@@ -185,7 +185,7 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
   }, []);
 
   const submitRequest = useCallback(async () => {
-    const evcPlusNumber = onlyDigits(payerAccountNo).slice(0, 9);
+    const evcPlusNumber = onlyDigits(payerAccountNo).slice(-9);
     if (!/^\d{9}$/.test(evcPlusNumber)) {
       setRequestMessage('EVC Plus number must be exactly 9 digits.');
       return;
@@ -324,22 +324,32 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                     const itemName = isGuest ? 'Guest' : baseName;
                     const hasSeat = !!(inv.seat_number || inv.seat_group);
                     return (
-                      <View key={valueText(inv.id, String(idx))} style={[styles.detail, { padding: 12, gap: 8 }]}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <Text style={{ color: palette.text, fontSize: 16, fontWeight: '800' }}>{itemName}</Text>
-                          <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' }}>{itemRole}</Text>
+                      <View key={valueText(inv.id, String(idx))} style={styles.ticketContainer}>
+                        <View style={styles.ticketTop}>
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                            <Text style={styles.ticketName}>{itemName}</Text>
+                            <Text style={[styles.ticketRole, { color: palette.accent }]}>{itemRole}</Text>
+                          </View>
+                          {hasSeat ? <Text style={styles.ticketSeat}>Seat: {valueText(inv.seat_number || inv.seat_group)}</Text> : null}
                         </View>
-                        {/* <Text style={styles.muted}>Seat: {itemSeat}</Text> */}
-                        {hasSeat ? <Text style={styles.muted}>Seat: {valueText(inv.seat_number || inv.seat_group)}</Text> : null}
-                        <View style={styles.qrPanel}>
-                          {itemQr ? (
-                            <Image source={{ uri: itemQr }} style={styles.qrImage} resizeMode="contain" />
-                          ) : (
-                            <View style={styles.qrPlaceholder}>
-                              <MaterialCommunityIcons name="qrcode" size={44} color={palette.muted} />
-                              <Text style={styles.muted}>QR code not available yet.</Text>
-                            </View>
-                          )}
+                        <View style={styles.ticketDivider}>
+                          <View style={[styles.ticketNotch, styles.ticketNotchLeft]} />
+                          <View style={styles.ticketDashedLine} />
+                          <View style={[styles.ticketNotch, styles.ticketNotchRight]} />
+                        </View>
+                        <View style={styles.ticketBottom}>
+                          <View style={styles.qrPanel}>
+                            {itemQr ? (
+                              <View style={styles.qrCodeWrapper}>
+                                <Image source={{ uri: itemQr }} style={styles.qrImage} resizeMode="contain" />
+                              </View>
+                            ) : (
+                              <View style={styles.qrPlaceholder}>
+                                <MaterialCommunityIcons name="qrcode" size={44} color={palette.muted} />
+                                <Text style={styles.muted}>QR code not available yet.</Text>
+                              </View>
+                            )}
+                          </View>
                         </View>
                       </View>
                     );
@@ -414,13 +424,13 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
               placeholder="EVC Plus Phone Number (e.g. 618827482)"
               placeholderTextColor={palette.muted}
               keyboardType="phone-pad"
-              maxLength={9}
+              maxLength={12}
               style={styles.input}
               value={payerAccountNo}
-              onChangeText={(value) => setPayerAccountNo(onlyDigits(value).slice(0, 9))}
+              onChangeText={(value) => setPayerAccountNo(onlyDigits(value))}
             />
             <Text style={styles.muted}>
-              EVC Plus account used for payment: {payerAccountNo.length === 9 ? `${evcPlusCountryCode}${payerAccountNo}` : 'Enter 9 digits'}
+              EVC Plus account used for payment: {payerAccountNo.length >= 9 ? `${evcPlusCountryCode}${payerAccountNo.slice(-9)}` : 'Enter 9 digits'}
             </Text>
             <Pressable style={styles.acceptRow} onPress={() => setAcceptedPayment((current) => !current)}>
               <View style={[styles.checkbox, acceptedPayment && styles.checkboxChecked]}>
@@ -512,9 +522,24 @@ function createStyles(palette: ReturnType<typeof getPalette>) {
     detailGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     detail: { width: '47%', minHeight: 70, gap: 5, borderRadius: 8, backgroundColor: palette.cardAlt, padding: 10 },
     detailValue: { color: palette.text, fontSize: 14, fontWeight: '700' },
-    qrPanel: { minHeight: 230, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.screen, padding: 14 },
-    qrImage: { width: 210, height: 210, borderRadius: 8 },
-    qrPlaceholder: { alignItems: 'center', gap: 10 },
+    
+    // Updated Ticket / QR Styles
+    ticketContainer: { backgroundColor: palette.cardAlt, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: palette.border },
+    ticketTop: { padding: 16, paddingBottom: 12 },
+    ticketName: { color: palette.text, fontSize: 18, fontWeight: '900' },
+    ticketRole: { fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1 },
+    ticketSeat: { color: palette.muted, fontSize: 14, fontWeight: '700', marginTop: 4 },
+    ticketDivider: { flexDirection: 'row', alignItems: 'center', marginVertical: 4 },
+    ticketNotch: { width: 20, height: 20, borderRadius: 10, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border },
+    ticketNotchLeft: { marginLeft: -11, borderRightWidth: 0 },
+    ticketNotchRight: { marginRight: -11, borderLeftWidth: 0 },
+    ticketDashedLine: { flex: 1, height: 1, borderStyle: 'dashed', borderWidth: 1, borderColor: palette.border, marginHorizontal: 8 },
+    ticketBottom: { padding: 20, alignItems: 'center', backgroundColor: palette.screen },
+    qrPanel: { width: '100%', alignItems: 'center', justifyContent: 'center' },
+    qrCodeWrapper: { backgroundColor: '#ffffff', padding: 12, borderRadius: 12, elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 },
+    qrImage: { width: 220, height: 220, borderRadius: 4 },
+    qrPlaceholder: { alignItems: 'center', gap: 10, padding: 20 },
+
     warningCard: { gap: 6, borderRadius: 8, backgroundColor: palette.dangerBg, padding: 12 },
     warningTitle: { color: palette.danger, fontSize: 13, fontWeight: '800', textTransform: 'uppercase', textAlign: 'center' },
     warningText: { color: palette.danger, fontSize: 13, lineHeight: 19, fontWeight: '700', textAlign: 'center' },
@@ -542,3 +567,4 @@ function createStyles(palette: ReturnType<typeof getPalette>) {
     disabledButton: { opacity: 0.55 },
   });
 }
+

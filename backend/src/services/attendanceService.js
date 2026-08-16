@@ -124,7 +124,7 @@ const AttendanceService = {
         e.location,
         e.status AS event_status,
         ep.status AS participant_status,
-        pt.type_name AS participant_type,
+        COALESCE(i.attendee_type, pt.type_name) AS participant_type,
         ${loginUsernameSql} AS username,
         COALESCE(s.full_name, g.guest_name, ep.user_id) AS full_name,
         COALESCE(s.email, g.email) AS email,

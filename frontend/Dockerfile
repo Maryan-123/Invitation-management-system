@@ -18,7 +18,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY package*.json ./
 COPY . .
 
-RUN npm run build
+RUN node --version && npm --version && node ./node_modules/vite/bin/vite.js build
 
 FROM nginx:1.27-alpine AS runtime
 

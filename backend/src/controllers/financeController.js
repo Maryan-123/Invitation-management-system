@@ -35,6 +35,8 @@ const FinanceController = {
           s.phone,
           COALESCE(ss.has_finance_issue, FALSE) AS has_finance_issue,
           COALESCE(ss.has_exam_issue, FALSE) AS has_exam_issue,
+          'finance_issue' AS clearance_status,
+          'Finance issue' AS clearance_label,
           ep.status AS participant_status,
           ep.reason AS participant_reason
         FROM event_participants ep

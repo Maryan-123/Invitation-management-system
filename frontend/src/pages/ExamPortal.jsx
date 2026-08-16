@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { examService } from '../services/api';
 import { 
-  Search, LogOut, CheckCircle, AlertCircle, RefreshCw, BookOpen, Landmark
+  Search, LogOut, CheckCircle, AlertCircle, RefreshCw, BookOpen, CalendarDays, MapPin, Users
 } from 'lucide-react';
 import PortalLayout from '../components/PortalLayout';
 import { normalizeRole } from '../utils/roleUtils';
@@ -67,7 +67,7 @@ const ExamPortal = () => {
       setLoadingGraduates(true);
       setErrorMsg('');
       const data = await examService.getGraduates(eventId);
-      setGraduates(data || []);
+      setGraduates((data || []).filter(g => g.has_exam_issue === true || g.has_exam_issue === 'true'));
     } catch (err) {
       setErrorMsg(getDisplayError(err, 'Failed to load graduates list from the backend.'));
     } finally {
@@ -125,13 +125,13 @@ const ExamPortal = () => {
 
   return (
     <PortalLayout>
-      <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+        <div className="px-4 sm:px-6 min-h-16 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <img src="/logo.png" alt="University Logo" className="h-10 w-10 object-contain shrink-0" />
-            <div>
-              <h1 className="text-base font-bold text-zinc-950 dark:text-white">Exam Clearance</h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Review and clear academic holds</p>
+            <img src="/logo.png" alt="University Logo" className="h-12 w-12 object-contain shrink-0" />
+            <div className="min-w-0">
+              <h1 className="text-lg font-black text-zinc-950 dark:text-white">Exam Clearance</h1>
+              <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Exam issue records only</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -162,7 +162,18 @@ const ExamPortal = () => {
           </div>
         )}
 
-        <section className="rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="border-b border-zinc-200 bg-zinc-950 px-4 py-4 text-white dark:border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-widest text-sky-300">Exam Portal</p>
+                <h2 className="mt-1 text-xl font-black">Graduates with exam issues</h2>
+              </div>
+              <div className="rounded-md bg-white/10 px-3 py-2 text-sm font-bold">
+                {filteredGraduates.length} pending
+              </div>
+            </div>
+          </div>
           <div className="grid gap-3 p-4 lg:grid-cols-[minmax(240px,360px)_1fr_auto] lg:items-end">
             <div>
               <label className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-300">Event</label>
@@ -210,10 +221,10 @@ const ExamPortal = () => {
           </div>
 
           {selectedEvent && (
-            <div className="border-t border-zinc-200 px-4 py-2 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400 flex flex-wrap gap-x-5 gap-y-1">
-              <span><strong className="text-zinc-900 dark:text-zinc-200">Date:</strong> {new Date(selectedEvent.event_date).toLocaleString()}</span>
-              <span><strong className="text-zinc-900 dark:text-zinc-200">Location:</strong> {selectedEvent.location}</span>
-              <span><strong className="text-zinc-900 dark:text-zinc-200">Capacity:</strong> {selectedEvent.max_capacity || 'N/A'}</span>
+            <div className="border-t border-zinc-200 px-4 py-3 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400 grid gap-2 sm:grid-cols-3">
+              <span className="flex items-center gap-2"><CalendarDays size={14} className="text-sky-600" /> {new Date(selectedEvent.event_date).toLocaleString()}</span>
+              <span className="flex items-center gap-2"><MapPin size={14} className="text-sky-600" /> {selectedEvent.location}</span>
+              <span className="flex items-center gap-2"><Users size={14} className="text-sky-600" /> Capacity: {selectedEvent.max_capacity || 'N/A'}</span>
             </div>
           )}
         </section>
@@ -240,7 +251,6 @@ const ExamPortal = () => {
             </div>
           ) : (
             filteredGraduates.map((grad) => {
-              const hasFinanceHold = grad.has_finance_issue;
               const isClearing = actionLoading === grad.student_id;
 
               return (
@@ -256,17 +266,8 @@ const ExamPortal = () => {
                   <span className="text-zinc-600 dark:text-zinc-300">{grad.phone || 'N/A'}</span>
                   <span className="flex flex-wrap gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
-                      <BookOpen size={12} /> Exam hold
+                      <BookOpen size={12} /> {grad.clearance_label || 'Exam issue'}
                     </span>
-                    {hasFinanceHold ? (
-                      <span className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-300">
-                        <Landmark size={12} /> Finance hold
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold bg-green-50 text-green-700 dark:bg-green-950/30 dark:text-green-300">
-                        <CheckCircle size={12} /> No other hold
-                      </span>
-                    )}
                   </span>
                   <button
                     onClick={() => handleClearIssue(grad.student_id)}

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, LockKeyhole, User } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../services/api';
 import { getRoleRedirectPath, normalizeRole } from '../utils/roleUtils';
 
@@ -10,7 +11,6 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Redirect already-logged-in users away from the login page
   useEffect(() => {
     const token = localStorage.getItem('token');
     const storedUser = localStorage.getItem('user');
@@ -33,146 +33,118 @@ const LoginPage = () => {
 
     try {
       const data = await authService.login(username, password);
-      console.info('[AUTH] Login succeeded', {
-        role: data.user?.role || data.role,
-        redirectPath: data.redirect_path
-      });
       localStorage.setItem('token', data.token);
-      const user = {
+      const userData = {
         ...data.user,
-        role: normalizeRole(data.user?.role || data.role)
+        role: normalizeRole(data.user?.role || data.role),
       };
-      localStorage.setItem('user', JSON.stringify(user));
-
-      navigate(data.redirect_path || getRoleRedirectPath(user.role), { replace: true });
+      localStorage.setItem('user', JSON.stringify(userData));
+      navigate(data.redirect_path || getRoleRedirectPath(userData.role), { replace: true });
     } catch (err) {
-      console.error('[AUTH] Login failed in page handler', err);
-      const errorMessage =
+      setError(
         err.response?.data?.message ||
         err.response?.data?.error ||
         err.message ||
-        err.error ||
-        (typeof err === 'string' ? err : 'Login failed. Please check your username and password.');
-      setError(errorMessage);
+        'Login failed. Please check your username and password.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-white dark:bg-zinc-950 font-sans selection:bg-primary/20 transition-colors duration-500">
-      
-      {/* Branding Panel (Left Side - Desktop Only) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-primary relative items-center justify-center overflow-hidden">
-        {/* Subtle Geometric Pattern Overlay */}
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
-        
-        {/* Abstract Decorative Elements */}
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-white/5 blur-3xl"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-secondary/10 blur-3xl"></div>
+    <div className="min-h-screen bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-white">
+      <div className="mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[0.95fr_1.05fr]">
+        <section className="hidden border-r border-zinc-200 bg-white p-10 dark:border-zinc-800 dark:bg-zinc-900 lg:flex lg:flex-col">
+          <Link to="/" className="flex items-center gap-3">
+            <img src="/logo.png" alt="University Logo" className="h-14 w-14 object-contain" />
+            <div>
+              <p className="text-base font-black">Graduation System</p>
+              <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Secure staff access</p>
+            </div>
+          </Link>
 
-        {/* Empty Branding Panel with just the pattern */}
-      </div>
-
-      {/* Form Panel (Right Side) */}
-      <div className="w-full lg:w-1/2 min-h-screen flex items-center justify-center p-8 sm:p-12 lg:p-24 relative z-10">
-        
-        {/* Mobile-only background accent */}
-        <div className="absolute top-0 inset-x-0 h-64 bg-gradient-to-b from-primary/5 to-transparent lg:hidden pointer-events-none"></div>
-
-        <div className="w-full max-w-md relative z-10">
-          
-          {/* Form Header */}
-          <div className="mb-12">
-            <Link to="/" className="inline-block mb-10 group">
-              <img src="/logo.png" alt="University Logo" className="h-14 w-auto transform group-hover:scale-105 transition-transform duration-300" />
-            </Link>
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-white mb-2">Welcome back</h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">Please enter your credentials to continue.</p>
+          <div className="my-auto">
+            <p className="text-xs font-black uppercase tracking-widest text-secondary">Operations Login</p>
+            <h1 className="mt-3 max-w-md text-4xl font-black leading-tight">
+              Route each staff member to the right portal.
+            </h1>
+            <div className="mt-8 grid gap-3">
+              {['Admin dashboard', 'Finance clearance', 'Exam clearance', 'Gate attendance'].map((item) => (
+                <div key={item} className="rounded-md border border-zinc-200 px-4 py-3 text-sm font-bold dark:border-zinc-800">
+                  {item}
+                </div>
+              ))}
+            </div>
           </div>
+        </section>
 
-          {/* Form Area */}
-          <form onSubmit={handleLogin} className="space-y-6">
-            
-            {/* Error Message */}
-            {error && (
-              <div className="p-4 bg-red-50 dark:bg-red-500/10 border-l-4 border-red-500 rounded-r text-red-700 dark:text-red-400 text-sm font-medium animate-in slide-in-from-top-2 flex items-start gap-3">
-                <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{error}</span>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wide">
-                Username
-              </label>
-              <div className="relative group">
-                <input
-                  type="text"
-                  className="w-full px-4 py-3.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors shadow-sm"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Enter your username"
-                  required
-                />
+        <main className="flex items-center justify-center px-4 py-10 sm:px-6 lg:px-12">
+          <div className="w-full max-w-md">
+            <Link to="/" className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-zinc-500 hover:text-primary dark:text-zinc-400">
+              <ArrowLeft size={17} /> Back to home
+            </Link>
+            <div className="mb-8 flex items-center gap-3 lg:hidden">
+              <img src="/logo.png" alt="University Logo" className="h-14 w-14 object-contain" />
+              <div>
+                <p className="text-base font-black">Graduation System</p>
+                <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Secure staff access</p>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wide">
-                  Password
+            <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-8">
+              <h2 className="text-2xl font-black">Sign in</h2>
+              <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Use your assigned staff credentials.</p>
+
+              {error && (
+                <div className="mt-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleLogin} className="mt-6 grid gap-4">
+                <label className="grid gap-2">
+                  <span className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300">Username</span>
+                  <span className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={17} />
+                    <input
+                      type="text"
+                      className="h-12 w-full rounded-md border border-zinc-300 bg-white pl-10 pr-3 text-sm font-medium outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="Enter username"
+                      required
+                    />
+                  </span>
                 </label>
-                {/* Optional Forgot Password link could go here */}
-              </div>
-              <div className="relative group">
-                <input
-                  type="password"
-                  className="w-full px-4 py-3.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors shadow-sm"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  required
-                />
-              </div>
-            </div>
 
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-lg shadow-lg shadow-primary/20 active:scale-[0.98] transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center py-4"
-              >
-                {loading ? (
-                  <div className="flex items-center space-x-3">
-                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <span>Authenticating...</span>
-                  </div>
-                ) : (
-                  'Sign In'
-                )}
-              </button>
-            </div>
-          </form>
+                <label className="grid gap-2">
+                  <span className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300">Password</span>
+                  <span className="relative">
+                    <LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={17} />
+                    <input
+                      type="password"
+                      className="h-12 w-full rounded-md border border-zinc-300 bg-white pl-10 pr-3 text-sm font-medium outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter password"
+                      required
+                    />
+                  </span>
+                </label>
 
-          {/* Form Footer */}
-          <div className="mt-12 pt-8 border-t border-zinc-200 dark:border-zinc-800 text-center">
-            <Link to="/" className="inline-flex items-center space-x-2 text-sm text-zinc-500 hover:text-primary transition-colors font-medium">
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              <span>Return to landing page</span>
-            </Link>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="mt-2 h-12 rounded-md bg-primary text-sm font-black text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {loading ? 'Signing in...' : 'Sign In'}
+                </button>
+              </form>
+            </div>
           </div>
-
-        </div>
+        </main>
       </div>
-
     </div>
   );
 };

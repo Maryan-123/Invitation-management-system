@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -15,6 +16,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Brand } from '@/constants/theme';
 
 type LoginResponse = {
   message?: string;
@@ -136,7 +139,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <LinearGradient colors={['#f7fbff', '#edf5ff', '#ffffff']} style={styles.screen}>
+    <LinearGradient colors={['#f4f7fb', '#ffffff', '#eef8f1']} style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -154,8 +157,9 @@ export default function LoginScreen() {
               </Pressable>
 
               <View style={styles.header}>
-                <Text style={styles.title}>Login</Text>
-                <Text style={styles.subtitle}>Sign in to continue</Text>
+                <Image source={require('@/assets/logo.png')} style={styles.logo} resizeMode="contain" />
+                <Text style={styles.title}>Staff Login</Text>
+                <Text style={styles.subtitle}>Sign in to continue to your assigned graduation portal.</Text>
               </View>
 
               <View style={styles.card}>
@@ -166,7 +170,7 @@ export default function LoginScreen() {
                     autoCorrect={false}
                     editable={!isLoading}
                     onChangeText={setUsername}
-                    placeholder="Student ID or email"
+                    placeholder="Username or email"
                     placeholderTextColor="#8a99ad"
                     returnKeyType="next"
                     style={styles.input}
@@ -202,7 +206,7 @@ export default function LoginScreen() {
                   {isLoading ? (
                     <ActivityIndicator color="#ffffff" />
                   ) : (
-                    <Text style={styles.loginButtonText}>Login</Text>
+                    <Text style={styles.loginButtonText}>Sign In</Text>
                   )}
                 </Pressable>
               </View>
@@ -242,7 +246,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   backButtonText: {
-    color: '#315b91',
+    color: Brand.primary,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -250,14 +254,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 24,
   },
+  logo: {
+    width: 78,
+    height: 78,
+    marginBottom: 14,
+  },
   title: {
-    color: '#0f172a',
+    color: Brand.primary,
     fontSize: 34,
     fontWeight: '800',
     letterSpacing: 0,
   },
   subtitle: {
-    color: '#64748b',
+    color: Brand.muted,
     fontSize: 16,
     lineHeight: 22,
     marginTop: 8,
@@ -270,7 +279,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderWidth: 1,
     borderColor: '#dfe8f4',
-    borderRadius: 22,
+    borderRadius: 8,
     backgroundColor: '#ffffff',
     gap: 18,
     padding: 20,
@@ -284,7 +293,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   label: {
-    color: '#24364d',
+    color: Brand.ink,
     fontSize: 14,
     fontWeight: '800',
   },
@@ -292,9 +301,9 @@ const styles = StyleSheet.create({
     minHeight: 56,
     borderWidth: 1,
     borderColor: '#dbe5f1',
-    borderRadius: 16,
+    borderRadius: 8,
     backgroundColor: '#ffffff',
-    color: '#0f172a',
+    color: Brand.ink,
     fontSize: 16,
     paddingHorizontal: 16,
   },
@@ -304,7 +313,7 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     borderWidth: 1,
     borderColor: '#fecdd3',
-    borderRadius: 14,
+    borderRadius: 8,
     backgroundColor: '#fff1f2',
     color: '#be123c',
     fontSize: 14,
@@ -319,8 +328,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 56,
-    borderRadius: 18,
-    backgroundColor: '#1f6feb',
+    borderRadius: 8,
+    backgroundColor: Brand.primary,
     marginTop: 4,
   },
   loginButtonPressed: {

@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Brand } from '@/constants/theme';
 import {
   asRecord,
   eventIdOf,
@@ -44,6 +45,14 @@ const roleLabels: Record<PortalKind, string> = {
   guest: 'Guest',
   vip: 'VIP Guest',
 };
+
+const invitationPaymentAmount = '0.01';
+const invitationPaymentCurrency = 'USD';
+const evcPlusCountryCode = '252';
+
+function onlyDigits(value: string) {
+  return String(value || '').replace(/\D/g, '');
+}
 
 function formatDate(value: unknown) {
   if (!value) return 'Date not set';
@@ -88,9 +97,11 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [requestOpen, setRequestOpen] = useState(false);
+  const [receiverType, setReceiverType] = useState('Family');
   const [receiverName, setReceiverName] = useState('');
   const [relationship, setRelationship] = useState('');
   const [payerAccountNo, setPayerAccountNo] = useState('');
+  const [acceptedPayment, setAcceptedPayment] = useState(false);
   const [requestMessage, setRequestMessage] = useState('');
   const selectedEventIdRef = useRef('');
 
@@ -100,14 +111,14 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
   );
 
   const profileInvitation = selectedInvitation || invitations[0] || null;
-  const qrImage = getQrImage(selectedInvitation);
   const participantStatus = participantStatusOf(selectedInvitation) || participantStatusOf(selectedEvent) || 'eligible';
   const isEligible = participantStatus === 'eligible';
   const statusReason = statusReasonOf(selectedInvitation) || statusReasonOf(selectedEvent);
   const hasEvents = events.length > 0;
 
   const relatedInvitations = useMemo(() => {
-    const raw = asRecord(selectedInvitation).related_invitations || asRecord(selectedInvitation).data?.related_invitations;
+    const selectedRecord = asRecord(selectedInvitation);
+    const raw = selectedRecord.related_invitations || asRecord(selectedRecord.data).related_invitations;
     if (Array.isArray(raw) && raw.length > 0) return raw as PortalInvitation[];
     const filtered = invitations.filter((item) => String(item.event_id) === String(selectedEventId));
     if (filtered.length > 0) return filtered;
@@ -168,30 +179,41 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
   }, []);
 
   const submitRequest = useCallback(async () => {
-    if (!selectedEventId || !receiverName.trim() || !relationship.trim() || !payerAccountNo.trim()) {
-      setRequestMessage('Complete all fields including your EVC Plus phone number.');
+    const evcPlusNumber = onlyDigits(payerAccountNo).slice(0, 9);
+    if (!/^\d{9}$/.test(evcPlusNumber)) {
+      setRequestMessage('EVC Plus number must be exactly 9 digits.');
+      return;
+    }
+    if (!acceptedPayment) {
+      setRequestMessage('Accept the payment before submitting this request.');
+      return;
+    }
+    if (!selectedEventId || !receiverName.trim() || !relationship.trim()) {
+      setRequestMessage('Complete receiver name and relationship before submitting.');
       return;
     }
     setRequestMessage('');
     try {
       await requestMoreInvitation({
         event_id: selectedEventId,
-        receiver_type: 'Guest',
+        receiver_type: receiverType.trim() || 'Family',
         receiver_name: receiverName.trim(),
         relationship: relationship.trim(),
         accept_payment: true,
-        payer_account_no: payerAccountNo.trim(),
+        payer_account_no: evcPlusNumber,
       });
+      setReceiverType('Family');
       setReceiverName('');
       setRelationship('');
       setPayerAccountNo('');
+      setAcceptedPayment(false);
       setRequestOpen(false);
-      setRequestMessage('Payment processed. Your request is waiting for admin approval.');
+      setRequestMessage('Payment received. Your request is waiting for admin approval. After admin accepts, the extra QR invitation will appear here.');
     } catch (requestError) {
       const errMsg = typeof requestError === 'string' ? requestError : ((requestError as any)?.error || (requestError as any)?.message || 'Unable to submit request.');
       setRequestMessage(errMsg);
     }
-  }, [receiverName, relationship, payerAccountNo, selectedEventId]);
+  }, [acceptedPayment, payerAccountNo, receiverName, receiverType, relationship, selectedEventId]);
 
   if (isLoading) {
     return (
@@ -211,7 +233,7 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={accent} />}>
         <View style={styles.header}>
           <View style={styles.headerIcon}>
-            <MaterialCommunityIcons name={icon} size={28} color="#ffffff" />
+            <Image source={require('@/assets/logo.png')} style={styles.logoImage} resizeMode="contain" />
           </View>
           <View style={styles.headerText}>
             <Text style={styles.eyebrow}>{roleLabels[kind]}</Text>
@@ -273,7 +295,7 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                 {!isEligible ? <Detail label="Reason" value={statusReason || 'Not specified'} styles={styles} /> : null}
                 {/* <Detail label="Seat" value={valueText(selectedInvitation?.seat_number || selectedInvitation?.seat_group, 'Not assigned')} styles={styles} /> */}
                 {(selectedInvitation?.seat_number || selectedInvitation?.seat_group) ? (
-                  <Detail label="Seat" value={selectedInvitation.seat_number || selectedInvitation.seat_group} styles={styles} />
+                  <Detail label="Seat" value={valueText(selectedInvitation.seat_number || selectedInvitation.seat_group)} styles={styles} />
                 ) : null}
               </View>
               {!isEligible ? (
@@ -302,7 +324,7 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
                           <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' }}>{itemRole}</Text>
                         </View>
                         {/* <Text style={styles.muted}>Seat: {itemSeat}</Text> */}
-                        {hasSeat ? <Text style={styles.muted}>Seat: {inv.seat_number || inv.seat_group}</Text> : null}
+                        {hasSeat ? <Text style={styles.muted}>Seat: {valueText(inv.seat_number || inv.seat_group)}</Text> : null}
                         <View style={styles.qrPanel}>
                           {itemQr ? (
                             <Image source={{ uri: itemQr }} style={styles.qrImage} resizeMode="contain" />
@@ -352,9 +374,22 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
       <Modal visible={requestOpen} transparent animationType="fade" onRequestClose={() => setRequestOpen(false)}>
         <View style={styles.modalShade}>
           <View style={styles.modalCard}>
-            <Text style={styles.cardTitle}>Request Invitation</Text>
-            <Text style={styles.muted}>Additional invitation fee: $0.01 USD via EVC Plus</Text>
+            <Text style={styles.cardTitle}>Request More Invitation</Text>
+            <Text style={styles.muted}>Additional invitation fee: {invitationPaymentAmount} {invitationPaymentCurrency} via EVC Plus</Text>
             {requestMessage ? <Text style={styles.error}>{requestMessage}</Text> : null}
+            <View style={styles.paymentNotice}>
+              <MaterialCommunityIcons name="cellphone-check" size={22} color={palette.accent} />
+              <Text style={styles.paymentNoticeText}>
+                Enter your 9 digit local number. The system will send the payment request to {evcPlusCountryCode} + your number, then admin approval is required.
+              </Text>
+            </View>
+            <TextInput
+              placeholder="Receiver type (Family, Friend, Other)"
+              placeholderTextColor={palette.muted}
+              style={styles.input}
+              value={receiverType}
+              onChangeText={setReceiverType}
+            />
             <TextInput
               placeholder="Guest full name"
               placeholderTextColor={palette.muted}
@@ -373,16 +408,28 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
               placeholder="EVC Plus Phone Number (e.g. 618827482)"
               placeholderTextColor={palette.muted}
               keyboardType="phone-pad"
+              maxLength={9}
               style={styles.input}
               value={payerAccountNo}
-              onChangeText={setPayerAccountNo}
+              onChangeText={(value) => setPayerAccountNo(onlyDigits(value).slice(0, 9))}
             />
+            <Text style={styles.muted}>
+              EVC Plus account used for payment: {payerAccountNo.length === 9 ? `${evcPlusCountryCode}${payerAccountNo}` : 'Enter 9 digits'}
+            </Text>
+            <Pressable style={styles.acceptRow} onPress={() => setAcceptedPayment((current) => !current)}>
+              <View style={[styles.checkbox, acceptedPayment && styles.checkboxChecked]}>
+                {acceptedPayment ? <Ionicons name="checkmark" size={16} color="#ffffff" /> : null}
+              </View>
+              <Text style={styles.acceptText}>
+                I accept the payment and want to generate this additional invitation after successful payment.
+              </Text>
+            </Pressable>
             <View style={styles.modalActions}>
               <Pressable style={styles.secondaryButton} onPress={() => setRequestOpen(false)}>
                 <Text style={styles.secondaryButtonText}>Cancel</Text>
               </Pressable>
-              <Pressable style={styles.primaryButtonSmall} onPress={submitRequest}>
-                <Text style={styles.primaryButtonText}>Pay $0.01 & Submit</Text>
+              <Pressable style={[styles.primaryButtonSmall, !acceptedPayment && styles.disabledButton]} onPress={submitRequest}>
+                <Text style={styles.primaryButtonText}>Pay and Generate</Text>
               </Pressable>
             </View>
           </View>
@@ -412,12 +459,12 @@ function Detail({ label, value, styles }: { label: string; value: string; styles
 
 function getPalette(dark: boolean, accent: string) {
   return {
-    accent,
-    screen: dark ? '#0f1720' : '#f4f7fb',
-    card: dark ? '#17212f' : '#ffffff',
-    cardAlt: dark ? '#1f2b3d' : '#eef5ff',
+    accent: accent || Brand.primary,
+    screen: dark ? '#0f1720' : Brand.canvas,
+    card: dark ? '#17212f' : Brand.surface,
+    cardAlt: dark ? '#1f2b3d' : '#eef8f1',
     text: dark ? '#f8fafc' : '#0f172a',
-    muted: dark ? '#a6b3c4' : '#64748b',
+    muted: dark ? '#a6b3c4' : Brand.muted,
     border: dark ? '#2d3a4f' : '#d8e2ef',
     dangerBg: dark ? '#3f1d25' : '#fff1f2',
     danger: dark ? '#fda4af' : '#be123c',
@@ -430,11 +477,12 @@ function createStyles(palette: ReturnType<typeof getPalette>) {
     content: { gap: 16, padding: 18, paddingBottom: 32 },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
     header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    headerIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: palette.accent, alignItems: 'center', justifyContent: 'center' },
+    headerIcon: { width: 56, height: 56, borderRadius: 8, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.border },
+    logoImage: { width: 46, height: 46 },
     headerText: { flex: 1 },
     eyebrow: { color: palette.muted, fontSize: 13, fontWeight: '800' },
     title: { color: palette.text, fontSize: 28, fontWeight: '800' },
-    iconButton: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, borderColor: palette.border, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card },
+    iconButton: { width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: palette.border, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card },
     profileCard: { gap: 8, padding: 16, borderRadius: 8, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.card },
     cardLabel: { color: palette.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
     profileName: { color: palette.text, fontSize: 24, fontWeight: '800' },
@@ -479,5 +527,12 @@ function createStyles(palette: ReturnType<typeof getPalette>) {
     modalCard: { width: '100%', maxWidth: 420, gap: 12, borderRadius: 8, backgroundColor: palette.card, padding: 16 },
     input: { minHeight: 52, borderRadius: 8, borderWidth: 1, borderColor: palette.border, color: palette.text, paddingHorizontal: 14, backgroundColor: palette.screen },
     modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
+    paymentNotice: { flexDirection: 'row', gap: 10, borderRadius: 8, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.cardAlt, padding: 12 },
+    paymentNoticeText: { flex: 1, color: palette.text, fontSize: 13, lineHeight: 19, fontWeight: '700' },
+    acceptRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, borderRadius: 8, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.screen, padding: 12 },
+    checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: palette.border, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card },
+    checkboxChecked: { borderColor: palette.accent, backgroundColor: palette.accent },
+    acceptText: { flex: 1, color: palette.text, fontSize: 13, lineHeight: 19, fontWeight: '700' },
+    disabledButton: { opacity: 0.55 },
   });
 }

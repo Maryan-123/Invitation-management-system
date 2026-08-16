@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Brand } from '@/constants/theme';
 
 type PortalPlaceholderProps = {
   title: string;
@@ -11,6 +13,7 @@ export function PortalPlaceholder({ title, description }: PortalPlaceholderProps
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
+        <Image source={require('@/assets/logo.png')} style={styles.logo} resizeMode="contain" />
         <View style={styles.badge}>
           <Text style={styles.badgeText}>Signed in</Text>
         </View>
@@ -27,7 +30,7 @@ export function PortalPlaceholder({ title, description }: PortalPlaceholderProps
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#f7fbff',
+    backgroundColor: Brand.canvas,
   },
   container: {
     flex: 1,
@@ -35,26 +38,31 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 28,
   },
+  logo: {
+    width: 76,
+    height: 76,
+    marginBottom: 18,
+  },
   badge: {
-    borderRadius: 999,
-    backgroundColor: '#dcfce7',
+    borderRadius: 8,
+    backgroundColor: '#EAF8EE',
     paddingHorizontal: 14,
     paddingVertical: 7,
     marginBottom: 18,
   },
   badgeText: {
-    color: '#166534',
+    color: Brand.secondary,
     fontSize: 13,
     fontWeight: '800',
   },
   title: {
-    color: '#0f172a',
+    color: Brand.primary,
     fontSize: 30,
     fontWeight: '800',
     textAlign: 'center',
   },
   description: {
-    color: '#64748b',
+    color: Brand.muted,
     fontSize: 15,
     lineHeight: 23,
     marginTop: 12,
@@ -65,8 +73,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 52,
-    borderRadius: 16,
-    backgroundColor: '#1f6feb',
+    borderRadius: 8,
+    backgroundColor: Brand.primary,
     marginTop: 34,
     paddingHorizontal: 22,
   },

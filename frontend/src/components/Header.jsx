@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const Header = () => {
@@ -7,176 +8,114 @@ const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
 
-  const toggleMenu = () => setIsOpen(!isOpen);
-
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains('dark'));
-    
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 12);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const toggleTheme = () => {
-    if (isDark) {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-      setIsDark(false);
-    } else {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-      setIsDark(true);
-    }
+    const next = !isDark;
+    document.documentElement.classList.toggle('dark', next);
+    localStorage.setItem('theme', next ? 'dark' : 'light');
+    setIsDark(next);
   };
 
   const navLinks = [
-    { name: 'About', href: '#about' },
+    { name: 'Overview', href: '#about' },
     { name: 'Features', href: '#features' },
-    { name: 'Contact', href: '#contact' },
+    { name: 'Support', href: '#contact' },
   ];
 
   const handleNavClick = (href) => {
     setIsOpen(false);
-    const element = document.querySelector(href);
-    if (element) element.scrollIntoView({ behavior: 'smooth' });
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
-      scrolled 
-        ? 'h-20 bg-white/95 dark:bg-primary/95 border-b border-slate-200 dark:border-slate-800 shadow-premium' 
-        : 'h-24 bg-transparent'
-    }`}>
-      <div className="max-w-7xl mx-auto h-full px-8 md:px-12 flex items-center justify-between">
-        {/* Brand */}
-        <div 
-          className="flex items-center space-x-3 cursor-pointer group" 
-          onClick={() => navigate('/')}
-        >
-          <img src="/logo.png" alt="University Logo" className="h-10 w-auto" />
-        </div>
-
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center space-x-10 lg:space-x-16">
-          <div className="flex items-center space-x-10 lg:space-x-14">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => handleNavClick(link.href)}
-                className="text-[10px] font-black text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white uppercase tracking-[0.25em] transition-all relative group py-2"
-              >
-                {link.name}
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-secondary transition-all duration-300 group-hover:w-full"></span>
-              </button>
-            ))}
+    <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors ${
+      scrolled
+        ? 'border-zinc-200 bg-white/95 dark:border-zinc-800 dark:bg-zinc-950/95'
+        : 'border-transparent bg-white/80 dark:bg-zinc-950/80'
+    } backdrop-blur`}>
+      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <button onClick={() => navigate('/')} className="flex items-center gap-3 text-left">
+          <img src="/logo.png" alt="University Logo" className="h-11 w-11 object-contain" />
+          <div className="hidden sm:block">
+            <p className="text-sm font-black text-zinc-950 dark:text-white">Graduation System</p>
+            <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Invitation management</p>
           </div>
+        </button>
 
-          <div className="flex items-center space-x-6 pl-10 border-l border-slate-100 dark:border-slate-800">
-            <button 
-              onClick={toggleTheme}
-              className="p-3 rounded-lg bg-white dark:bg-primary text-slate-500 hover:text-secondary dark:hover:text-secondary transition-colors border border-slate-200 dark:border-slate-700 active:scale-[0.98]"
-            >
-              {isDark ? (
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
-                </svg>
-              ) : (
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-              )}
-            </button>
-
+        <nav className="hidden items-center gap-1 md:flex">
+          {navLinks.map((link) => (
             <button
-              onClick={() => navigate('/login')}
-              className="px-8 py-3.5 bg-primary dark:bg-white text-white dark:text-primary rounded-lg text-[10px] font-black uppercase tracking-[0.18em] shadow-sm hover:bg-secondary hover:text-primary dark:hover:bg-secondary transition-colors active:scale-[0.99] border border-transparent"
+              key={link.name}
+              onClick={() => handleNavClick(link.href)}
+              className="rounded-md px-3 py-2 text-sm font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
             >
-              Login
+              {link.name}
             </button>
-          </div>
+          ))}
         </nav>
 
-        {/* Mobile Toggle */}
-        <div className="md:hidden flex items-center space-x-4">
-           <button 
-              onClick={toggleTheme}
-              className="p-3 rounded-lg bg-white dark:bg-primary border border-slate-200 dark:border-slate-700 text-slate-500"
-            >
-              {isDark ? (
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
-                </svg>
-              ) : (
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-              )}
-            </button>
-            <button
-              onClick={toggleMenu}
-              className="p-3 rounded-lg bg-primary text-white active:scale-[0.98] transition-all"
-            >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d={isOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16"} />
-              </svg>
-            </button>
+        <div className="hidden items-center gap-2 md:flex">
+          <button
+            onClick={toggleTheme}
+            className="grid h-10 w-10 place-items-center rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900"
+            title="Toggle theme"
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <button
+            onClick={() => navigate('/login')}
+            className="h-10 rounded-md bg-primary px-4 text-sm font-bold text-white hover:bg-primary/90"
+          >
+            Staff Login
+          </button>
         </div>
+
+        <button
+          onClick={() => setIsOpen(true)}
+          className="grid h-10 w-10 place-items-center rounded-md bg-primary text-white md:hidden"
+          title="Open menu"
+        >
+          <Menu size={20} />
+        </button>
       </div>
 
-      {/* Mobile Drawer */}
-      <div
-        className={`fixed inset-0 bg-slate-950/60 z-[60] transition-all duration-300 md:hidden ${
-          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={toggleMenu}
-      >
-        <div
-          className={`absolute top-0 right-0 h-full w-[85%] bg-white dark:bg-primary shadow-premium p-10 transform transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-            isOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="flex flex-col h-full">
-            <div className="flex justify-between items-center mb-16">
-              <div className="flex items-center">
-                <img src="/logo.png" alt="University Logo" className="h-10 w-auto" />
-              </div>
-              <button onClick={toggleMenu} className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+      {isOpen && (
+        <div className="fixed inset-0 z-[60] bg-zinc-950/60 md:hidden" onClick={() => setIsOpen(false)}>
+          <div className="ml-auto flex h-full w-[86%] max-w-sm flex-col bg-white p-5 dark:bg-zinc-950" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <img src="/logo.png" alt="University Logo" className="h-11 w-11 object-contain" />
+              <button className="grid h-10 w-10 place-items-center rounded-md border border-zinc-200 dark:border-zinc-800" onClick={() => setIsOpen(false)}>
+                <X size={20} />
               </button>
             </div>
-
-            <nav className="flex flex-col space-y-4">
+            <nav className="mt-8 grid gap-2">
               {navLinks.map((link) => (
                 <button
                   key={link.name}
                   onClick={() => handleNavClick(link.href)}
-                  className="w-full text-left p-5 rounded-lg bg-slate-50 dark:bg-slate-800/50 text-[11px] font-black uppercase tracking-[0.2em] text-primary dark:text-white transition-all active:scale-[0.98]"
+                  className="rounded-md bg-zinc-50 px-4 py-3 text-left text-sm font-bold text-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
                 >
                   {link.name}
                 </button>
               ))}
             </nav>
-
-            <div className="mt-auto">
-              <button
-                onClick={() => {
-                  setIsOpen(false);
-                  navigate('/login');
-                }}
-                className="w-full bg-primary dark:bg-white text-white dark:text-primary py-5 rounded-lg font-black text-[11px] uppercase tracking-[0.25em] shadow-sm active:scale-[0.99]"
-              >
-                Open Login
+            <div className="mt-auto grid gap-2">
+              <button onClick={toggleTheme} className="h-11 rounded-md border border-zinc-200 text-sm font-bold dark:border-zinc-800">
+                {isDark ? 'Light Mode' : 'Dark Mode'}
               </button>
-              <p className="mt-8 text-center text-[8px] font-black text-slate-400 uppercase tracking-[0.6em] italic opacity-50">Secure portal</p>
+              <button onClick={() => navigate('/login')} className="h-11 rounded-md bg-primary text-sm font-bold text-white">
+                Staff Login
+              </button>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </header>
   );
 };

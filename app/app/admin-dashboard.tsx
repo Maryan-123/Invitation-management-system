@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Animated,
   Dimensions,
+  Image,
   Modal,
   PanResponder,
   Platform,
@@ -21,6 +22,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Brand } from '@/constants/theme';
 
 type TabKey =
   | 'dashboard'
@@ -106,20 +109,20 @@ const participantTypes = [
 const themes: Record<ThemeMode, AppTheme> = {
   light: {
     mode: 'light',
-    primary: '#0f62fe',
-    primarySoft: '#dbeafe',
+    primary: Brand.primary,
+    primarySoft: '#E9EEFB',
     danger: '#be123c',
     dangerSoft: '#fff1f2',
-    success: '#166534',
-    successSoft: '#f0fdf4',
+    success: Brand.secondary,
+    successSoft: '#EAF8EE',
     warning: '#9a3412',
     warningSoft: '#fff7ed',
-    background: '#edf2f7',
-    surface: '#f8fafc',
-    elevated: '#f8fafc',
+    background: Brand.canvas,
+    surface: '#ffffff',
+    elevated: '#ffffff',
     border: '#cbd5e1',
-    text: '#0f172a',
-    muted: '#53657d',
+    text: Brand.ink,
+    muted: Brand.muted,
     subtle: '#7b8a9e',
     input: '#f1f5f9',
     overlay: 'rgba(15, 23, 42, 0.42)',
@@ -128,11 +131,11 @@ const themes: Record<ThemeMode, AppTheme> = {
   },
   dark: {
     mode: 'dark',
-    primary: '#93c5fd',
-    primarySoft: '#1e3a5f',
+    primary: '#9DB3F3',
+    primarySoft: '#1d2b52',
     danger: '#fb7185',
     dangerSoft: '#3a1720',
-    success: '#86efac',
+    success: '#6ED889',
     successSoft: '#12321f',
     warning: '#fdba74',
     warningSoft: '#3a2412',
@@ -490,14 +493,17 @@ function createStyles(theme: AppTheme) {
       height: 52,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 18,
-      backgroundColor: theme.primary,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 8,
+      backgroundColor: theme.white,
       shadowColor: theme.shadow,
       shadowOffset: { width: 0, height: 10 },
       shadowOpacity: theme.mode === 'dark' ? 0.18 : 0.12,
       shadowRadius: 16,
       elevation: 4,
     },
+    drawerLogoImage: { width: 42, height: 42 },
     drawerTitle: { color: theme.text, fontSize: 18, fontWeight: '800' },
     drawerSubtitle: { color: theme.muted, fontSize: 12, lineHeight: 17, marginTop: 3 },
     drawerItem: {
@@ -1537,7 +1543,7 @@ export default function AdminDashboardScreen() {
           <SummaryCard label="Total Invitations" value={summary.total_invitations} icon="ticket-confirmation-outline" styles={styles} theme={theme} />
           <SummaryCard label="Generated" value={summary.total_invitations_generated} icon="email-multiple-outline" styles={styles} theme={theme} />
           <SummaryCard label="Sent" value={summary.total_invitations_sent} icon="email-check-outline" styles={styles} theme={theme} />
-          <SummaryCard label="Not Sent" value={summary.total_invitations_not_sent} icon="email-clock-outline" styles={styles} theme={theme} />
+          <SummaryCard label="Not Sent" value={summary.total_invitations_not_sent} icon="email-outline" styles={styles} theme={theme} />
           <SummaryCard label="Attended" value={summary.total_attended} icon="account-check-outline" styles={styles} theme={theme} />
           <SummaryCard label="Graduates Attended" value={summary.total_graduates_attended} icon="school-outline" styles={styles} theme={theme} />
           <SummaryCard label="Guests Attended" value={summary.total_guests_attended} icon="account-heart-outline" styles={styles} theme={theme} />
@@ -1683,7 +1689,7 @@ export default function AdminDashboardScreen() {
           <View style={styles.drawerHeader}>
             <View style={styles.profileBlock}>
               <View style={styles.drawerLogo}>
-                <MaterialCommunityIcons name="shield-account-outline" size={24} color={theme.white} />
+                <Image source={require('@/assets/logo.png')} style={styles.drawerLogoImage} resizeMode="contain" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.drawerTitle}>Admin Portal</Text>

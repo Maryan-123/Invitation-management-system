@@ -5,7 +5,16 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
+export const Brand = {
+  primary: '#1B3A8C',
+  secondary: '#1FA84C',
+  ink: '#111827',
+  muted: '#64748B',
+  surface: '#FFFFFF',
+  canvas: '#F4F7FB',
+};
+
+const tintColorLight = Brand.primary;
 const tintColorDark = '#fff';
 
 export const Colors = {

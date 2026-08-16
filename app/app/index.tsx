@@ -1,34 +1,36 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Brand } from '@/constants/theme';
 
 export default function WelcomeScreen() {
   return (
-    <LinearGradient colors={['#f7fbff', '#edf7ff', '#ffffff']} style={styles.screen}>
+    <LinearGradient colors={['#f4f7fb', '#ffffff', '#eef8f1']} style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.content}>
           <View style={styles.header}>
             <View style={styles.logo}>
-              <MaterialCommunityIcons name="ticket-confirmation-outline" size={42} color="#ffffff" />
+              <Image source={require('@/assets/logo.png')} style={styles.logoImage} resizeMode="contain" />
             </View>
 
-            <Text style={styles.appName}>InviteTrack</Text>
-            <Text style={styles.subtitle}>Event Invitation & Attendance System</Text>
+            <Text style={styles.appName}>Graduation System</Text>
+            <Text style={styles.subtitle}>Invitation management, clearance, seating, and attendance.</Text>
           </View>
 
           <View style={styles.visualWrap}>
             <View style={styles.visualCard}>
               <View style={styles.ticketRow}>
                 <View style={styles.ticketIcon}>
-                  <MaterialCommunityIcons name="email-fast-outline" size={30} color="#0f62fe" />
+                  <MaterialCommunityIcons name="email-fast-outline" size={30} color={Brand.primary} />
                 </View>
                 <View style={styles.ticketLines}>
                   <View style={styles.lineLong} />
                   <View style={styles.lineShort} />
                 </View>
-                <MaterialCommunityIcons name="qrcode" size={48} color="#172033" />
+                <MaterialCommunityIcons name="qrcode" size={48} color={Brand.ink} />
               </View>
               <View style={styles.visualFooter}>
                 <View style={styles.avatarStack}>
@@ -37,7 +39,7 @@ export default function WelcomeScreen() {
                   <View style={[styles.avatar, styles.avatarCoral]} />
                 </View>
                 <View style={styles.statusPill}>
-                  <MaterialCommunityIcons name="check-decagram-outline" size={16} color="#166534" />
+                  <MaterialCommunityIcons name="check-decagram-outline" size={16} color={Brand.secondary} />
                   <Text style={styles.statusText}>Ready</Text>
                 </View>
               </View>
@@ -47,7 +49,7 @@ export default function WelcomeScreen() {
           <View style={styles.heroCopy}>
             <Text style={styles.welcomeTitle}>Welcome Back</Text>
             <Text style={styles.welcomeText}>
-              Manage guests, invitations, check-ins, and reports from one calm mobile workspace.
+              Open the right portal for admins, finance, exam, gate teams, graduates, guests, and VIP guests.
             </Text>
           </View>
 
@@ -88,23 +90,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 26,
-    backgroundColor: '#0f62fe',
+    backgroundColor: '#ffffff',
     marginBottom: 20,
-    shadowColor: '#0f62fe',
+    shadowColor: Brand.primary,
     shadowOffset: { width: 0, height: 16 },
     shadowOpacity: 0.22,
     shadowRadius: 26,
     elevation: 8,
   },
+  logoImage: {
+    width: 72,
+    height: 72,
+  },
   appName: {
-    color: '#0f172a',
+    color: Brand.primary,
     fontSize: 38,
     fontWeight: '800',
     letterSpacing: 0,
     textAlign: 'center',
   },
   subtitle: {
-    color: '#53657d',
+    color: Brand.muted,
     fontSize: 16,
     lineHeight: 23,
     marginTop: 10,
@@ -120,7 +126,7 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     borderWidth: 1,
     borderColor: '#dfe8f4',
-    borderRadius: 26,
+    borderRadius: 8,
     backgroundColor: '#ffffff',
     padding: 18,
     shadowColor: '#10233f',
@@ -134,8 +140,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    borderRadius: 22,
-    backgroundColor: '#f1f7ff',
+    borderRadius: 8,
+    backgroundColor: '#f4f7fb',
     padding: 16,
   },
   ticketIcon: {
@@ -144,7 +150,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 20,
-    backgroundColor: '#dbeafe',
+    backgroundColor: '#e9eefb',
   },
   ticketLines: {
     flex: 1,
@@ -160,7 +166,7 @@ const styles = StyleSheet.create({
     width: '58%',
     height: 12,
     borderRadius: 8,
-    backgroundColor: '#86efac',
+    backgroundColor: '#a7e5b8',
   },
   visualFooter: {
     marginTop: 14,
@@ -192,7 +198,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   statusText: {
-    color: '#166534',
+    color: Brand.secondary,
     fontWeight: '800',
   },
   heroCopy: {
@@ -200,13 +206,13 @@ const styles = StyleSheet.create({
     maxWidth: 340,
   },
   welcomeTitle: {
-    color: '#111827',
+    color: Brand.ink,
     fontSize: 30,
     fontWeight: '800',
     textAlign: 'center',
   },
   welcomeText: {
-    color: '#64748b',
+    color: Brand.muted,
     fontSize: 15,
     lineHeight: 23,
     marginTop: 12,
@@ -217,10 +223,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
     minHeight: 56,
-    borderRadius: 18,
-    backgroundColor: '#0f62fe',
+    borderRadius: 8,
+    backgroundColor: Brand.primary,
     paddingHorizontal: 22,
-    shadowColor: '#0f62fe',
+    shadowColor: Brand.primary,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.18,
     shadowRadius: 18,

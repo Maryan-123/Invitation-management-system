@@ -221,33 +221,12 @@ export default function QrScannerScreen() {
       if (!token) return;
 
       setIsScanned(true);
-      setIsLoading(true);
-      setError('');
-      setMessage('');
-      setValidated(null);
       setQrToken(token);
 
-      try {
-        const data = await adminRequest<ApiRecord>('/api/v1/attendance/scan/validate', {
-          method: 'POST',
-          body: {
-            event_id: eventId,
-            qr_token: token,
-          },
-        });
-        setValidated(data);
-        setMessage('QR code verified. Review the participant, then take attendance.');
-        setCameraActive(false);
-      } catch (scanError) {
-        const nextError = scanError instanceof Error ? scanError.message : 'Unable to validate QR code.';
-        setError(nextError);
-        setPopup({ type: 'error', text: nextError });
-        setIsScanned(false);
-      } finally {
-        setIsLoading(false);
-      }
+      // Auto take attendance
+      await confirmAttendance(token);
     },
-    [eventId, isLoading, isScanned],
+    [isLoading, isScanned, confirmAttendance],
   );
 
   const openScanner = async () => {

@@ -1,5 +1,6 @@
 import { saveAuthSession } from '@/services/auth-session';
 import { getApiUrl } from '@/services/admin-api';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -17,7 +18,21 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Brand } from '@/constants/theme';
+const JUST = {
+  blue: '#1B3A8C',
+  blueDark: '#0F2559',
+  green: '#00A651',
+  greenLight: '#E8F8EF',
+  gold: '#F5C518',
+  ink: '#0F172A',
+  muted: '#64748B',
+  white: '#FFFFFF',
+  surface: '#F8FAFC',
+  border: '#E2E8F0',
+  error: '#BE123C',
+  errorBg: '#FFF1F2',
+  errorBorder: '#FECDD3',
+};
 
 type LoginResponse = {
   message?: string;
@@ -65,6 +80,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [focusedField, setFocusedField] = useState<'username' | 'password' | null>(null);
 
   const handleLogin = async () => {
     const cleanUsername = username.trim();
@@ -139,7 +155,14 @@ export default function LoginScreen() {
   };
 
   return (
-    <LinearGradient colors={['#f4f7fb', '#ffffff', '#eef8f1']} style={styles.screen}>
+    <View style={styles.screen}>
+      <LinearGradient
+        colors={[JUST.blueDark, JUST.blue]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.headerGradient}
+      />
+
       <SafeAreaView style={styles.safeArea}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -148,44 +171,77 @@ export default function LoginScreen() {
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
-            <View style={styles.container}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.back()}
-                style={styles.backButton}>
-                <Text style={styles.backButtonText}>Back</Text>
-              </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.back()}
+              style={styles.backButton}>
+              <MaterialCommunityIcons name="arrow-left" size={20} color={JUST.white} />
+              <Text style={styles.backButtonText}>Back</Text>
+            </Pressable>
 
-              <View style={styles.header}>
-                <Image source={require('@/assets/logo.png')} style={styles.logo} resizeMode="contain" />
-                <Text style={styles.title}>Staff Login</Text>
-                <Text style={styles.subtitle}>Sign in to continue to your assigned graduation portal.</Text>
+            <View style={styles.header}>
+              <View style={styles.logoFrame}>
+                <Image
+                  source={require('@/assets/logo.png')}
+                  style={styles.logoImage}
+                  resizeMode="contain"
+                />
               </View>
+              <Text style={styles.headerTitle}>Sign In</Text>
+              <Text style={styles.headerSubtitle}>
+                Access your graduation portal with your assigned credentials.
+              </Text>
+            </View>
 
-              <View style={styles.card}>
-                <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Username</Text>
+            <View style={styles.card}>
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Username</Text>
+                <View
+                  style={[
+                    styles.inputWrap,
+                    focusedField === 'username' && styles.inputWrapFocused,
+                  ]}>
+                  <MaterialCommunityIcons
+                    name="account-outline"
+                    size={20}
+                    color={focusedField === 'username' ? JUST.green : JUST.muted}
+                  />
                   <TextInput
                     autoCapitalize="none"
                     autoCorrect={false}
                     editable={!isLoading}
+                    onBlur={() => setFocusedField(null)}
                     onChangeText={setUsername}
+                    onFocus={() => setFocusedField('username')}
                     placeholder="Username or email"
-                    placeholderTextColor="#8a99ad"
+                    placeholderTextColor="#94A3B8"
                     returnKeyType="next"
                     style={styles.input}
                     textContentType="username"
                     value={username}
                   />
                 </View>
+              </View>
 
-                <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Password</Text>
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Password</Text>
+                <View
+                  style={[
+                    styles.inputWrap,
+                    focusedField === 'password' && styles.inputWrapFocused,
+                  ]}>
+                  <MaterialCommunityIcons
+                    name="lock-outline"
+                    size={20}
+                    color={focusedField === 'password' ? JUST.green : JUST.muted}
+                  />
                   <TextInput
                     editable={!isLoading}
+                    onBlur={() => setFocusedField(null)}
                     onChangeText={setPassword}
+                    onFocus={() => setFocusedField('password')}
                     placeholder="Enter password"
-                    placeholderTextColor="#8a99ad"
+                    placeholderTextColor="#94A3B8"
                     returnKeyType="done"
                     secureTextEntry
                     style={styles.input}
@@ -194,35 +250,60 @@ export default function LoginScreen() {
                     onSubmitEditing={handleLogin}
                   />
                 </View>
-
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={isLoading}
-                  onPress={handleLogin}
-                  style={({ pressed }) => [
-                    styles.loginButton,
-                    (pressed || isLoading) && styles.loginButtonPressed,
-                  ]}>
-                  {isLoading ? (
-                    <ActivityIndicator color="#ffffff" />
-                  ) : (
-                    <Text style={styles.loginButtonText}>Sign In</Text>
-                  )}
-                </Pressable>
               </View>
 
-              {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+              {errorMessage ? (
+                <View style={styles.errorBanner}>
+                  <MaterialCommunityIcons name="alert-circle-outline" size={18} color={JUST.error} />
+                  <Text style={styles.errorText}>{errorMessage}</Text>
+                </View>
+              ) : null}
+
+              <Pressable
+                accessibilityRole="button"
+                disabled={isLoading}
+                onPress={handleLogin}
+                style={({ pressed }) => [
+                  styles.loginButton,
+                  (pressed || isLoading) && styles.loginButtonPressed,
+                ]}>
+                {isLoading ? (
+                  <ActivityIndicator color={JUST.white} />
+                ) : (
+                  <>
+                    <Text style={styles.loginButtonText}>Sign In</Text>
+                    <MaterialCommunityIcons name="login" size={20} color={JUST.white} />
+                  </>
+                )}
+              </Pressable>
+            </View>
+
+            <View style={styles.roleHint}>
+              <MaterialCommunityIcons name="information-outline" size={16} color={JUST.muted} />
+              <Text style={styles.roleHintText}>
+                Supports graduate, guest, VIP, admin, and attendance staff accounts.
+              </Text>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    backgroundColor: JUST.surface,
+  },
+  headerGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 280,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
   },
   safeArea: {
     flex: 1,
@@ -232,112 +313,157 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-  },
-  container: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 22,
-    paddingVertical: 24,
+    paddingHorizontal: 24,
+    paddingBottom: 32,
   },
   backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     alignSelf: 'flex-start',
-    marginBottom: 22,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
+    marginTop: 8,
+    marginBottom: 20,
+    paddingVertical: 8,
+    paddingRight: 8,
   },
   backButtonText: {
-    color: Brand.primary,
+    color: JUST.white,
     fontSize: 16,
     fontWeight: '700',
   },
   header: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 28,
   },
-  logo: {
-    width: 78,
-    height: 78,
-    marginBottom: 14,
+  logoFrame: {
+    width: '100%',
+    maxWidth: 280,
+    minHeight: 76,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 18,
+    backgroundColor: JUST.white,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 18,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 20,
+    elevation: 8,
   },
-  title: {
-    color: Brand.primary,
-    fontSize: 34,
+  logoImage: {
+    width: '100%',
+    height: 60,
+  },
+  headerTitle: {
+    color: JUST.white,
+    fontSize: 30,
     fontWeight: '800',
-    letterSpacing: 0,
   },
-  subtitle: {
-    color: Brand.muted,
-    fontSize: 16,
+  headerSubtitle: {
+    color: 'rgba(255,255,255,0.82)',
+    fontSize: 15,
     lineHeight: 22,
     marginTop: 8,
-    maxWidth: 320,
+    maxWidth: 300,
     textAlign: 'center',
   },
   card: {
     width: '100%',
     maxWidth: 420,
     alignSelf: 'center',
-    borderWidth: 1,
-    borderColor: '#dfe8f4',
-    borderRadius: 8,
-    backgroundColor: '#ffffff',
+    borderRadius: 24,
+    backgroundColor: JUST.white,
     gap: 18,
-    padding: 20,
-    shadowColor: '#10233f',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.08,
+    padding: 24,
+    shadowColor: JUST.blueDark,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.1,
     shadowRadius: 28,
-    elevation: 5,
+    elevation: 6,
   },
   inputGroup: {
     gap: 8,
   },
   label: {
-    color: Brand.ink,
+    color: JUST.ink,
     fontSize: 14,
     fontWeight: '800',
+  },
+  inputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 54,
+    borderWidth: 1.5,
+    borderColor: JUST.border,
+    borderRadius: 14,
+    backgroundColor: JUST.surface,
+    paddingHorizontal: 14,
+  },
+  inputWrapFocused: {
+    borderColor: JUST.green,
+    backgroundColor: JUST.white,
   },
   input: {
-    minHeight: 56,
-    borderWidth: 1,
-    borderColor: '#dbe5f1',
-    borderRadius: 8,
-    backgroundColor: '#ffffff',
-    color: Brand.ink,
+    flex: 1,
+    color: JUST.ink,
     fontSize: 16,
-    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: JUST.errorBorder,
+    borderRadius: 12,
+    backgroundColor: JUST.errorBg,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
   },
   errorText: {
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 420,
-    borderWidth: 1,
-    borderColor: '#fecdd3',
-    borderRadius: 8,
-    backgroundColor: '#fff1f2',
-    color: '#be123c',
+    flex: 1,
+    color: JUST.error,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     lineHeight: 20,
-    marginTop: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    textAlign: 'center',
   },
   loginButton: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
     minHeight: 56,
-    borderRadius: 8,
-    backgroundColor: Brand.primary,
+    borderRadius: 16,
+    backgroundColor: JUST.green,
     marginTop: 4,
+    shadowColor: JUST.green,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.24,
+    shadowRadius: 14,
+    elevation: 6,
   },
   loginButtonPressed: {
-    opacity: 0.82,
+    opacity: 0.88,
   },
   loginButtonText: {
-    color: '#ffffff',
+    color: JUST.white,
     fontSize: 17,
     fontWeight: '800',
+  },
+  roleHint: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginTop: 20,
+    paddingHorizontal: 8,
+  },
+  roleHintText: {
+    flex: 1,
+    color: JUST.muted,
+    fontSize: 13,
+    lineHeight: 18,
   },
 });

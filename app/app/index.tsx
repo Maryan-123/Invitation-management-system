@@ -4,241 +4,283 @@ import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Brand } from '@/constants/theme';
+const JUST = {
+  blue: '#1B3A8C',
+  blueDark: '#0F2559',
+  green: '#00A651',
+  greenLight: '#E8F8EF',
+  gold: '#F5C518',
+  ink: '#0F172A',
+  muted: '#64748B',
+  white: '#FFFFFF',
+  surface: '#F8FAFC',
+};
+
+const features = [
+  {
+    icon: 'email-fast-outline' as const,
+    title: 'Invitations',
+    description: 'Send and track graduation invites',
+    color: JUST.blue,
+    bg: '#EEF2FF',
+  },
+  {
+    icon: 'seat-outline' as const,
+    title: 'Seating',
+    description: 'Manage hall assignments',
+    color: JUST.green,
+    bg: JUST.greenLight,
+  },
+  {
+    icon: 'qrcode-scan' as const,
+    title: 'Attendance',
+    description: 'Scan QR codes at the gate',
+    color: JUST.gold,
+    bg: '#FFFBEB',
+  },
+];
 
 export default function WelcomeScreen() {
   return (
-    <LinearGradient colors={['#f4f7fb', '#ffffff', '#eef8f1']} style={styles.screen}>
+    <View style={styles.screen}>
+      <LinearGradient
+        colors={[JUST.blueDark, JUST.blue, '#1E4A9E']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.heroGradient}
+      />
+
+      <View style={styles.decorCircleLarge} />
+      <View style={styles.decorCircleSmall} />
+
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.content}>
-          <View style={styles.header}>
-            <View style={styles.logo}>
-              <Image source={require('@/assets/logo.png')} style={styles.logoImage} resizeMode="contain" />
+          <View style={styles.heroSection}>
+            <View style={styles.logoFrame}>
+              <Image
+                source={require('@/assets/logo.png')}
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
             </View>
 
-            <Text style={styles.appName}>Graduation System</Text>
-            <Text style={styles.subtitle}>Invitation management, clearance, seating, and attendance.</Text>
-          </View>
-
-          <View style={styles.visualWrap}>
-            <View style={styles.visualCard}>
-              <View style={styles.ticketRow}>
-                <View style={styles.ticketIcon}>
-                  <MaterialCommunityIcons name="email-fast-outline" size={30} color={Brand.primary} />
-                </View>
-                <View style={styles.ticketLines}>
-                  <View style={styles.lineLong} />
-                  <View style={styles.lineShort} />
-                </View>
-                <MaterialCommunityIcons name="qrcode" size={48} color={Brand.ink} />
-              </View>
-              <View style={styles.visualFooter}>
-                <View style={styles.avatarStack}>
-                  <View style={[styles.avatar, styles.avatarBlue]} />
-                  <View style={[styles.avatar, styles.avatarGreen]} />
-                  <View style={[styles.avatar, styles.avatarCoral]} />
-                </View>
-                <View style={styles.statusPill}>
-                  <MaterialCommunityIcons name="check-decagram-outline" size={16} color={Brand.secondary} />
-                  <Text style={styles.statusText}>Ready</Text>
-                </View>
-              </View>
+            <View style={styles.badge}>
+              <MaterialCommunityIcons name="school-outline" size={14} color={JUST.green} />
+              <Text style={styles.badgeText}>JUST Graduation Portal</Text>
             </View>
-          </View>
 
-          <View style={styles.heroCopy}>
-            <Text style={styles.welcomeTitle}>Welcome Back</Text>
-            <Text style={styles.welcomeText}>
-              Open the right portal for admins, finance, exam, gate teams, graduates, guests, and VIP guests.
+            <Text style={styles.heroTitle}>Invitation Management System</Text>
+            <Text style={styles.heroSubtitle}>
+              Streamline clearance, seating, invitations, and attendance for graduation ceremonies.
             </Text>
           </View>
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/login')}
-            style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
-            <Text style={styles.primaryButtonText}>Get Started</Text>
-          </Pressable>
+          <View style={styles.featuresSection}>
+            {features.map((feature) => (
+              <View key={feature.title} style={styles.featureRow}>
+                <View style={[styles.featureIcon, { backgroundColor: feature.bg }]}>
+                  <MaterialCommunityIcons name={feature.icon} size={22} color={feature.color} />
+                </View>
+                <View style={styles.featureCopy}>
+                  <Text style={styles.featureTitle}>{feature.title}</Text>
+                  <Text style={styles.featureDescription}>{feature.description}</Text>
+                </View>
+                <MaterialCommunityIcons name="chevron-right" size={20} color="#CBD5E1" />
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.footer}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/login')}
+              style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
+              <Text style={styles.primaryButtonText}>Sign In to Continue</Text>
+              <MaterialCommunityIcons name="arrow-right" size={20} color={JUST.white} />
+            </Pressable>
+
+            <Text style={styles.footerNote}>
+              For graduates, guests, VIP guests, staff, and administrators
+            </Text>
+          </View>
         </View>
       </SafeAreaView>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    backgroundColor: JUST.surface,
+  },
+  heroGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '52%',
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
+  },
+  decorCircleLarge: {
+    position: 'absolute',
+    top: -40,
+    right: -30,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  decorCircleSmall: {
+    position: 'absolute',
+    top: 120,
+    left: -20,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: 'rgba(0,166,81,0.15)',
   },
   safeArea: {
     flex: 1,
   },
   content: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 26,
-    paddingVertical: 34,
+    paddingHorizontal: 24,
+    paddingBottom: 28,
   },
-  header: {
+  heroSection: {
     alignItems: 'center',
+    paddingTop: 24,
+    paddingBottom: 28,
+  },
+  logoFrame: {
     width: '100%',
-    marginTop: 14,
-  },
-  logo: {
-    width: 88,
-    height: 88,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 26,
-    backgroundColor: '#ffffff',
-    marginBottom: 20,
-    shadowColor: Brand.primary,
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.22,
-    shadowRadius: 26,
-    elevation: 8,
-  },
-  logoImage: {
-    width: 72,
-    height: 72,
-  },
-  appName: {
-    color: Brand.primary,
-    fontSize: 38,
-    fontWeight: '800',
-    letterSpacing: 0,
-    textAlign: 'center',
-  },
-  subtitle: {
-    color: Brand.muted,
-    fontSize: 16,
-    lineHeight: 23,
-    marginTop: 10,
-    maxWidth: 330,
-    textAlign: 'center',
-  },
-  visualWrap: {
-    width: '100%',
-    alignItems: 'center',
-  },
-  visualCard: {
-    width: '100%',
-    maxWidth: 360,
-    borderWidth: 1,
-    borderColor: '#dfe8f4',
-    borderRadius: 8,
-    backgroundColor: '#ffffff',
-    padding: 18,
-    shadowColor: '#10233f',
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.09,
-    shadowRadius: 28,
-    elevation: 6,
-  },
-  ticketRow: {
-    minHeight: 132,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    borderRadius: 8,
-    backgroundColor: '#f4f7fb',
-    padding: 16,
-  },
-  ticketIcon: {
-    width: 58,
-    height: 58,
+    maxWidth: 320,
+    minHeight: 88,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 20,
-    backgroundColor: '#e9eefb',
+    backgroundColor: JUST.white,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    elevation: 10,
   },
-  ticketLines: {
-    flex: 1,
-    gap: 10,
+  logoImage: {
+    width: '100%',
+    height: 72,
   },
-  lineLong: {
-    width: '88%',
-    height: 12,
-    borderRadius: 8,
-    backgroundColor: '#cbd5e1',
-  },
-  lineShort: {
-    width: '58%',
-    height: 12,
-    borderRadius: 8,
-    backgroundColor: '#a7e5b8',
-  },
-  visualFooter: {
-    marginTop: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  avatarStack: {
-    flexDirection: 'row',
-  },
-  avatar: {
-    width: 34,
-    height: 34,
-    borderWidth: 3,
-    borderColor: '#ffffff',
-    borderRadius: 17,
-    marginRight: -8,
-  },
-  avatarBlue: { backgroundColor: '#93c5fd' },
-  avatarGreen: { backgroundColor: '#86efac' },
-  avatarCoral: { backgroundColor: '#fda4af' },
-  statusPill: {
-    minHeight: 34,
+  badge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderRadius: 17,
-    backgroundColor: '#f0fdf4',
-    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    marginBottom: 16,
   },
-  statusText: {
-    color: Brand.secondary,
+  badgeText: {
+    color: JUST.white,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+  heroTitle: {
+    color: JUST.white,
+    fontSize: 28,
     fontWeight: '800',
+    textAlign: 'center',
+    lineHeight: 34,
+    maxWidth: 320,
   },
-  heroCopy: {
-    alignItems: 'center',
+  heroSubtitle: {
+    color: 'rgba(255,255,255,0.82)',
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
+    marginTop: 10,
     maxWidth: 340,
   },
-  welcomeTitle: {
-    color: Brand.ink,
-    fontSize: 30,
-    fontWeight: '800',
-    textAlign: 'center',
+  featuresSection: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: 12,
+    paddingVertical: 8,
   },
-  welcomeText: {
-    color: Brand.muted,
-    fontSize: 15,
-    lineHeight: 23,
-    marginTop: 12,
-    textAlign: 'center',
+  featureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    borderRadius: 16,
+    backgroundColor: JUST.white,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    shadowColor: JUST.blueDark,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    elevation: 3,
   },
-  primaryButton: {
+  featureIcon: {
+    width: 46,
+    height: 46,
     alignItems: 'center',
     justifyContent: 'center',
-    width: '100%',
+    borderRadius: 14,
+  },
+  featureCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  featureTitle: {
+    color: JUST.ink,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  featureDescription: {
+    color: JUST.muted,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  footer: {
+    gap: 14,
+    paddingTop: 8,
+  },
+  primaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
     minHeight: 56,
-    borderRadius: 8,
-    backgroundColor: Brand.primary,
-    paddingHorizontal: 22,
-    shadowColor: Brand.primary,
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.18,
+    borderRadius: 16,
+    backgroundColor: JUST.green,
+    paddingHorizontal: 24,
+    shadowColor: JUST.green,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.28,
     shadowRadius: 18,
-    elevation: 7,
+    elevation: 8,
   },
   primaryButtonText: {
-    color: '#ffffff',
+    color: JUST.white,
     fontSize: 17,
     fontWeight: '800',
   },
+  footerNote: {
+    color: JUST.muted,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    paddingHorizontal: 12,
+  },
   pressed: {
-    opacity: 0.82,
-    transform: [{ scale: 0.99 }],
+    opacity: 0.88,
+    transform: [{ scale: 0.985 }],
   },
 });

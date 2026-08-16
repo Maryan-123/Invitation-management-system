@@ -19,7 +19,6 @@ COPY package*.json ./
 COPY . .
 
 RUN node --version
-RUN npm --version
 RUN node ./node_modules/vite/bin/vite.js build
 
 FROM nginx:1.27-alpine AS runtime

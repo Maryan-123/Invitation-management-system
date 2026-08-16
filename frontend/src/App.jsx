@@ -254,15 +254,8 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* Catch-all route for unknown paths */}
-          <Route
-            path="*"
-            element={
-              <ProtectedRoute allowedRoles={['Admin', 'Graduate', 'Finance Staff', 'Exam Staff', 'Attendance Staff', 'Event Staff', 'Guest', 'Special Guest']}>
-                <Navigate to="/login" replace />
-              </ProtectedRoute>
-            }
-          />
+          {/* Catch-all: redirect unknown paths to home (HomeRedirect handles auth) */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </Router>

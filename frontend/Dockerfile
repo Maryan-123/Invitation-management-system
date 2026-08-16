@@ -1,13 +1,15 @@
 FROM node:22-alpine AS deps
 
 WORKDIR /app
+ENV NODE_ENV=development
 
 COPY package*.json ./
-RUN npm ci --prefer-offline
+RUN npm ci --include=dev --prefer-offline
 
 FROM node:22-alpine AS build
 
 WORKDIR /app
+ENV NODE_ENV=development
 
 ARG VITE_API_BASE_URL=https://api.digitalinvitationmanagementsystem.it.com/api/v1
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL

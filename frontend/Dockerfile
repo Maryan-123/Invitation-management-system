@@ -1,4 +1,4 @@
-FROM node:22-alpine AS deps
+FROM node:22-bookworm-slim AS deps
 
 WORKDIR /app
 ENV NODE_ENV=development
@@ -6,7 +6,7 @@ ENV NODE_ENV=development
 COPY package*.json ./
 RUN npm ci --include=dev --prefer-offline
 
-FROM node:22-alpine AS build
+FROM node:22-bookworm-slim AS build
 
 WORKDIR /app
 ENV NODE_ENV=development
@@ -20,7 +20,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY package*.json ./
 COPY . .
 
-RUN node --version && npm --version && node ./node_modules/vite/bin/vite.js build
+RUN node --version && npm --version && node ./node_modules/vite/bin/vite.js build > /tmp/vite-build.log 2>&1 || (cat /tmp/vite-build.log && exit 1)
 
 FROM nginx:1.27-alpine AS runtime
 

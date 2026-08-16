@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { attendanceService } from '../services/api';
 
 const formatDateTime = (value) => {
@@ -84,52 +85,61 @@ const AttendancePortal = () => {
     setUser(JSON.parse(storedUser));
   }, [navigate]);
 
-  useEffect(() => {
-    let isMounted = true;
-    const loadEvents = async () => {
-      try {
-        setLoadingEvents(true);
-        setError('');
-        const data = await attendanceService.getEvents();
-        if (isMounted) setEvents(data || []);
-      } catch (err) {
-        if (isMounted) setError(err.message || err.error || 'Could not load active events');
-      } finally {
-        if (isMounted) setLoadingEvents(false);
-      }
-    };
-    loadEvents();
-    return () => { isMounted = false; };
+  const loadEvents = useCallback(async (isMounted = () => true) => {
+    try {
+      setLoadingEvents(true);
+      setError('');
+      const data = await attendanceService.getEvents();
+      if (isMounted()) setEvents(data || []);
+    } catch (err) {
+      if (isMounted()) setError(err.message || err.error || 'Could not load active events');
+    } finally {
+      if (isMounted()) setLoadingEvents(false);
+    }
   }, []);
 
-  useEffect(() => {
+  const loadReports = useCallback(async (isMounted = () => true) => {
     if (!selectedEventId) {
       setAttendanceList([]);
       setDashboard(null);
       return;
     }
+    try {
+      setLoadingReports(true);
+      setError('');
+      const [listData, dashboardData] = await Promise.all([
+        attendanceService.getAttendanceList(selectedEventId),
+        attendanceService.getDashboard(selectedEventId)
+      ]);
+      if (!isMounted()) return;
+      setAttendanceList(listData || []);
+      setDashboard(dashboardData);
+    } catch (err) {
+      if (isMounted()) setError(err.message || err.error || 'Could not load attendance reports');
+    } finally {
+      if (isMounted()) setLoadingReports(false);
+    }
+  }, [selectedEventId]);
+
+  useEffect(() => {
     let isMounted = true;
-    const loadReports = async () => {
-      try {
-        setLoadingReports(true);
-        setError('');
-        const [listData, dashboardData] = await Promise.all([
-          attendanceService.getAttendanceList(selectedEventId),
-          attendanceService.getDashboard(selectedEventId)
-        ]);
-        if (!isMounted) return;
-        setAttendanceList(listData || []);
-        setDashboard(dashboardData);
-      } catch (err) {
-        if (isMounted) setError(err.message || err.error || 'Could not load attendance reports');
-      } finally {
-        if (isMounted) setLoadingReports(false);
-      }
-    };
-    
-    loadReports();
+    loadEvents(() => isMounted);
     return () => { isMounted = false; };
-  }, [selectedEventId, refreshKey]);
+  }, [loadEvents]);
+
+  useEffect(() => {
+    let isMounted = true;
+    loadReports(() => isMounted);
+    return () => { isMounted = false; };
+  }, [loadReports, refreshKey]);
+
+  useAutoRefresh(async () => {
+    await loadEvents();
+    await loadReports();
+  }, [loadEvents, loadReports], {
+    enabled: Boolean(user),
+    intervalMs: 45,
+  });
 
   const selectedEvent = useMemo(
     () => events.find(event => event.id === selectedEventId),
@@ -157,7 +167,7 @@ const AttendancePortal = () => {
     try {
       setLoadingScan(true);
       setError('');
-      const result = await attendanceService.confirmAttendance(selectedEventId, qrToken.trim());
+      await attendanceService.confirmAttendance(selectedEventId, qrToken.trim());
       setMessage('Changes saved successfully.');
       setPendingScan(null);
       setQrToken('');

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { invitationService } from '../services/api';
 
 const formatDateTime = (value) => {
@@ -227,67 +228,75 @@ const ParticipantPortal = () => {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
+  const loadEvents = useCallback(async (isMounted = () => true) => {
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) return;
+    try {
+      setLoadingEvents(true);
+      setError('');
+      const data = await invitationService.getMyEvents();
+      if (!isMounted()) return;
+      const nextEvents = uniqueEvents(data.events || []);
+      setFullName(data.full_name || JSON.parse(storedUser).username);
+      setEvents(nextEvents);
+      setSelectedEventId(current => current || nextEvents[0]?.id || '');
+    } catch (err) {
+      if (isMounted()) setError(err.message || 'Could not load your events');
+    } finally {
+      if (isMounted()) setLoadingEvents(false);
+    }
+  }, []);
+
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (!storedUser) {
       navigate('/login');
-      return;
+      return undefined;
     }
 
     setUser(JSON.parse(storedUser));
     let isMounted = true;
-
-    const loadEvents = async () => {
-      try {
-        setLoadingEvents(true);
-        setError('');
-        const data = await invitationService.getMyEvents();
-        if (!isMounted) return;
-        const nextEvents = uniqueEvents(data.events || []);
-        setFullName(data.full_name || JSON.parse(storedUser).username);
-        setEvents(nextEvents);
-        setSelectedEventId(current => current || nextEvents[0]?.id || '');
-      } catch (err) {
-        if (isMounted) setError(err.message || 'Could not load your events');
-      } finally {
-        if (isMounted) setLoadingEvents(false);
-      }
-    };
-
-    loadEvents();
+    loadEvents(() => isMounted);
     return () => {
       isMounted = false;
     };
-  }, [navigate]);
+  }, [loadEvents, navigate]);
 
-  useEffect(() => {
+  const loadInvitation = useCallback(async (isMounted = () => true) => {
     if (!selectedEventId) {
       setInvitation(null);
       return;
     }
-
-    let isMounted = true;
-    const loadInvitation = async () => {
-      try {
-        setLoadingInvitation(true);
-        setError('');
-        const data = await invitationService.getMyEventInvitation(selectedEventId);
-        if (isMounted) setInvitation(data);
-      } catch (err) {
-        if (isMounted) {
-          setInvitation(null);
-          setError(err.message || 'Could not load your invitation');
-        }
-      } finally {
-        if (isMounted) setLoadingInvitation(false);
+    try {
+      setLoadingInvitation(true);
+      setError('');
+      const data = await invitationService.getMyEventInvitation(selectedEventId);
+      if (isMounted()) setInvitation(data);
+    } catch (err) {
+      if (isMounted()) {
+        setInvitation(null);
+        setError(err.message || 'Could not load your invitation');
       }
-    };
+    } finally {
+      if (isMounted()) setLoadingInvitation(false);
+    }
+  }, [selectedEventId]);
 
-    loadInvitation();
+  useEffect(() => {
+    let isMounted = true;
+    loadInvitation(() => isMounted);
     return () => {
       isMounted = false;
     };
-  }, [selectedEventId, refreshInvitationKey]);
+  }, [loadInvitation, refreshInvitationKey]);
+
+  useAutoRefresh(async () => {
+    await loadEvents();
+    if (selectedEventId) await loadInvitation();
+  }, [selectedEventId], {
+    enabled: Boolean(user),
+    intervalMs: 45,
+  });
 
   const handleLogout = () => {
     localStorage.removeItem('token');

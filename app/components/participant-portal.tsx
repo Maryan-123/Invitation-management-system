@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Brand } from '@/constants/theme';
+import { useAutoRefresh } from '@/hooks/use-auto-refresh';
 import {
   asRecord,
   eventIdOf,
@@ -153,6 +154,11 @@ export function ParticipantPortal({ kind, title, accent, icon, canRequestMore = 
   useEffect(() => {
     loadData().finally(() => setIsLoading(false));
   }, [loadData]);
+
+  useAutoRefresh(loadData, [loadData], {
+    enabled: !isLoading,
+    intervalMs: 45,
+  });
 
   const selectEvent = useCallback(async (event: PortalEvent) => {
     const id = eventIdOf(event);

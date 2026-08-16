@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import AdminHeader from '../components/AdminHeader';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { invitationService } from '../services/api';
 
 const formatDateTime = (value) => {
@@ -168,48 +169,58 @@ const InvitationRequests = ({ user, setIsSidebarOpen }) => {
   const [error, setError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
 
-  useEffect(() => {
-    let isMounted = true;
-    const loadEvents = async () => {
-      try {
-        setLoadingEvents(true);
-        const data = await invitationService.getManagementEvents();
-        if (isMounted) setEvents(data || []);
-      } catch (err) {
-        if (isMounted) setError(err.message || err.error || 'Could not load events');
-      } finally {
-        if (isMounted) setLoadingEvents(false);
-      }
-    };
-    loadEvents();
-    return () => { isMounted = false; };
+  const loadEvents = useCallback(async (isMounted = () => true) => {
+    try {
+      setLoadingEvents(true);
+      const data = await invitationService.getManagementEvents();
+      if (isMounted()) setEvents(data || []);
+    } catch (err) {
+      if (isMounted()) setError(err.message || err.error || 'Could not load events');
+    } finally {
+      if (isMounted()) setLoadingEvents(false);
+    }
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
+    loadEvents(() => isMounted);
+    return () => { isMounted = false; };
+  }, [loadEvents]);
+
+  const loadRequests = useCallback(async (isMounted = () => true) => {
     if (!selectedEventId) {
       setRequests([]);
       setReport(null);
       return;
     }
+    try {
+      setLoadingRequests(true);
+      setError('');
+      const data = await invitationService.getMoreInvitationRequests(selectedEventId);
+      const reportData = await invitationService.getInvitationRequestReport(selectedEventId);
+      if (!isMounted()) return;
+      setRequests(data || []);
+      setReport(reportData || null);
+    } catch (err) {
+      if (isMounted()) setError(err.message || err.error || 'Could not load invitation requests');
+    } finally {
+      if (isMounted()) setLoadingRequests(false);
+    }
+  }, [selectedEventId]);
+
+  useEffect(() => {
     let isMounted = true;
-    const loadRequests = async () => {
-      try {
-        setLoadingRequests(true);
-        setError('');
-        const data = await invitationService.getMoreInvitationRequests(selectedEventId);
-        const reportData = await invitationService.getInvitationRequestReport(selectedEventId);
-        if (!isMounted) return;
-        setRequests(data || []);
-        setReport(reportData || null);
-      } catch (err) {
-        if (isMounted) setError(err.message || err.error || 'Could not load invitation requests');
-      } finally {
-        if (isMounted) setLoadingRequests(false);
-      }
-    };
-    loadRequests();
+    loadRequests(() => isMounted);
     return () => { isMounted = false; };
-  }, [selectedEventId, refreshKey]);
+  }, [loadRequests, refreshKey]);
+
+  useAutoRefresh(async () => {
+    await loadEvents();
+    await loadRequests();
+  }, [loadEvents, loadRequests], {
+    enabled: true,
+    intervalMs: 45,
+  });
 
   const selectedEvent = useMemo(
     () => events.find(event => event.id === selectedEventId),

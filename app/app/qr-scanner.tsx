@@ -16,6 +16,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAutoRefresh } from '@/hooks/use-auto-refresh';
+
 type ThemeMode = 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'attendanceStaffTheme';
@@ -163,6 +165,14 @@ export default function QrScannerScreen() {
   useEffect(() => {
     void loadAttendanceList();
   }, [eventId, loadAttendanceList]);
+
+  useAutoRefresh(async () => {
+    await loadEvents();
+    await loadAttendanceList();
+  }, [eventId, loadEvents, loadAttendanceList], {
+    enabled: !cameraActive,
+    intervalMs: 45,
+  });
 
   const confirmAttendance = useCallback(
     async (token = qrToken) => {

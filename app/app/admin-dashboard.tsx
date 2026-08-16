@@ -24,6 +24,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Brand } from '@/constants/theme';
+import { useAutoRefresh } from '@/hooks/use-auto-refresh';
 
 type TabKey =
   | 'dashboard'
@@ -1042,6 +1043,10 @@ export default function AdminDashboardScreen() {
   useEffect(() => {
     void loadRef.current(activeTab);
   }, [activeTab]);
+
+  useAutoRefresh(() => load(activeTab, true), [activeTab, load], {
+    intervalMs: 45,
+  });
 
   const metrics = (dashboard?.metrics as ApiRecord | undefined) || {};
   const roleNames = useMemo(() => roles.map((role) => text(role.role_name)).join(', '), [roles]);

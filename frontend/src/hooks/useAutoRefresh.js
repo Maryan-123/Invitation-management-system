@@ -9,8 +9,6 @@ const getIsDocumentVisible = () => (
 export function useAutoRefresh(callback, deps = [], options = {}) {
   const {
     enabled = true,
-    intervalMs = AUTO_REFRESH_INTERVAL_MS,
-    runImmediately = false,
     onlyWhenVisible = true,
   } = options;
   const callbackRef = useRef(callback);
@@ -22,25 +20,14 @@ export function useAutoRefresh(callback, deps = [], options = {}) {
   useEffect(() => {
     if (!enabled) return undefined;
 
-    let timeoutId;
-    let stopped = false;
-
     const run = async () => {
-      if (stopped) return;
       if (!onlyWhenVisible || getIsDocumentVisible()) {
         await callbackRef.current?.();
       }
-      if (!stopped) {
-        timeoutId = window.setTimeout(run, intervalMs);
-      }
     };
 
-    timeoutId = window.setTimeout(run, runImmediately ? 0 : intervalMs);
+    run();
 
-    return () => {
-      stopped = true;
-      window.clearTimeout(timeoutId);
-    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, intervalMs, runImmediately, onlyWhenVisible, ...deps]);
+  }, [enabled, onlyWhenVisible, ...deps]);
 }

@@ -17,8 +17,6 @@ export function useAutoRefresh(
 ) {
   const {
     enabled = true,
-    intervalMs = AUTO_REFRESH_INTERVAL_MS,
-    runImmediately = false,
     onlyWhenActive = true,
   } = options;
   const callbackRef = useRef(callback);
@@ -39,25 +37,13 @@ export function useAutoRefresh(
   useEffect(() => {
     if (!enabled) return undefined;
 
-    let timeoutId: ReturnType<typeof setTimeout>;
-    let stopped = false;
-
     const run = async () => {
-      if (stopped) return;
       if (!onlyWhenActive || appStateRef.current === 'active') {
         await callbackRef.current();
       }
-      if (!stopped) {
-        timeoutId = setTimeout(run, intervalMs);
-      }
     };
 
-    timeoutId = setTimeout(run, runImmediately ? 0 : intervalMs);
-
-    return () => {
-      stopped = true;
-      clearTimeout(timeoutId);
-    };
+    run();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, intervalMs, runImmediately, onlyWhenActive, ...deps]);
+  }, [enabled, onlyWhenActive, ...deps]);
 }

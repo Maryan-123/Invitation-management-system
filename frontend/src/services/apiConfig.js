@@ -11,7 +11,6 @@ function normalizeApiBaseUrl(url) {
   if (/\/api$/i.test(cleanUrl)) return `${cleanUrl}/v1`;
   return cleanUrl;
 }
-
 export function getApiBaseUrl() {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
   if (typeof window !== 'undefined' && PRODUCTION_APP_HOSTS.has(window.location.hostname)) {
